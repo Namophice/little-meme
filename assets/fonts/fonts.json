@@ -1,0 +1,12 @@
+{
+  "defaultFont": {
+    "family": "Noto Sans SC",
+    "displayName": "Noto Sans SC",
+    "asset": "assets/fonts/NotoSansSC-Regular.ttf",
+    "weight": 400,
+    "style": "normal",
+    "license": "SIL Open Font License 1.1",
+    "licenseFile": "assets/fonts/NotoSansSC-LICENSE.txt",
+    "fallbackFamilies": ["Microsoft YaHei UI", "sans-serif"]
+  }
+}

@@ -1,0 +1,363 @@
+// ignore: unused_import
+import 'package:intl/intl.dart' as intl;
+
+import 'app_localizations.dart';
+
+// ignore_for_file: type=lint
+
+/// The translations for Chinese (`zh`).
+class AppLocalizationsZh extends AppLocalizations {
+  AppLocalizationsZh([String locale = 'zh']) : super(locale);
+
+  @override
+  String get appName => 'LittleMeme';
+
+  @override
+  String get appTagline => '本地优先的开源表情包管理器';
+
+  @override
+  String get navLibrary => '表情库';
+
+  @override
+  String get navTags => '标签管理';
+
+  @override
+  String get navSettings => '设置';
+
+  @override
+  String get libraryAll => '全部';
+
+  @override
+  String get libraryFavorites => '收藏';
+
+  @override
+  String get libraryUntagged => '未打标签';
+
+  @override
+  String get librarySearchHint => '搜索标签';
+
+  @override
+  String get librarySortLabel => '排序';
+
+  @override
+  String get sortNewest => '最新导入';
+
+  @override
+  String get sortOldest => '最早导入';
+
+  @override
+  String get sortRandom => '随机';
+
+  @override
+  String get libraryOnlyFavorites => '仅收藏';
+
+  @override
+  String libraryCount(int count) {
+    return '共 $count 张';
+  }
+
+  @override
+  String libraryFilteredCount(int count) {
+    return '筛选出 $count 张';
+  }
+
+  @override
+  String get libraryEmptyTitle => '还没有表情';
+
+  @override
+  String get libraryEmptyBody => '导入第一批表情，开始建立你自己的表情库。';
+
+  @override
+  String get libraryEmptyAction => '导入表情';
+
+  @override
+  String get libraryNoResultTitle => '没有符合条件的结果';
+
+  @override
+  String get libraryNoResultBody => '试试清除筛选或换一组标签。';
+
+  @override
+  String get libraryClearFilters => '清除筛选';
+
+  @override
+  String librarySelectedTags(int count) {
+    return '已选 $count 个标签（交集优先展示）';
+  }
+
+  @override
+  String get importTitle => '导入表情';
+
+  @override
+  String get importFromFolder => '从目录导入';
+
+  @override
+  String get importFromFolderHint => '默认包含子目录，可批量导入整个收藏夹';
+
+  @override
+  String get importFromFiles => '选择文件导入';
+
+  @override
+  String get importFromFilesHint => '支持 PNG / JPG / WebP / GIF / APNG';
+
+  @override
+  String get importIncludeSubfolders => '包含子目录';
+
+  @override
+  String get importStart => '开始导入';
+
+  @override
+  String get importComingSoon => '导入流水线将在 M2 实现';
+
+  @override
+  String get tagsTitle => '标签管理';
+
+  @override
+  String get tagsMerge => '合并标签';
+
+  @override
+  String get tagsEmptyTitle => '还没有标签';
+
+  @override
+  String get tagsEmptyBody => '选中表情后批量打标签，标签会显示在这里。';
+
+  @override
+  String tagsCount(int count) {
+    return '$count 张';
+  }
+
+  @override
+  String get tagsRename => '重命名';
+
+  @override
+  String get tagsDelete => '删除';
+
+  @override
+  String get tagsColor => '颜色';
+
+  @override
+  String get tagsComingSoon => '标签操作将在 M3 实现';
+
+  @override
+  String get settingsTitle => '设置';
+
+  @override
+  String get settingsAppearance => '外观';
+
+  @override
+  String get settingsTheme => '主题';
+
+  @override
+  String get themeSystem => '跟随系统';
+
+  @override
+  String get themeLight => '浅色';
+
+  @override
+  String get themeDark => '深色';
+
+  @override
+  String get settingsGeneral => '常规';
+
+  @override
+  String get settingsDefaultSort => '默认排序';
+
+  @override
+  String get settingsAnimationPolicy => '动图播放';
+
+  @override
+  String get animationAutoplay => '可见即播';
+
+  @override
+  String get animationHover => '悬停播放';
+
+  @override
+  String get animationStatic => '仅静态';
+
+  @override
+  String get settingsShortcut => '快捷键';
+
+  @override
+  String get settingsShortcutCurrent => '唤起快捷面板';
+
+  @override
+  String get settingsShortcutHint => '默认 Ctrl + Shift + M，录制式修改将在 M4 实现';
+
+  @override
+  String get settingsData => '数据';
+
+  @override
+  String get settingsDataDirectory => '数据目录';
+
+  @override
+  String get settingsOpenDirectory => '打开目录';
+
+  @override
+  String get settingsOpenDirectoryComingSoon => '打开目录将在 M5 实现';
+
+  @override
+  String get settingsHelp => '帮助';
+
+  @override
+  String get settingsReplayOnboarding => '重新查看引导';
+
+  @override
+  String get settingsLanguageFonts => '语言与字体';
+
+  @override
+  String get settingsLanguage => '界面语言';
+
+  @override
+  String get settingsFont => '应用字体';
+
+  @override
+  String get settingsRestoreDefaultFont => '恢复默认字体';
+
+  @override
+  String get settingsRestoreDefaultFontDone => '已恢复默认字体';
+
+  @override
+  String get languageLabel => '界面语言';
+
+  @override
+  String get languageZh => '简体中文';
+
+  @override
+  String get languageEn => 'English';
+
+  @override
+  String get fontPickerTitle => '选择字体';
+
+  @override
+  String get fontPickerSubtitle => '选择一种用于整个应用的字体，可随时在设置中修改。';
+
+  @override
+  String get fontPreviewLabel => '预览';
+
+  @override
+  String get fontCurrentFont => '当前字体';
+
+  @override
+  String get fontSearchHint => '搜索字体名称';
+
+  @override
+  String get fontSectionBundled => '开发者字体';
+
+  @override
+  String get fontSectionGeneric => '通用字体';
+
+  @override
+  String get fontSourceBundled => '开发者';
+
+  @override
+  String get fontSourceSystem => '系统';
+
+  @override
+  String get fontDefaultBadge => '默认';
+
+  @override
+  String get fontShowAll => '显示全部字体';
+
+  @override
+  String get fontShowAllHint => '列出缺少当前语言字形的字体，可能出现方框';
+
+  @override
+  String get fontUseThisFont => '使用此字体';
+
+  @override
+  String get fontNoMatch => '没有匹配的字体';
+
+  @override
+  String get fontLoading => '正在加载字体…';
+
+  @override
+  String get fontFamilySansSerif => '系统默认';
+
+  @override
+  String get fontFamilySerif => '衬线';
+
+  @override
+  String get fontFamilyMonospace => '等宽';
+
+  @override
+  String get fontMissingGlyphBadge => '缺字';
+
+  @override
+  String get fontFallbackNoticeMissing => '之前选择的字体不可用，已自动切回默认字体。';
+
+  @override
+  String get fontFallbackNoticeLanguage => '所选字体缺少当前语言字形，已自动切回默认字体。';
+
+  @override
+  String get onboardingFontTitle => '选择语言与字体';
+
+  @override
+  String get onboardingFontBody => '选择界面语言和应用字体，可以先跳过，稍后在设置中随时修改。';
+
+  @override
+  String get settingsAbout => '关于';
+
+  @override
+  String settingsVersion(String version) {
+    return '版本 $version';
+  }
+
+  @override
+  String get settingsSourceCode => '源代码';
+
+  @override
+  String get settingsLicense => '开源许可证';
+
+  @override
+  String get settingsLicenseValue => 'GNU General Public License v3.0';
+
+  @override
+  String get onboardingSkip => '跳过';
+
+  @override
+  String get onboardingNext => '下一步';
+
+  @override
+  String get onboardingStart => '开始使用';
+
+  @override
+  String get onboardingTitle1 => '表情存在你自己的设备里';
+
+  @override
+  String get onboardingBody1 => 'LittleMeme 本地优先，不联网也能用；导入的图片统一保存在应用数据目录。';
+
+  @override
+  String get onboardingTitle2 => '一次导入，自动去重';
+
+  @override
+  String get onboardingBody2 => '从目录或文件导入，按内容哈希跳过重复图片，原文件删除不影响库内表情。';
+
+  @override
+  String get onboardingTitle3 => '用标签快速找图';
+
+  @override
+  String get onboardingBody3 => '选中表情批量打标签；多选标签时交集优先展示，常用表情可以收藏置顶。';
+
+  @override
+  String get commonCancel => '取消';
+
+  @override
+  String get commonConfirm => '确定';
+
+  @override
+  String get commonClose => '关闭';
+
+  @override
+  String get commonComingSoon => '功能开发中';
+
+  @override
+  String get commonLoadError => '数据加载失败';
+
+  @override
+  String get commonErrorMessage => '请重试；若持续失败，请查看日志目录。';
+
+  @override
+  String get commonRetry => '重试';
+
+  @override
+  String get gridComingSoon => '网格墙将在 M3 里程碑接入';
+}

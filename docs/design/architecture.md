@@ -1,0 +1,307 @@
+# LittleMeme 技术架构设计
+
+> 状态：初稿 · 含字体/语言迭代
+> 最后更新：2026-12-12
+
+## 1. 架构目标
+
+- **本地优先**：断网可用，所有功能不依赖服务端。
+- **双端一致**：Windows 与 Android 共用绝大部分代码，平台差异收敛在 `platform/` 层。
+- **万级规模可用**：缩略图 + 分页 + 索引查询，避免一次性加载全部原图。
+- **为同步留口**：数据分层清晰，文件与元数据可整体搬迁到 WebDAV。
+
+## 2. 技术选型
+
+| 领域 | 选型 | 说明 |
+| ---- | ---- | ---- |
+| 框架 | Flutter (stable) | 单代码库覆盖 Windows / Android |
+| UI 库 | `material_ui` | Material 3；Flutter 3.50 起 Material 从 SDK 拆分为独立官方包 |
+| 语言 | Dart 3.x | 使用 records / pattern matching / sealed class 表达状态 |
+| 数据库 | `drift` + `sqlite3` 3.x | 类型安全查询、内置迁移、跨平台统一；sqlite3 3.x 自带原生库，`sqlite3_flutter_libs` 已 EOL |
+| 状态管理 | `flutter_riverpod` | 编译期依赖清晰，便于把"过滤器 / 选择集 / 导入任务"拆成独立 provider |
+| 文件选择 | `file_picker` | Windows/Android 均可选目录与多文件 |
+| 哈希 | `crypto`（流式 SHA-256） | 大文件分块读取，避免一次性载入内存 |
+| 图片处理 | `image`（纯 Dart，跑在 isolate） | 生成缩略图、读取尺寸、取动图首帧；不引入原生编译依赖 |
+| 动图可见性 | `visibility_detector` | 判断瓦片是否在视口内，控制播放/暂停 |
+| 全局快捷键 | `hotkey_manager` | Windows 使用 `RegisterHotKey`，无需管理员权限 |
+| 窗口控制 | `window_manager` | 快捷面板的置顶、无边框、失焦隐藏、尺寸切换 |
+| 剪贴板图片 | `super_clipboard` | 跨平台写入图片；Windows 上如遇兼容问题用 `win32` 写 DIB 兜底 |
+| 分享 | `share_plus` | Android 系统分享面板 |
+| 国际化 | `flutter_localizations` + ARB | 首版简体中文 + 英文，文案全部走资源文件 |
+| 字体加载 | Flutter `FontLoader` + `assets/fonts/` | 启动只加载默认字体 Noto Sans SC；其余字体懒加载；仅支持 TTF/OTF |
+| 字体元数据 | `tief_fonts`（候选）或自研 `name`/`cmap` 解析 | 读取族名、显示名与语言覆盖；解析失败以文件名降级 |
+| 偏好存储 | `shared_preferences` | 快捷键组合、默认排序、动图策略、语言与字体等轻量配置；与业务数据分离 |
+| 日志 | `logging` + 自建文件 sink | 写入 `<root>/logs/`，按天滚动 |
+
+> 选择原则：优先纯 Dart 或成熟插件，减少自维护的原生代码；平台相关代码只允许出现在 `lib/platform/`。
+
+## 3. 分层与目录结构
+
+```text
+lib/
+├── main.dart                     # 启动、依赖装配、单实例检查
+├── app/
+│   ├── app.dart                  # MaterialApp、主题、路由
+│   ├── app_config.dart           # 开发者配置：默认语言、默认字体
+│   ├── theme/                    # 颜色、间距、组件主题
+│   └── l10n/                     # ARB 与生成的本地化代码
+├── core/
+│   ├── db/                       # drift 表定义、DAO、迁移
+│   ├── storage/                  # 数据根目录、文件移动、缩略图路径、自检
+│   ├── hashing/                  # 流式 SHA-256、格式嗅探
+│   ├── image/                    # 尺寸读取、首帧提取、缩略图生成
+│   ├── fonts/                    # 字体模型、配置、字体目录扫描、name/cmap 解析、懒加载
+│   ├── logging/
+│   └── result.dart               # 统一错误模型
+├── features/
+│   ├── library/                  # 网格墙、筛选、排序、多选、收藏
+│   ├── import_/                  # 导入向导、任务队列、进度与结果
+│   ├── tags/                     # 标签 CRUD、颜色、重命名合并
+│   ├── quick_panel/              # Windows 快捷面板
+│   ├── onboarding/               # 语言/字体第 1 步 + 功能介绍
+│   ├── settings/                 # 设置、语言与字体、关于、许可证
+│   └── common/                   # 通用组件、空状态、确认弹窗
+└── platform/
+    ├── platform.dart             # 抽象接口（快捷键、剪贴板、分享、窗口）
+    ├── font_service.dart         # 系统字体枚举抽象（后续阶段实现）
+    ├── windows/
+    └── android/
+```
+
+字体资源位于 `assets/fonts/`：默认字体 Noto Sans SC、可选字体 Iosevka Curly Medium；`fonts.json` 只登记默认字体，其他 TTF/OTF 自动扫描。
+
+依赖方向：`features → core`、`features → platform` 抽象接口；`core` 不依赖 `features`。
+
+## 4. 启动流程
+
+```mermaid
+flowchart TD
+    A[启动] --> B{已有实例运行?}
+    B -- 是 --> B1[唤起已有窗口并退出]
+    B -- 否 --> C[初始化日志与数据目录]
+    C --> C1[读取 AppConfig]
+    C1 --> C2[加载默认字体 Noto Sans SC]
+    C2 --> D[打开 SQLite 并执行迁移]
+    D --> E[清理 tmp 目录 + 孤儿文件自检]
+    E --> F[加载设置与语言/字体偏好]
+    F --> F1{首次启动且语言/字体步骤未完成?}
+    F1 -- 是 --> F2[引导第 1 步：语言与字体]
+    F1 -- 否 --> G
+    F2 --> G{以快捷面板模式启动?}
+    G -- 是 --> H[展示快捷面板]
+    G -- 否 --> I[展示主窗口]
+```
+
+- Windows 单实例：命名互斥量 / `window_manager` 配合本地 socket，第二实例唤起第一实例后退出，避免数据库双写。
+- 自检在后台 isolate 执行，不阻塞首屏；首屏只查第一页数据。
+- 首启判断：`shared_preferences` 中的 `onboarding.completed` 标记；新增 `onboarding.typography_completed` 单独标记语言/字体步骤。未完成时在首页之上展示引导。
+- 启动时只加载默认字体；其他开发者字体在打开字体选择器或首次选中时懒加载，避免 10 MB 级字体拖慢冷启动。
+- 默认字体加载失败时继续启动，记录日志并回退到平台通用字体。
+
+## 5. 导入流水线
+
+```mermaid
+stateDiagram-v2
+    [*] --> 扫描
+    扫描 --> 处理中: 得到待导入文件列表
+    处理中 --> 处理中: 单文件: 复制→哈希→去重→入库→缩略图
+    处理中 --> 完成: 全部处理完毕
+    处理中 --> 已取消: 用户取消
+    扫描 --> 失败: 目录不可读
+    完成 --> [*]
+    已取消 --> [*]
+```
+
+关键设计：
+
+- **任务模型**：`ImportJob` 持有 `Stream<ImportProgress>` 与 `CancelToken`，UI 只订阅状态；取消后已完成的部分保留（符合"导入是增量操作"的直觉）。
+- **并发度**：文件复制与哈希串行或 2–3 并发即可；缩略图生成放到独立队列，导入结束不等待缩略图完成。
+- **进度语义**：进度 = 已处理文件数 / 扫描到的文件总数；扫描阶段显示不确定进度。
+- **结果报告**：成功 N 张 / 跳过重复 M 张 / 失败 K 张（附失败原因：格式不支持 / 损坏 / 无权限）。
+- **重复项**：直接跳过（D-012），不更新原记录（首版不提供"重新导入以更新"语义，因为文件内容相同则无需更新）。
+
+### 5.1 格式嗅探与校验
+
+- 读取文件头魔数判定真实格式，**不信任扩展名**：PNG（含 `acTL` 块则为 APNG）、JPEG、WebP（含 `ANIM` 块则为动图）、GIF。
+- 判定失败即计入"失败：不支持的格式"。
+- 尺寸读取失败视为文件损坏，不入库。
+
+### 5.2 缩略图队列
+
+- 队列持久化：`memes.thumb_name IS NULL` 即为待处理集合，启动时补跑，无需额外任务表。
+- 生成失败重试 1 次；仍失败则保留 NULL，UI 回退原图。
+
+## 6. 主界面数据流
+
+```mermaid
+flowchart LR
+    F[FilterProvider<br/>标签集合/关键字/排序] --> Q[查询构造]
+    Q --> DB[(SQLite)]
+    DB --> P[分页结果 Provider]
+    P --> G[网格墙]
+    S[SelectionProvider] --> G
+    G --> B[批量操作条]
+    B --> DB
+```
+
+- **分页**：每页 60 条，滚动到底部追加；筛选条件变化时重置分页并清空选择集。
+- **选择集**：以 `Set<int> memeId` 保存，跨页保留；切换筛选时提示或直接清空（首版直接清空并 toast 提示）。
+- **收藏筛选**：与标签筛选同层，作为独立布尔过滤器参与查询。
+- **随机抽一张**：在**当前筛选结果集**上执行随机查询，结果用弹窗展示，可直接复制/分享。
+
+## 7. 平台集成设计
+
+### 7.1 Windows 快捷面板
+
+Flutter 桌面多窗口尚不稳定，首版采用**单窗口模式切换**：
+
+1. 用户按全局快捷键（默认 `Ctrl+Shift+M`，可在设置页录制修改并持久化到 `shared_preferences`）。
+2. 主窗口记录当前尺寸/位置（若处于普通模式），切换为面板模式：约 520×420、无边框、置顶、不占任务栏。
+3. 面板内展示收藏优先的表情网格，支持标签筛选与搜索。
+4. 选中一张 → 写入剪贴板 → 隐藏面板 → 恢复普通模式窗口状态。
+5. `Esc` 或失焦 → 隐藏面板并恢复。
+6. 再次唤起时记住上次的筛选条件（提升复用效率）。
+
+失败处理：快捷键被占用时 `RegisterHotKey` 返回失败，设置页给出"快捷键不可用，请更换"的明确提示。
+
+### 7.2 剪贴板
+
+- 统一写入 PNG 格式；Windows 同时写入 `PNG` 与 `DIB`/`BITMAP` 两种剪贴板格式以提高聊天软件兼容性（`super_clipboard` 不支持时用 `win32` 补写）。
+- 动图复制到剪贴板时，写入**首帧静态图**（大多数 IM 不支持粘贴动图），并在 UI 上以角标提示"已复制静态帧"。
+
+### 7.3 Android 分享
+
+- 通过 `FileProvider` 暴露缓存副本，`share_plus` 调起系统分享。
+- 动图分享使用**原文件**，保留动画效果。
+
+### 7.4 存储权限
+
+- Android 11+ 使用 SAF（`file_picker` 的目录选择）读取用户选择的目录，不申请全盘存储权限。
+- 导入采用"边读边写"，避免一次性申请大块内存。
+
+### 7.5 字体与语言
+
+- **默认字体**：随包 Noto Sans SC Regular（OFL-1.1）；启动阶段通过 `FontLoader` 注册，注入 `ThemeData.fontFamily`。
+- **开发者字体**：扫描 `assets/fonts/`，只支持 `.ttf` / `.otf`；`fonts.json` 只登记默认字体，其余字体解析内部 `name` 表与 `cmap`，默认按当前语言覆盖过滤。
+- **懒加载**：默认字体之外的文件在打开字体选择器或首次选中时加载；解析与加载在异步任务/isolate 中执行。
+- **回退**：已选字体缺字、损坏或文件缺失时，自动切回 Noto Sans SC 并提示用户；持久化值同步更新。
+- **语言**：`MaterialApp.locale` 由偏好驱动，系统语言优先（zh/en，其他回退 zh）；语言与字体全局唯一，不按语言分别设置。
+- **系统字体**：本期不实现全量枚举，仅提供通用族映射（系统默认/衬线/等宽）；`platform/font_service.dart` 保留接口。
+- 详细需求与决策见 [custom-fonts.md](./custom-fonts.md)。
+
+## 8. 可靠性与错误处理
+
+| 场景 | 策略 |
+| ---- | ---- |
+| 数据库打开失败/损坏 | 提示并提供"备份损坏库并重建"入口，不静默丢数据 |
+| 导入中断（崩溃/断电） | 启动自检清理 `tmp/` 与孤儿文件；数据库记录与文件不一致时以文件为准补齐缩略图 |
+| 图片解码失败 | 瓦片显示占位图 + 错误角标，不阻塞整屏渲染 |
+| 磁盘空间不足 | 导入前检查剩余空间（估算：待导文件总大小 × 1.2），不足则拒绝并提示 |
+| 快捷键冲突 | 明确报错，引导更换 |
+| 日志 | 默认 info 级；设置页可打开日志目录，便于用户反馈问题 |
+
+## 9. 性能预算
+
+| 指标 | 目标 |
+| ---- | ---- |
+| 冷启动到首屏可交互 | < 1.5 s |
+| 首页首屏（60 条缩略图） | < 500 ms 完成占位与首批加载 |
+| 网格滚动 | 稳定 60 fps |
+| 标签筛选响应（1 万张） | < 100 ms |
+| 单张导入（含哈希 + 缩略图） | < 300 ms（1 MB 以内文件） |
+| 常驻内存 | < 400 MB（1 万张库，浏览中） |
+
+## 10. 构建与发布
+
+- **应用标识**：`icu.namophice.littlememe`（Android 包名、Windows 应用 ID 统一）；显示名 `LittleMeme`
+- **版本号**：`MAJOR.MINOR.PATCH+BUILD`，与 Git tag 对齐（如 `v0.1.0`）。
+- **Windows**：`flutter build windows --release`，产物为目录形态；打包为 zip 绿色版，后续再考虑安装器（Inno Setup / MSIX）。
+- **Android**：`flutter build apk --release --split-per-abi`，首版提供 `arm64-v8a`，必要时补 `armeabi-v7a`；使用自有签名密钥，密钥不入库。
+- **CI（可选）**：GitHub Actions 在打 tag 时构建双端产物并附加到 Release。
+- **GPL 合规**：Release 页面附源码链接；应用内"关于"页展示许可证与源码地址。
+
+## 11. 风险与对策
+
+| 风险 | 影响 | 对策 |
+| ---- | ---- | ---- |
+| APNG 在部分平台解码不支持 | 动图变静态 | 导入时用 `image` 校验可解码性；不支持则转存为 GIF 或标记为静态并提示 |
+| Windows 剪贴板格式兼容性 | 部分 IM 粘贴失败 | 同时写 PNG + DIB；在 README 标注已知兼容问题 |
+| 单窗口切面板的体验割裂 | 面板切换有延迟/状态丢失 | 面板使用独立路由与轻量数据源，切换前保存窗口状态 |
+| 大图解码内存峰值 | 卡顿或 OOM | 网格只加载缩略图；详情页按屏幕尺寸解码，禁止原图直出 |
+| 纯 Dart 图片处理较慢 | 批量导入耗时长 | 导入在 isolate 中执行，进度可见、可取消；缩略图异步补全 |
+| 内置 CJK 字体体积较大 | 安装包增大、下载成本上升 | 首版接受 Noto Sans SC 体积；后续评估子集化或按需下载；发布说明标注体积变化 |
+| 字体内部名称/`cmap` 解析失败 | 字体无法显示或误判语言覆盖 | 解析失败以文件名降级并记录日志；默认字体元数据由 `fonts.json` 提供，不依赖解析 |
+| 已选字体缺字/被移除 | 中文显示为方框或回退字体 | 默认按语言过滤；异常时自动切回 Noto Sans SC 并提示 |
+| 字体许可证不合规 | GPL 分发风险 | 默认字体附完整 OFL；开发者字体需登记来源与许可证；发布前审查 |
+| GPL 导致的生态限制 | 无法被闭源项目复用 | 已在需求阶段确认接受（D-017） |
+
+## 12. 里程碑建议
+
+| 阶段 | 内容 | 产出 |
+| ---- | ---- | ---- |
+| M1 骨架 | 项目初始化、数据层、目录与自检、基础主题 | 可启动空壳 |
+| M2 导入 | 目录/单文件导入、哈希去重、缩略图、进度与报告 | 能把图存进来 |
+| M3 浏览与整理 | 网格墙、标签 CRUD、批量打标签、筛选排序、收藏、删除 | 完整管理闭环 |
+| M4 取用 | 剪贴板复制、Android 分享、Win 快捷键面板 | 核心价值可用 |
+| M5 收尾 | 设置页、简中/英文 i18n、语言与字体选择、日志、打包发布、README/LICENSE | 可发布 v0.1.0 |
+
+## 13. 字体与语言迭代（2026-12-12）
+
+需求与决策见 [custom-fonts.md](./custom-fonts.md)（D-F01–D-F19）。**已实现（T-F01–T-F08）。**
+
+### 13.1 分层与关键文件
+
+```text
+lib/core/fonts/
+  font_preference.dart       # FontSource / FontPreference（来源 + 族名唯一标识）
+  font_family_info.dart      # 字体清单项、通用字体族 kind
+  sfnt_parser.dart           # TTF/OTF name/cmap/OS2/head 最小解析（纯 Dart）
+  language_coverage.dart     # zh/en 探针字符字形覆盖检测（D-F13）
+  bundled_font.dart          # 解析完成的开发者字体资产
+  font_config.dart           # fonts.json（默认字体元数据）读取与校验
+  bundled_font_loader.dart   # 目录扫描 + isolate 解析 + FontLoader 懒加载注册
+  font_catalog.dart          # 清单合并 / 排序 / 默认标记 / 语言过滤 / 搜索
+  font_resolver.dart         # 用户选择 > 配置默认 > 平台默认；回退判定
+  font_providers.dart        # 数据源 Provider（AssetBundle 可注入，便于测试）
+lib/platform/
+  font_service.dart          # SystemFontService 接口 + 枚举结果（T-F04 预留）
+  windows/windows_font_service.dart   # Segoe UI / Georgia / Consolas
+  android/android_font_service.dart   # sans-serif / serif / monospace
+lib/app/
+  app_config.dart            # AppConfig：默认语言 / 默认字体（D-F04 / D-F11）
+  fonts/font_app_providers.dart       # 字体清单与活动字体控制器（回退 + 提示）
+  theme/app_theme.dart       # ThemeData(fontFamily / fontFamilyFallback)
+lib/features/
+  common/widgets/font_picker_panel.dart + font_picker_dialog.dart
+  onboarding/presentation/onboarding_page.dart   # 引导第 1 步（语言与字体）
+  settings/…                 # “语言与字体”分组、恢复默认字体
+```
+
+依赖方向保持 `features → core`、`features → platform`，core 不依赖 features。
+
+### 13.2 启动流程
+
+1. `main()` 在 `runApp` 前读取 `assets/fonts/fonts.json`，用 `FontLoader`
+   注册默认字体 Noto Sans SC（5s/10s 超时，失败只记录日志，不阻塞启动）。
+2. `runApp` 后，字体清单 Provider 异步扫描 `assets/fonts/` 并在 isolate
+   （`compute`）中解析 `name` / `cmap`；打开选择器或选中字体时懒加载注册。
+3. `ActiveFontController` 解析全局生效字体：用户已保存选择 > 配置默认字体 >
+   平台默认字体；已选字体缺失/损坏或切换语言后缺字时自动切回默认字体，
+   通过全局 ScaffoldMessenger 提示（D-F16），提示消费后同步更新持久化。
+
+### 13.3 回退规则（D-F16 / D-F13）
+
+- 已保存字体不在清单中（卸载/损坏）→ 切回默认字体 + SnackBar 提示。
+- 选择字体时的语言 ≠ 当前语言且字体缺字 → 切回默认字体 + 提示
+  （记录 `settings.font_language` 用于判断）。
+- 用户在当前语言下通过“显示全部字体”主动选择缺字字体 → 尊重选择，不回退。
+- 默认字体也不可用 → 静默回退平台默认字体（Segoe UI / sans-serif）并记日志。
+
+### 13.4 平台能力矩阵（本期）
+
+| 能力 | Windows | Android | 说明 |
+| ---- | ---- | ---- | ---- |
+| 通用字体族映射 | Segoe UI / Georgia / Consolas | sans-serif / serif / monospace | T-F03 已实现 |
+| 系统字体全量枚举 | 接口预留，返回空列表 + 原因 | 同左 | T-F04 后续阶段 |
+| 开发者字体动态注册 | FontLoader | 同左 | T-F02 已实现 |
+| 缺字回退 | 支持 | 支持 | 已实现 |

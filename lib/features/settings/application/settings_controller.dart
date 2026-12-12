@@ -1,0 +1,90 @@
+import 'dart:async';
+
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+import '../../../core/db/sort.dart';
+import '../../../core/fonts/font_preference.dart';
+import '../data/settings_repository.dart';
+import '../domain/app_settings.dart';
+
+/// 在 `main()` 中通过 `overrideWithValue` 注入。
+final sharedPreferencesProvider = Provider<SharedPreferences>((ref) {
+  throw UnimplementedError(
+    'sharedPreferencesProvider must be overridden in main().',
+  );
+});
+
+final settingsRepositoryProvider = Provider<SettingsRepository>(
+  (ref) => SettingsRepository(ref.watch(sharedPreferencesProvider)),
+);
+
+final settingsControllerProvider =
+    NotifierProvider<SettingsController, AppSettings>(SettingsController.new);
+
+class SettingsController extends Notifier<AppSettings> {
+  @override
+  AppSettings build() => ref.watch(settingsRepositoryProvider).load();
+
+  void setThemeMode(AppThemeMode mode) {
+    state = state.copyWith(themeMode: mode);
+    unawaited(ref.read(settingsRepositoryProvider).saveThemeMode(mode));
+  }
+
+  void setDefaultSort(MemeSort sort) {
+    state = state.copyWith(defaultSort: sort);
+    unawaited(ref.read(settingsRepositoryProvider).saveDefaultSort(sort));
+  }
+
+  void setAnimationPolicy(AnimationPolicy policy) {
+    state = state.copyWith(animationPolicy: policy);
+    unawaited(ref.read(settingsRepositoryProvider).saveAnimationPolicy(policy));
+  }
+
+  void setOnboardingCompleted(bool completed) {
+    state = state.copyWith(onboardingCompleted: completed);
+    unawaited(
+      ref.read(settingsRepositoryProvider).saveOnboardingCompleted(completed),
+    );
+  }
+
+  /// 切换界面语言（立即生效，无需重启）。
+  void setLocale(String code) {
+    if (code == state.locale) {
+      return;
+    }
+    state = state.copyWith(locale: code);
+    unawaited(ref.read(settingsRepositoryProvider).saveLocale(code));
+  }
+
+  /// 保存字体选择；传 null 表示恢复默认字体。
+  void setFontPreference(FontPreference? preference) {
+    if (preference == null) {
+      state = state.withoutFontSelection();
+    } else {
+      state = state.withFontSelection(
+        preference,
+        languageCode: state.locale,
+        selectedAt: DateTime.now().millisecondsSinceEpoch,
+      );
+    }
+    final effective = state.fontPreference;
+    unawaited(
+      ref
+          .read(settingsRepositoryProvider)
+          .saveFontSelection(
+            source: effective?.source,
+            family: effective?.family,
+            language: state.fontLanguage,
+            selectedAt: state.fontSelectedAt,
+          ),
+    );
+  }
+
+  void setTypographyCompleted(bool completed) {
+    state = state.copyWith(typographyCompleted: completed);
+    unawaited(
+      ref.read(settingsRepositoryProvider).saveTypographyCompleted(completed),
+    );
+  }
+}

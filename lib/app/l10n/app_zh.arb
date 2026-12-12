@@ -1,0 +1,152 @@
+{
+  "@@locale": "zh",
+  "appName": "LittleMeme",
+  "appTagline": "本地优先的开源表情包管理器",
+  "navLibrary": "表情库",
+  "navTags": "标签管理",
+  "navSettings": "设置",
+  "libraryAll": "全部",
+  "libraryFavorites": "收藏",
+  "libraryUntagged": "未打标签",
+  "librarySearchHint": "搜索标签",
+  "librarySortLabel": "排序",
+  "sortNewest": "最新导入",
+  "sortOldest": "最早导入",
+  "sortRandom": "随机",
+  "libraryOnlyFavorites": "仅收藏",
+  "libraryCount": "共 {count} 张",
+  "@libraryCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "libraryFilteredCount": "筛选出 {count} 张",
+  "@libraryFilteredCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "libraryEmptyTitle": "还没有表情",
+  "libraryEmptyBody": "导入第一批表情，开始建立你自己的表情库。",
+  "libraryEmptyAction": "导入表情",
+  "libraryNoResultTitle": "没有符合条件的结果",
+  "libraryNoResultBody": "试试清除筛选或换一组标签。",
+  "libraryClearFilters": "清除筛选",
+  "librarySelectedTags": "已选 {count} 个标签（交集优先展示）",
+  "@librarySelectedTags": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "importTitle": "导入表情",
+  "importFromFolder": "从目录导入",
+  "importFromFolderHint": "默认包含子目录，可批量导入整个收藏夹",
+  "importFromFiles": "选择文件导入",
+  "importFromFilesHint": "支持 PNG / JPG / WebP / GIF / APNG",
+  "importIncludeSubfolders": "包含子目录",
+  "importStart": "开始导入",
+  "importComingSoon": "导入流水线将在 M2 实现",
+  "tagsTitle": "标签管理",
+  "tagsMerge": "合并标签",
+  "tagsEmptyTitle": "还没有标签",
+  "tagsEmptyBody": "选中表情后批量打标签，标签会显示在这里。",
+  "tagsCount": "{count} 张",
+  "@tagsCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "tagsRename": "重命名",
+  "tagsDelete": "删除",
+  "tagsColor": "颜色",
+  "tagsComingSoon": "标签操作将在 M3 实现",
+  "settingsTitle": "设置",
+  "settingsAppearance": "外观",
+  "settingsTheme": "主题",
+  "themeSystem": "跟随系统",
+  "themeLight": "浅色",
+  "themeDark": "深色",
+  "settingsGeneral": "常规",
+  "settingsDefaultSort": "默认排序",
+  "settingsAnimationPolicy": "动图播放",
+  "animationAutoplay": "可见即播",
+  "animationHover": "悬停播放",
+  "animationStatic": "仅静态",
+  "settingsShortcut": "快捷键",
+  "settingsShortcutCurrent": "唤起快捷面板",
+  "settingsShortcutHint": "默认 Ctrl + Shift + M，录制式修改将在 M4 实现",
+  "settingsData": "数据",
+  "settingsDataDirectory": "数据目录",
+  "settingsOpenDirectory": "打开目录",
+  "settingsOpenDirectoryComingSoon": "打开目录将在 M5 实现",
+  "settingsHelp": "帮助",
+  "settingsReplayOnboarding": "重新查看引导",
+  "settingsLanguageFonts": "语言与字体",
+  "settingsLanguage": "界面语言",
+  "settingsFont": "应用字体",
+  "settingsRestoreDefaultFont": "恢复默认字体",
+  "settingsRestoreDefaultFontDone": "已恢复默认字体",
+  "languageLabel": "界面语言",
+  "languageZh": "简体中文",
+  "languageEn": "English",
+  "fontPickerTitle": "选择字体",
+  "fontPickerSubtitle": "选择一种用于整个应用的字体，可随时在设置中修改。",
+  "fontPreviewLabel": "预览",
+  "fontCurrentFont": "当前字体",
+  "fontSearchHint": "搜索字体名称",
+  "fontSectionBundled": "开发者字体",
+  "fontSectionGeneric": "通用字体",
+  "fontSourceBundled": "开发者",
+  "fontSourceSystem": "系统",
+  "fontDefaultBadge": "默认",
+  "fontShowAll": "显示全部字体",
+  "fontShowAllHint": "列出缺少当前语言字形的字体，可能出现方框",
+  "fontUseThisFont": "使用此字体",
+  "fontNoMatch": "没有匹配的字体",
+  "fontLoading": "正在加载字体…",
+  "fontFamilySansSerif": "系统默认",
+  "fontFamilySerif": "衬线",
+  "fontFamilyMonospace": "等宽",
+  "fontMissingGlyphBadge": "缺字",
+  "fontFallbackNoticeMissing": "之前选择的字体不可用，已自动切回默认字体。",
+  "fontFallbackNoticeLanguage": "所选字体缺少当前语言字形，已自动切回默认字体。",
+  "onboardingFontTitle": "选择语言与字体",
+  "onboardingFontBody": "选择界面语言和应用字体，可以先跳过，稍后在设置中随时修改。",
+  "settingsAbout": "关于",
+  "settingsVersion": "版本 {version}",
+  "@settingsVersion": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "settingsSourceCode": "源代码",
+  "settingsLicense": "开源许可证",
+  "settingsLicenseValue": "GNU General Public License v3.0",
+  "onboardingSkip": "跳过",
+  "onboardingNext": "下一步",
+  "onboardingStart": "开始使用",
+  "onboardingTitle1": "表情存在你自己的设备里",
+  "onboardingBody1": "LittleMeme 本地优先，不联网也能用；导入的图片统一保存在应用数据目录。",
+  "onboardingTitle2": "一次导入，自动去重",
+  "onboardingBody2": "从目录或文件导入，按内容哈希跳过重复图片，原文件删除不影响库内表情。",
+  "onboardingTitle3": "用标签快速找图",
+  "onboardingBody3": "选中表情批量打标签；多选标签时交集优先展示，常用表情可以收藏置顶。",
+  "commonCancel": "取消",
+  "commonConfirm": "确定",
+  "commonClose": "关闭",
+  "commonComingSoon": "功能开发中",
+  "commonLoadError": "数据加载失败",
+  "commonErrorMessage": "请重试；若持续失败，请查看日志目录。",
+  "commonRetry": "重试",
+  "gridComingSoon": "网格墙将在 M3 里程碑接入"
+}

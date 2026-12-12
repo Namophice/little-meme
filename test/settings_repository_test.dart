@@ -1,0 +1,90 @@
+import 'package:flutter_test/flutter_test.dart';
+import 'package:little_meme/core/fonts/font_preference.dart';
+import 'package:little_meme/features/settings/data/settings_repository.dart';
+import 'package:little_meme/features/settings/domain/app_settings.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+void main() {
+  group('resolveLocaleCode', () {
+    test('用户已保存的语言优先', () {
+      expect(resolveLocaleCode(saved: 'en', systemLanguageCode: 'zh'), 'en');
+    });
+
+    test('未保存时跟随 zh/en 系统语言', () {
+      expect(resolveLocaleCode(systemLanguageCode: 'zh'), 'zh');
+      expect(resolveLocaleCode(systemLanguageCode: 'en'), 'en');
+    });
+
+    test('系统语言不是 zh/en 时回退', () {
+      expect(resolveLocaleCode(systemLanguageCode: 'de'), 'zh');
+      expect(
+        resolveLocaleCode(
+          systemLanguageCode: 'de',
+          followSystemLocale: false,
+          fallback: 'en',
+        ),
+        'en',
+      );
+    });
+  });
+
+  group('SettingsRepository 字体选择持久化', () {
+    test('保存与读取回环', () async {
+      SharedPreferences.setMockInitialValues({});
+      final preferences = await SharedPreferences.getInstance();
+      final repository = SettingsRepository(preferences);
+
+      await repository.saveFontSelection(
+        source: FontSource.bundled,
+        family: 'Iosevka Curly Medium',
+        language: 'en',
+        selectedAt: 1234,
+      );
+      final loaded = repository.load(systemLanguageCode: 'zh');
+      expect(loaded.fontPreference, isNotNull);
+      expect(loaded.fontPreference!.source, FontSource.bundled);
+      expect(loaded.fontPreference!.family, 'Iosevka Curly Medium');
+      expect(loaded.fontLanguage, 'en');
+      expect(loaded.fontSelectedAt, 1234);
+    });
+
+    test('清除字体选择（恢复默认）', () async {
+      SharedPreferences.setMockInitialValues({
+        'settings.font_source': 'bundled',
+        'settings.font_family': 'Noto Sans SC',
+        'settings.font_language': 'zh',
+        'settings.font_selected_at': 1234,
+      });
+      final preferences = await SharedPreferences.getInstance();
+      final repository = SettingsRepository(preferences);
+
+      await repository.saveFontSelection();
+      final loaded = repository.load(systemLanguageCode: 'zh');
+      expect(loaded.fontPreference, isNull);
+      expect(loaded.fontLanguage, isNull);
+      expect(loaded.fontSelectedAt, isNull);
+    });
+
+    test('损坏的字体来源枚举回退为未选择', () async {
+      SharedPreferences.setMockInitialValues({
+        'settings.font_source': 'cloud',
+        'settings.font_family': 'Noto Sans SC',
+      });
+      final preferences = await SharedPreferences.getInstance();
+      final repository = SettingsRepository(preferences);
+      final loaded = repository.load(systemLanguageCode: 'zh');
+      expect(loaded.fontPreference, isNull);
+    });
+
+    test('语言与字体步骤完成标记独立持久化', () async {
+      SharedPreferences.setMockInitialValues({});
+      final preferences = await SharedPreferences.getInstance();
+      final repository = SettingsRepository(preferences);
+
+      await repository.saveTypographyCompleted(true);
+      final loaded = repository.load(systemLanguageCode: 'zh');
+      expect(loaded.typographyCompleted, isTrue);
+      expect(loaded.onboardingCompleted, isFalse);
+    });
+  });
+}

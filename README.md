@@ -1,0 +1,193 @@
+# LittleMeme
+
+> 一个本地优先的开源表情包管理器 · A local-first, open-source meme manager
+
+[![License: GPL-3.0](https://img.shields.io/badge/license-GPL--3.0-FF7A45.svg)](./LICENSE)
+![Platform](https://img.shields.io/badge/platform-Windows%20%7C%20Android-informational)
+![Status](https://img.shields.io/badge/status-early%20development-yellow)
+
+---
+
+## 中文
+
+LittleMeme 帮你把散落在硬盘、下载目录和聊天记录里的表情包集中管理起来：一次导入，用标签整理，需要时随手复制或分享。
+
+当前项目处于**早期开发阶段**：M1 项目骨架（应用标识、主题、drift 数据层、本地化、页面框架）已完成，导入、标签与网格等核心功能仍在实现中，尚未发布可运行版本。需求与设计文档见 [`docs/design/`](./docs/design/)。
+
+### 开发进度
+
+- [x] M1 项目骨架：Flutter 工程、主题、数据层、本地化、页面框架
+- [x] 语言与字体（M5 提前）：首启语言/字体选择、开发者字体加载与缺字回退、设置页切换
+- [ ] M2 导入流水线：目录 / 文件导入、哈希去重、缩略图
+- [ ] M3 浏览与整理：网格墙、标签管理、批量操作、筛选排序
+- [ ] M4 取用：剪贴板复制、Android 分享、Windows 快捷面板
+- [ ] M5 收尾：设置、日志、打包与发布
+
+### 特性（规划）
+
+- **本地优先**：所有图片保存在你自己的设备上，不联网也能用
+- **批量导入**：从目录（默认递归子目录）或单个文件导入，按内容哈希自动跳过重复
+- **标签整理**：以标签为唯一组织维度，多选批量打标签；标签支持颜色、重命名合并、自动清理空标签
+- **网格墙浏览**：并集展示 + 交集优先的标签筛选，动图可见即播、滑出即停
+- **快速取用**
+  - Windows：全局快捷键（默认 `Ctrl+Shift+M`）唤起面板，选中即复制到剪贴板
+  - Android：调用系统分享，直接发送到微信/QQ 等应用
+- **收藏与置顶**：常用表情优先展示
+- **深色模式**：浅色 / 深色 / 跟随系统
+- **语言与自定义字体**：首版提供简体中文 / English；可选择开发者内置字体或系统通用字体，默认使用随包 Noto Sans SC
+
+### 平台
+
+| 平台 | 状态 |
+| ---- | ---- |
+| Windows 10/11 (x64) | 规划中 |
+| Android | 规划中 |
+| macOS / Linux / iOS | 暂不考虑 |
+
+### 下载
+
+尚未发布。首个版本将通过 [GitHub Releases](https://github.com/namophice/little-meme/releases) 提供 Windows 包与 Android APK。
+
+### 技术栈
+
+Flutter（Windows + Android 单代码库，Material 3 使用 `material_ui`） · SQLite（drift + sqlite3 3.x） · Riverpod
+
+### 从源码构建
+
+```bash
+# 需要 Flutter stable 与对应平台工具链
+flutter pub get
+
+# 修改数据库表或 ARB 文案后重新生成代码
+flutter gen-l10n
+dart run build_runner build
+
+flutter run -d windows   # 或 flutter run -d android
+flutter test             # 运行单元与界面测试
+```
+
+构建发布产物：
+
+```bash
+flutter build windows --release
+flutter build apk --release --split-per-abi
+```
+
+### 数据存储
+
+| 平台 | 位置 |
+| ---- | ---- |
+| Windows | `%APPDATA%\LittleMeme\` |
+| Android | 应用私有目录 |
+
+导入的文件会被复制到上述目录统一管理，删除原文件不会影响库内表情。
+
+### 路线图
+
+| 阶段 | 内容 |
+| ---- | ---- |
+| v0.1 | 导入、标签管理、网格浏览、复制/分享、快捷面板、语言与自定义字体 |
+| 后续 | WebDAV 多端同步、更多语言、系统字体全量枚举、更多平台 |
+
+### 贡献
+
+项目尚在设计阶段，暂未开放贡献流程。欢迎通过 Issue 提出需求与建议。
+
+### 许可证
+
+本项目采用 [GNU General Public License v3.0](./LICENSE) 发布。
+
+Copyright (C) 2026 namophice
+
+---
+
+## English
+
+LittleMeme keeps your memes in one place: import them once, organize them with tags, and grab them whenever you need them.
+
+**Status: early development — the M1 skeleton is in place (app shell, theme, drift data layer, localization, page scaffolds); core features are still being implemented. No runnable release yet.** See [`docs/design/`](./docs/design/) for requirements and design docs (written in Chinese).
+
+### Progress
+
+- [x] M1 Skeleton: Flutter project, theme, data layer, localization, page scaffolds
+- [x] Language & custom fonts (M5, early): first-run language/font picker, bundled font loading with fallback, settings switcher
+- [ ] M2 Import pipeline: folder/file import, hash de-duplication, thumbnails
+- [ ] M3 Browsing and organizing: grid, tag management, batch actions, filters
+- [ ] M4 Quick access: clipboard copy, Android share, Windows quick panel
+- [ ] M5 Wrap-up: settings, logging, packaging and release
+
+### Planned features
+
+- **Local-first**: your images stay on your device; no network required
+- **Bulk import**: import from a folder (recursive by default) or individual files; duplicates are skipped by content hash
+- **Tag-based organization**: multiple tags per meme, batch tagging, tag colors, rename-as-merge, automatic cleanup of unused tags
+- **Grid gallery**: tag filtering with union results and intersection-first ordering; animated images play only while visible
+- **Quick access**
+  - Windows: global hotkey (`Ctrl+Shift+M` by default) opens a quick panel; selecting a meme copies it to the clipboard
+  - Android: share to other apps via the system share sheet
+- **Favorites**: pin frequently used memes
+- **Dark mode**: light / dark / follow system
+- **Language & custom fonts**: Simplified Chinese / English; choose developer-bundled fonts or generic system families, with bundled Noto Sans SC as the default
+
+### Platforms
+
+| Platform | Status |
+| ---- | ---- |
+| Windows 10/11 (x64) | Planned |
+| Android | Planned |
+| macOS / Linux / iOS | Not planned |
+
+### Download
+
+No release yet. The first version will be published on [GitHub Releases](https://github.com/namophice/little-meme/releases) as a Windows package and an Android APK.
+
+### Tech stack
+
+Flutter (single codebase for Windows + Android, Material 3 via `material_ui`) · SQLite (drift + sqlite3 3.x) · Riverpod
+
+### Build from source
+
+```bash
+# Requires Flutter stable and the platform toolchains
+flutter pub get
+
+# Regenerate code after changing database tables or ARB strings
+flutter gen-l10n
+dart run build_runner build
+
+flutter run -d windows   # or: flutter run -d android
+flutter test             # unit and widget tests
+```
+
+Release builds:
+
+```bash
+flutter build windows --release
+flutter build apk --release --split-per-abi
+```
+
+### Data location
+
+| Platform | Location |
+| ---- | ---- |
+| Windows | `%APPDATA%\LittleMeme\` |
+| Android | App-private storage |
+
+Imported files are copied into the app directory, so deleting the originals does not affect your library.
+
+### Roadmap
+
+| Milestone | Scope |
+| ---- | ---- |
+| v0.1 | Import, tag management, grid browsing, copy/share, quick panel, language & custom fonts |
+| Later | WebDAV sync, more languages, full system font enumeration, more platforms |
+
+### Contributing
+
+The project is still in the design phase; contribution guidelines are not available yet. Feel free to open an issue with ideas or feature requests.
+
+### License
+
+Licensed under the [GNU General Public License v3.0](./LICENSE).
+
+Copyright (C) 2026 namophice

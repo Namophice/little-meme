@@ -1,0 +1,152 @@
+{
+  "@@locale": "en",
+  "appName": "LittleMeme",
+  "appTagline": "A local-first, open-source meme manager",
+  "navLibrary": "Library",
+  "navTags": "Tags",
+  "navSettings": "Settings",
+  "libraryAll": "All",
+  "libraryFavorites": "Favorites",
+  "libraryUntagged": "Untagged",
+  "librarySearchHint": "Search tags",
+  "librarySortLabel": "Sort",
+  "sortNewest": "Newest first",
+  "sortOldest": "Oldest first",
+  "sortRandom": "Random",
+  "libraryOnlyFavorites": "Favorites only",
+  "libraryCount": "{count} items",
+  "@libraryCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "libraryFilteredCount": "{count} filtered",
+  "@libraryFilteredCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "libraryEmptyTitle": "No memes yet",
+  "libraryEmptyBody": "Import your first batch of memes and start building your own library.",
+  "libraryEmptyAction": "Import memes",
+  "libraryNoResultTitle": "No matching results",
+  "libraryNoResultBody": "Try clearing filters or picking different tags.",
+  "libraryClearFilters": "Clear filters",
+  "librarySelectedTags": "{count} tags selected (intersection first)",
+  "@librarySelectedTags": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "importTitle": "Import memes",
+  "importFromFolder": "Import from folder",
+  "importFromFolderHint": "Includes subfolders by default; import an entire collection in one go",
+  "importFromFiles": "Choose files",
+  "importFromFilesHint": "PNG / JPG / WebP / GIF / APNG supported",
+  "importIncludeSubfolders": "Include subfolders",
+  "importStart": "Start import",
+  "importComingSoon": "The import pipeline lands in M2",
+  "tagsTitle": "Tags",
+  "tagsMerge": "Merge tags",
+  "tagsEmptyTitle": "No tags yet",
+  "tagsEmptyBody": "Tag memes in bulk and they will show up here.",
+  "tagsCount": "{count} items",
+  "@tagsCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "tagsRename": "Rename",
+  "tagsDelete": "Delete",
+  "tagsColor": "Color",
+  "tagsComingSoon": "Tag actions land in M3",
+  "settingsTitle": "Settings",
+  "settingsAppearance": "Appearance",
+  "settingsTheme": "Theme",
+  "themeSystem": "System",
+  "themeLight": "Light",
+  "themeDark": "Dark",
+  "settingsGeneral": "General",
+  "settingsDefaultSort": "Default sort",
+  "settingsAnimationPolicy": "Animation",
+  "animationAutoplay": "Autoplay",
+  "animationHover": "On hover",
+  "animationStatic": "Static only",
+  "settingsShortcut": "Shortcut",
+  "settingsShortcutCurrent": "Quick panel hotkey",
+  "settingsShortcutHint": "Default Ctrl + Shift + M; custom recording lands in M4",
+  "settingsData": "Data",
+  "settingsDataDirectory": "Data directory",
+  "settingsOpenDirectory": "Open directory",
+  "settingsOpenDirectoryComingSoon": "Opening the directory lands in M5",
+  "settingsHelp": "Help",
+  "settingsReplayOnboarding": "Replay onboarding",
+  "settingsLanguageFonts": "Language & font",
+  "settingsLanguage": "Language",
+  "settingsFont": "App font",
+  "settingsRestoreDefaultFont": "Restore default font",
+  "settingsRestoreDefaultFontDone": "Default font restored",
+  "languageLabel": "Language",
+  "languageZh": "简体中文",
+  "languageEn": "English",
+  "fontPickerTitle": "Choose a font",
+  "fontPickerSubtitle": "Pick a font for the whole app. You can change it anytime in Settings.",
+  "fontPreviewLabel": "Preview",
+  "fontCurrentFont": "Current font",
+  "fontSearchHint": "Search fonts",
+  "fontSectionBundled": "Bundled fonts",
+  "fontSectionGeneric": "Generic fonts",
+  "fontSourceBundled": "Bundled",
+  "fontSourceSystem": "System",
+  "fontDefaultBadge": "Default",
+  "fontShowAll": "Show all fonts",
+  "fontShowAllHint": "Lists fonts missing glyphs for the current language; text may show boxes",
+  "fontUseThisFont": "Use this font",
+  "fontNoMatch": "No matching fonts",
+  "fontLoading": "Loading fonts…",
+  "fontFamilySansSerif": "System default",
+  "fontFamilySerif": "Serif",
+  "fontFamilyMonospace": "Monospace",
+  "fontMissingGlyphBadge": "Missing glyphs",
+  "fontFallbackNoticeMissing": "Your previously selected font is unavailable; switched back to the default font.",
+  "fontFallbackNoticeLanguage": "The selected font is missing glyphs for the current language; switched back to the default font.",
+  "onboardingFontTitle": "Choose language & font",
+  "onboardingFontBody": "Pick your language and app font. You can skip this and change them anytime in Settings.",
+  "settingsAbout": "About",
+  "settingsVersion": "Version {version}",
+  "@settingsVersion": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "settingsSourceCode": "Source code",
+  "settingsLicense": "License",
+  "settingsLicenseValue": "GNU General Public License v3.0",
+  "onboardingSkip": "Skip",
+  "onboardingNext": "Next",
+  "onboardingStart": "Get started",
+  "onboardingTitle1": "Memes stay on your device",
+  "onboardingBody1": "LittleMeme is local-first and works offline; imported images live in the app data directory.",
+  "onboardingTitle2": "Import once, dedupe automatically",
+  "onboardingBody2": "Import from folders or files; duplicates are skipped by content hash, and deleting the originals won't affect your library.",
+  "onboardingTitle3": "Find memes fast with tags",
+  "onboardingBody3": "Tag memes in bulk; multi-tag filtering favors intersections, and favorites stay pinned on top.",
+  "commonCancel": "Cancel",
+  "commonConfirm": "Confirm",
+  "commonClose": "Close",
+  "commonComingSoon": "Coming soon",
+  "commonLoadError": "Failed to load data",
+  "commonErrorMessage": "Please retry; check the log directory if this persists.",
+  "commonRetry": "Retry",
+  "gridComingSoon": "The grid wall lands in M3"
+}

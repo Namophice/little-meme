@@ -1,0 +1,377 @@
+// ignore: unused_import
+import 'package:intl/intl.dart' as intl;
+
+import 'app_localizations.dart';
+
+// ignore_for_file: type=lint
+
+/// The translations for English (`en`).
+class AppLocalizationsEn extends AppLocalizations {
+  AppLocalizationsEn([String locale = 'en']) : super(locale);
+
+  @override
+  String get appName => 'LittleMeme';
+
+  @override
+  String get appTagline => 'A local-first, open-source meme manager';
+
+  @override
+  String get navLibrary => 'Library';
+
+  @override
+  String get navTags => 'Tags';
+
+  @override
+  String get navSettings => 'Settings';
+
+  @override
+  String get libraryAll => 'All';
+
+  @override
+  String get libraryFavorites => 'Favorites';
+
+  @override
+  String get libraryUntagged => 'Untagged';
+
+  @override
+  String get librarySearchHint => 'Search tags';
+
+  @override
+  String get librarySortLabel => 'Sort';
+
+  @override
+  String get sortNewest => 'Newest first';
+
+  @override
+  String get sortOldest => 'Oldest first';
+
+  @override
+  String get sortRandom => 'Random';
+
+  @override
+  String get libraryOnlyFavorites => 'Favorites only';
+
+  @override
+  String libraryCount(int count) {
+    return '$count items';
+  }
+
+  @override
+  String libraryFilteredCount(int count) {
+    return '$count filtered';
+  }
+
+  @override
+  String get libraryEmptyTitle => 'No memes yet';
+
+  @override
+  String get libraryEmptyBody =>
+      'Import your first batch of memes and start building your own library.';
+
+  @override
+  String get libraryEmptyAction => 'Import memes';
+
+  @override
+  String get libraryNoResultTitle => 'No matching results';
+
+  @override
+  String get libraryNoResultBody =>
+      'Try clearing filters or picking different tags.';
+
+  @override
+  String get libraryClearFilters => 'Clear filters';
+
+  @override
+  String librarySelectedTags(int count) {
+    return '$count tags selected (intersection first)';
+  }
+
+  @override
+  String get importTitle => 'Import memes';
+
+  @override
+  String get importFromFolder => 'Import from folder';
+
+  @override
+  String get importFromFolderHint =>
+      'Includes subfolders by default; import an entire collection in one go';
+
+  @override
+  String get importFromFiles => 'Choose files';
+
+  @override
+  String get importFromFilesHint => 'PNG / JPG / WebP / GIF / APNG supported';
+
+  @override
+  String get importIncludeSubfolders => 'Include subfolders';
+
+  @override
+  String get importStart => 'Start import';
+
+  @override
+  String get importComingSoon => 'The import pipeline lands in M2';
+
+  @override
+  String get tagsTitle => 'Tags';
+
+  @override
+  String get tagsMerge => 'Merge tags';
+
+  @override
+  String get tagsEmptyTitle => 'No tags yet';
+
+  @override
+  String get tagsEmptyBody => 'Tag memes in bulk and they will show up here.';
+
+  @override
+  String tagsCount(int count) {
+    return '$count items';
+  }
+
+  @override
+  String get tagsRename => 'Rename';
+
+  @override
+  String get tagsDelete => 'Delete';
+
+  @override
+  String get tagsColor => 'Color';
+
+  @override
+  String get tagsComingSoon => 'Tag actions land in M3';
+
+  @override
+  String get settingsTitle => 'Settings';
+
+  @override
+  String get settingsAppearance => 'Appearance';
+
+  @override
+  String get settingsTheme => 'Theme';
+
+  @override
+  String get themeSystem => 'System';
+
+  @override
+  String get themeLight => 'Light';
+
+  @override
+  String get themeDark => 'Dark';
+
+  @override
+  String get settingsGeneral => 'General';
+
+  @override
+  String get settingsDefaultSort => 'Default sort';
+
+  @override
+  String get settingsAnimationPolicy => 'Animation';
+
+  @override
+  String get animationAutoplay => 'Autoplay';
+
+  @override
+  String get animationHover => 'On hover';
+
+  @override
+  String get animationStatic => 'Static only';
+
+  @override
+  String get settingsShortcut => 'Shortcut';
+
+  @override
+  String get settingsShortcutCurrent => 'Quick panel hotkey';
+
+  @override
+  String get settingsShortcutHint =>
+      'Default Ctrl + Shift + M; custom recording lands in M4';
+
+  @override
+  String get settingsData => 'Data';
+
+  @override
+  String get settingsDataDirectory => 'Data directory';
+
+  @override
+  String get settingsOpenDirectory => 'Open directory';
+
+  @override
+  String get settingsOpenDirectoryComingSoon =>
+      'Opening the directory lands in M5';
+
+  @override
+  String get settingsHelp => 'Help';
+
+  @override
+  String get settingsReplayOnboarding => 'Replay onboarding';
+
+  @override
+  String get settingsLanguageFonts => 'Language & font';
+
+  @override
+  String get settingsLanguage => 'Language';
+
+  @override
+  String get settingsFont => 'App font';
+
+  @override
+  String get settingsRestoreDefaultFont => 'Restore default font';
+
+  @override
+  String get settingsRestoreDefaultFontDone => 'Default font restored';
+
+  @override
+  String get languageLabel => 'Language';
+
+  @override
+  String get languageZh => '简体中文';
+
+  @override
+  String get languageEn => 'English';
+
+  @override
+  String get fontPickerTitle => 'Choose a font';
+
+  @override
+  String get fontPickerSubtitle =>
+      'Pick a font for the whole app. You can change it anytime in Settings.';
+
+  @override
+  String get fontPreviewLabel => 'Preview';
+
+  @override
+  String get fontCurrentFont => 'Current font';
+
+  @override
+  String get fontSearchHint => 'Search fonts';
+
+  @override
+  String get fontSectionBundled => 'Bundled fonts';
+
+  @override
+  String get fontSectionGeneric => 'Generic fonts';
+
+  @override
+  String get fontSourceBundled => 'Bundled';
+
+  @override
+  String get fontSourceSystem => 'System';
+
+  @override
+  String get fontDefaultBadge => 'Default';
+
+  @override
+  String get fontShowAll => 'Show all fonts';
+
+  @override
+  String get fontShowAllHint =>
+      'Lists fonts missing glyphs for the current language; text may show boxes';
+
+  @override
+  String get fontUseThisFont => 'Use this font';
+
+  @override
+  String get fontNoMatch => 'No matching fonts';
+
+  @override
+  String get fontLoading => 'Loading fonts…';
+
+  @override
+  String get fontFamilySansSerif => 'System default';
+
+  @override
+  String get fontFamilySerif => 'Serif';
+
+  @override
+  String get fontFamilyMonospace => 'Monospace';
+
+  @override
+  String get fontMissingGlyphBadge => 'Missing glyphs';
+
+  @override
+  String get fontFallbackNoticeMissing =>
+      'Your previously selected font is unavailable; switched back to the default font.';
+
+  @override
+  String get fontFallbackNoticeLanguage =>
+      'The selected font is missing glyphs for the current language; switched back to the default font.';
+
+  @override
+  String get onboardingFontTitle => 'Choose language & font';
+
+  @override
+  String get onboardingFontBody =>
+      'Pick your language and app font. You can skip this and change them anytime in Settings.';
+
+  @override
+  String get settingsAbout => 'About';
+
+  @override
+  String settingsVersion(String version) {
+    return 'Version $version';
+  }
+
+  @override
+  String get settingsSourceCode => 'Source code';
+
+  @override
+  String get settingsLicense => 'License';
+
+  @override
+  String get settingsLicenseValue => 'GNU General Public License v3.0';
+
+  @override
+  String get onboardingSkip => 'Skip';
+
+  @override
+  String get onboardingNext => 'Next';
+
+  @override
+  String get onboardingStart => 'Get started';
+
+  @override
+  String get onboardingTitle1 => 'Memes stay on your device';
+
+  @override
+  String get onboardingBody1 =>
+      'LittleMeme is local-first and works offline; imported images live in the app data directory.';
+
+  @override
+  String get onboardingTitle2 => 'Import once, dedupe automatically';
+
+  @override
+  String get onboardingBody2 =>
+      'Import from folders or files; duplicates are skipped by content hash, and deleting the originals won\'t affect your library.';
+
+  @override
+  String get onboardingTitle3 => 'Find memes fast with tags';
+
+  @override
+  String get onboardingBody3 =>
+      'Tag memes in bulk; multi-tag filtering favors intersections, and favorites stay pinned on top.';
+
+  @override
+  String get commonCancel => 'Cancel';
+
+  @override
+  String get commonConfirm => 'Confirm';
+
+  @override
+  String get commonClose => 'Close';
+
+  @override
+  String get commonComingSoon => 'Coming soon';
+
+  @override
+  String get commonLoadError => 'Failed to load data';
+
+  @override
+  String get commonErrorMessage =>
+      'Please retry; check the log directory if this persists.';
+
+  @override
+  String get commonRetry => 'Retry';
+
+  @override
+  String get gridComingSoon => 'The grid wall lands in M3';
+}

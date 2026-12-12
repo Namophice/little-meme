@@ -1,0 +1,129 @@
+import 'package:flutter/foundation.dart';
+
+import '../../../core/db/sort.dart';
+import '../../../core/fonts/font_preference.dart';
+
+enum AppThemeMode { system, light, dark }
+
+enum AnimationPolicy { autoplay, hover, staticOnly }
+
+/// 解析界面语言（FR-F02 默认语言取值优先级）：
+/// 用户已保存的语言 > 系统语言（仅接受 zh/en）> 回退语言。
+String resolveLocaleCode({
+  String? saved,
+  required String systemLanguageCode,
+  bool followSystemLocale = true,
+  String fallback = 'zh',
+}) {
+  if (saved != null && (saved == 'zh' || saved == 'en')) {
+    return saved;
+  }
+  if (followSystemLocale &&
+      (systemLanguageCode == 'zh' || systemLanguageCode == 'en')) {
+    return systemLanguageCode;
+  }
+  return fallback;
+}
+
+/// 轻量用户偏好；业务数据（表情、标签）不放这里。
+@immutable
+class AppSettings {
+  const AppSettings({
+    this.themeMode = AppThemeMode.system,
+    this.defaultSort = MemeSort.newest,
+    this.animationPolicy = AnimationPolicy.autoplay,
+    this.onboardingCompleted = false,
+    this.locale = 'zh',
+    this.fontSource,
+    this.fontFamily,
+    this.fontLanguage,
+    this.fontSelectedAt,
+    this.typographyCompleted = false,
+  });
+
+  final AppThemeMode themeMode;
+  final MemeSort defaultSort;
+  final AnimationPolicy animationPolicy;
+  final bool onboardingCompleted;
+
+  /// 已解析的界面语言代码（'zh' / 'en'）。
+  final String locale;
+
+  /// 已保存的字体选择；null 表示未选择（使用配置默认字体）。
+  final FontSource? fontSource;
+  final String? fontFamily;
+
+  /// 选择字体时的界面语言，用于切换语言后的缺字回退判断（FR-F09）。
+  final String? fontLanguage;
+
+  /// 字体选择时间（毫秒时间戳，便于排查）。
+  final int? fontSelectedAt;
+
+  /// 是否完成过“语言与字体”步骤（与 `onboarding.completed` 分开，D-F14）。
+  final bool typographyCompleted;
+
+  FontPreference? get fontPreference {
+    final source = fontSource;
+    final family = fontFamily;
+    if (source == null || family == null) {
+      return null;
+    }
+    return FontPreference(source: source, family: family);
+  }
+
+  static const _unset = Object();
+
+  AppSettings copyWith({
+    AppThemeMode? themeMode,
+    MemeSort? defaultSort,
+    AnimationPolicy? animationPolicy,
+    bool? onboardingCompleted,
+    String? locale,
+    Object? fontSource = _unset,
+    Object? fontFamily = _unset,
+    Object? fontLanguage = _unset,
+    Object? fontSelectedAt = _unset,
+    bool? typographyCompleted,
+  }) {
+    return AppSettings(
+      themeMode: themeMode ?? this.themeMode,
+      defaultSort: defaultSort ?? this.defaultSort,
+      animationPolicy: animationPolicy ?? this.animationPolicy,
+      onboardingCompleted: onboardingCompleted ?? this.onboardingCompleted,
+      locale: locale ?? this.locale,
+      fontSource: identical(fontSource, _unset)
+          ? this.fontSource
+          : fontSource as FontSource?,
+      fontFamily: identical(fontFamily, _unset)
+          ? this.fontFamily
+          : fontFamily as String?,
+      fontLanguage: identical(fontLanguage, _unset)
+          ? this.fontLanguage
+          : fontLanguage as String?,
+      fontSelectedAt: identical(fontSelectedAt, _unset)
+          ? this.fontSelectedAt
+          : fontSelectedAt as int?,
+      typographyCompleted: typographyCompleted ?? this.typographyCompleted,
+    );
+  }
+
+  AppSettings withFontSelection(
+    FontPreference preference, {
+    required String languageCode,
+    required int selectedAt,
+  }) {
+    return copyWith(
+      fontSource: preference.source,
+      fontFamily: preference.family,
+      fontLanguage: languageCode,
+      fontSelectedAt: selectedAt,
+    );
+  }
+
+  AppSettings withoutFontSelection() => copyWith(
+    fontSource: null,
+    fontFamily: null,
+    fontLanguage: null,
+    fontSelectedAt: null,
+  );
+}

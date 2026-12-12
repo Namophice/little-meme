@@ -1,0 +1,815 @@
+import 'dart:async';
+
+import 'package:flutter/foundation.dart';
+import 'package:flutter/widgets.dart';
+import 'package:material_ui/material_ui.dart' show GlobalMaterialLocalizations;
+import 'package:intl/intl.dart' as intl;
+
+import 'app_localizations_en.dart';
+import 'app_localizations_zh.dart';
+
+// ignore_for_file: type=lint
+
+/// Callers can lookup localized strings with an instance of AppLocalizations
+/// returned by `AppLocalizations.of(context)`.
+///
+/// Applications need to include `AppLocalizations.delegate()` in their app's
+/// `localizationDelegates` list, and the locales they support in the app's
+/// `supportedLocales` list. For example:
+///
+/// ```dart
+/// import 'generated/app_localizations.dart';
+///
+/// return MaterialApp(
+///   localizationsDelegates: AppLocalizations.localizationsDelegates,
+///   supportedLocales: AppLocalizations.supportedLocales,
+///   home: MyApplicationHome(),
+/// );
+/// ```
+///
+/// ## Update pubspec.yaml
+///
+/// Please make sure to update your pubspec.yaml to include the following
+/// packages:
+///
+/// ```yaml
+/// dependencies:
+///   # Internationalization support.
+///   flutter_localizations:
+///     sdk: flutter
+///   intl: any # Use the pinned version from flutter_localizations
+///
+///   # Rest of dependencies
+/// ```
+///
+/// ## iOS Applications
+///
+/// iOS applications define key application metadata, including supported
+/// locales, in an Info.plist file that is built into the application bundle.
+/// To configure the locales supported by your app, you’ll need to edit this
+/// file.
+///
+/// First, open your project’s ios/Runner.xcworkspace Xcode workspace file.
+/// Then, in the Project Navigator, open the Info.plist file under the Runner
+/// project’s Runner folder.
+///
+/// Next, select the Information Property List item, select Add Item from the
+/// Editor menu, then select Localizations from the pop-up menu.
+///
+/// Select and expand the newly-created Localizations item then, for each
+/// locale your application supports, add a new item and select the locale
+/// you wish to add from the pop-up menu in the Value field. This list should
+/// be consistent with the languages listed in the AppLocalizations.supportedLocales
+/// property.
+abstract class AppLocalizations {
+  AppLocalizations(String locale)
+    : localeName = intl.Intl.canonicalizedLocale(locale.toString());
+
+  final String localeName;
+
+  static AppLocalizations of(BuildContext context) {
+    return Localizations.of<AppLocalizations>(context, AppLocalizations)!;
+  }
+
+  static const LocalizationsDelegate<AppLocalizations> delegate =
+      _AppLocalizationsDelegate();
+
+  /// A list of this localizations delegate along with the default localizations
+  /// delegates.
+  ///
+  /// Returns a list of localizations delegates containing this delegate along with
+  /// GlobalMaterialLocalizations.delegates.
+  ///
+  /// Additional delegates can be added by appending to this list in
+  /// MaterialApp. This list does not have to be used at all if a custom list
+  /// of delegates is preferred or required.
+  static const List<LocalizationsDelegate<dynamic>> localizationsDelegates =
+      <LocalizationsDelegate<dynamic>>[
+        delegate,
+        ...GlobalMaterialLocalizations.delegates,
+      ];
+
+  /// A list of this localizations delegate's supported locales.
+  static const List<Locale> supportedLocales = <Locale>[
+    Locale('en'),
+    Locale('zh'),
+  ];
+
+  /// No description provided for @appName.
+  ///
+  /// In zh, this message translates to:
+  /// **'LittleMeme'**
+  String get appName;
+
+  /// No description provided for @appTagline.
+  ///
+  /// In zh, this message translates to:
+  /// **'本地优先的开源表情包管理器'**
+  String get appTagline;
+
+  /// No description provided for @navLibrary.
+  ///
+  /// In zh, this message translates to:
+  /// **'表情库'**
+  String get navLibrary;
+
+  /// No description provided for @navTags.
+  ///
+  /// In zh, this message translates to:
+  /// **'标签管理'**
+  String get navTags;
+
+  /// No description provided for @navSettings.
+  ///
+  /// In zh, this message translates to:
+  /// **'设置'**
+  String get navSettings;
+
+  /// No description provided for @libraryAll.
+  ///
+  /// In zh, this message translates to:
+  /// **'全部'**
+  String get libraryAll;
+
+  /// No description provided for @libraryFavorites.
+  ///
+  /// In zh, this message translates to:
+  /// **'收藏'**
+  String get libraryFavorites;
+
+  /// No description provided for @libraryUntagged.
+  ///
+  /// In zh, this message translates to:
+  /// **'未打标签'**
+  String get libraryUntagged;
+
+  /// No description provided for @librarySearchHint.
+  ///
+  /// In zh, this message translates to:
+  /// **'搜索标签'**
+  String get librarySearchHint;
+
+  /// No description provided for @librarySortLabel.
+  ///
+  /// In zh, this message translates to:
+  /// **'排序'**
+  String get librarySortLabel;
+
+  /// No description provided for @sortNewest.
+  ///
+  /// In zh, this message translates to:
+  /// **'最新导入'**
+  String get sortNewest;
+
+  /// No description provided for @sortOldest.
+  ///
+  /// In zh, this message translates to:
+  /// **'最早导入'**
+  String get sortOldest;
+
+  /// No description provided for @sortRandom.
+  ///
+  /// In zh, this message translates to:
+  /// **'随机'**
+  String get sortRandom;
+
+  /// No description provided for @libraryOnlyFavorites.
+  ///
+  /// In zh, this message translates to:
+  /// **'仅收藏'**
+  String get libraryOnlyFavorites;
+
+  /// No description provided for @libraryCount.
+  ///
+  /// In zh, this message translates to:
+  /// **'共 {count} 张'**
+  String libraryCount(int count);
+
+  /// No description provided for @libraryFilteredCount.
+  ///
+  /// In zh, this message translates to:
+  /// **'筛选出 {count} 张'**
+  String libraryFilteredCount(int count);
+
+  /// No description provided for @libraryEmptyTitle.
+  ///
+  /// In zh, this message translates to:
+  /// **'还没有表情'**
+  String get libraryEmptyTitle;
+
+  /// No description provided for @libraryEmptyBody.
+  ///
+  /// In zh, this message translates to:
+  /// **'导入第一批表情，开始建立你自己的表情库。'**
+  String get libraryEmptyBody;
+
+  /// No description provided for @libraryEmptyAction.
+  ///
+  /// In zh, this message translates to:
+  /// **'导入表情'**
+  String get libraryEmptyAction;
+
+  /// No description provided for @libraryNoResultTitle.
+  ///
+  /// In zh, this message translates to:
+  /// **'没有符合条件的结果'**
+  String get libraryNoResultTitle;
+
+  /// No description provided for @libraryNoResultBody.
+  ///
+  /// In zh, this message translates to:
+  /// **'试试清除筛选或换一组标签。'**
+  String get libraryNoResultBody;
+
+  /// No description provided for @libraryClearFilters.
+  ///
+  /// In zh, this message translates to:
+  /// **'清除筛选'**
+  String get libraryClearFilters;
+
+  /// No description provided for @librarySelectedTags.
+  ///
+  /// In zh, this message translates to:
+  /// **'已选 {count} 个标签（交集优先展示）'**
+  String librarySelectedTags(int count);
+
+  /// No description provided for @importTitle.
+  ///
+  /// In zh, this message translates to:
+  /// **'导入表情'**
+  String get importTitle;
+
+  /// No description provided for @importFromFolder.
+  ///
+  /// In zh, this message translates to:
+  /// **'从目录导入'**
+  String get importFromFolder;
+
+  /// No description provided for @importFromFolderHint.
+  ///
+  /// In zh, this message translates to:
+  /// **'默认包含子目录，可批量导入整个收藏夹'**
+  String get importFromFolderHint;
+
+  /// No description provided for @importFromFiles.
+  ///
+  /// In zh, this message translates to:
+  /// **'选择文件导入'**
+  String get importFromFiles;
+
+  /// No description provided for @importFromFilesHint.
+  ///
+  /// In zh, this message translates to:
+  /// **'支持 PNG / JPG / WebP / GIF / APNG'**
+  String get importFromFilesHint;
+
+  /// No description provided for @importIncludeSubfolders.
+  ///
+  /// In zh, this message translates to:
+  /// **'包含子目录'**
+  String get importIncludeSubfolders;
+
+  /// No description provided for @importStart.
+  ///
+  /// In zh, this message translates to:
+  /// **'开始导入'**
+  String get importStart;
+
+  /// No description provided for @importComingSoon.
+  ///
+  /// In zh, this message translates to:
+  /// **'导入流水线将在 M2 实现'**
+  String get importComingSoon;
+
+  /// No description provided for @tagsTitle.
+  ///
+  /// In zh, this message translates to:
+  /// **'标签管理'**
+  String get tagsTitle;
+
+  /// No description provided for @tagsMerge.
+  ///
+  /// In zh, this message translates to:
+  /// **'合并标签'**
+  String get tagsMerge;
+
+  /// No description provided for @tagsEmptyTitle.
+  ///
+  /// In zh, this message translates to:
+  /// **'还没有标签'**
+  String get tagsEmptyTitle;
+
+  /// No description provided for @tagsEmptyBody.
+  ///
+  /// In zh, this message translates to:
+  /// **'选中表情后批量打标签，标签会显示在这里。'**
+  String get tagsEmptyBody;
+
+  /// No description provided for @tagsCount.
+  ///
+  /// In zh, this message translates to:
+  /// **'{count} 张'**
+  String tagsCount(int count);
+
+  /// No description provided for @tagsRename.
+  ///
+  /// In zh, this message translates to:
+  /// **'重命名'**
+  String get tagsRename;
+
+  /// No description provided for @tagsDelete.
+  ///
+  /// In zh, this message translates to:
+  /// **'删除'**
+  String get tagsDelete;
+
+  /// No description provided for @tagsColor.
+  ///
+  /// In zh, this message translates to:
+  /// **'颜色'**
+  String get tagsColor;
+
+  /// No description provided for @tagsComingSoon.
+  ///
+  /// In zh, this message translates to:
+  /// **'标签操作将在 M3 实现'**
+  String get tagsComingSoon;
+
+  /// No description provided for @settingsTitle.
+  ///
+  /// In zh, this message translates to:
+  /// **'设置'**
+  String get settingsTitle;
+
+  /// No description provided for @settingsAppearance.
+  ///
+  /// In zh, this message translates to:
+  /// **'外观'**
+  String get settingsAppearance;
+
+  /// No description provided for @settingsTheme.
+  ///
+  /// In zh, this message translates to:
+  /// **'主题'**
+  String get settingsTheme;
+
+  /// No description provided for @themeSystem.
+  ///
+  /// In zh, this message translates to:
+  /// **'跟随系统'**
+  String get themeSystem;
+
+  /// No description provided for @themeLight.
+  ///
+  /// In zh, this message translates to:
+  /// **'浅色'**
+  String get themeLight;
+
+  /// No description provided for @themeDark.
+  ///
+  /// In zh, this message translates to:
+  /// **'深色'**
+  String get themeDark;
+
+  /// No description provided for @settingsGeneral.
+  ///
+  /// In zh, this message translates to:
+  /// **'常规'**
+  String get settingsGeneral;
+
+  /// No description provided for @settingsDefaultSort.
+  ///
+  /// In zh, this message translates to:
+  /// **'默认排序'**
+  String get settingsDefaultSort;
+
+  /// No description provided for @settingsAnimationPolicy.
+  ///
+  /// In zh, this message translates to:
+  /// **'动图播放'**
+  String get settingsAnimationPolicy;
+
+  /// No description provided for @animationAutoplay.
+  ///
+  /// In zh, this message translates to:
+  /// **'可见即播'**
+  String get animationAutoplay;
+
+  /// No description provided for @animationHover.
+  ///
+  /// In zh, this message translates to:
+  /// **'悬停播放'**
+  String get animationHover;
+
+  /// No description provided for @animationStatic.
+  ///
+  /// In zh, this message translates to:
+  /// **'仅静态'**
+  String get animationStatic;
+
+  /// No description provided for @settingsShortcut.
+  ///
+  /// In zh, this message translates to:
+  /// **'快捷键'**
+  String get settingsShortcut;
+
+  /// No description provided for @settingsShortcutCurrent.
+  ///
+  /// In zh, this message translates to:
+  /// **'唤起快捷面板'**
+  String get settingsShortcutCurrent;
+
+  /// No description provided for @settingsShortcutHint.
+  ///
+  /// In zh, this message translates to:
+  /// **'默认 Ctrl + Shift + M，录制式修改将在 M4 实现'**
+  String get settingsShortcutHint;
+
+  /// No description provided for @settingsData.
+  ///
+  /// In zh, this message translates to:
+  /// **'数据'**
+  String get settingsData;
+
+  /// No description provided for @settingsDataDirectory.
+  ///
+  /// In zh, this message translates to:
+  /// **'数据目录'**
+  String get settingsDataDirectory;
+
+  /// No description provided for @settingsOpenDirectory.
+  ///
+  /// In zh, this message translates to:
+  /// **'打开目录'**
+  String get settingsOpenDirectory;
+
+  /// No description provided for @settingsOpenDirectoryComingSoon.
+  ///
+  /// In zh, this message translates to:
+  /// **'打开目录将在 M5 实现'**
+  String get settingsOpenDirectoryComingSoon;
+
+  /// No description provided for @settingsHelp.
+  ///
+  /// In zh, this message translates to:
+  /// **'帮助'**
+  String get settingsHelp;
+
+  /// No description provided for @settingsReplayOnboarding.
+  ///
+  /// In zh, this message translates to:
+  /// **'重新查看引导'**
+  String get settingsReplayOnboarding;
+
+  /// No description provided for @settingsLanguageFonts.
+  ///
+  /// In zh, this message translates to:
+  /// **'语言与字体'**
+  String get settingsLanguageFonts;
+
+  /// No description provided for @settingsLanguage.
+  ///
+  /// In zh, this message translates to:
+  /// **'界面语言'**
+  String get settingsLanguage;
+
+  /// No description provided for @settingsFont.
+  ///
+  /// In zh, this message translates to:
+  /// **'应用字体'**
+  String get settingsFont;
+
+  /// No description provided for @settingsRestoreDefaultFont.
+  ///
+  /// In zh, this message translates to:
+  /// **'恢复默认字体'**
+  String get settingsRestoreDefaultFont;
+
+  /// No description provided for @settingsRestoreDefaultFontDone.
+  ///
+  /// In zh, this message translates to:
+  /// **'已恢复默认字体'**
+  String get settingsRestoreDefaultFontDone;
+
+  /// No description provided for @languageLabel.
+  ///
+  /// In zh, this message translates to:
+  /// **'界面语言'**
+  String get languageLabel;
+
+  /// No description provided for @languageZh.
+  ///
+  /// In zh, this message translates to:
+  /// **'简体中文'**
+  String get languageZh;
+
+  /// No description provided for @languageEn.
+  ///
+  /// In zh, this message translates to:
+  /// **'English'**
+  String get languageEn;
+
+  /// No description provided for @fontPickerTitle.
+  ///
+  /// In zh, this message translates to:
+  /// **'选择字体'**
+  String get fontPickerTitle;
+
+  /// No description provided for @fontPickerSubtitle.
+  ///
+  /// In zh, this message translates to:
+  /// **'选择一种用于整个应用的字体，可随时在设置中修改。'**
+  String get fontPickerSubtitle;
+
+  /// No description provided for @fontPreviewLabel.
+  ///
+  /// In zh, this message translates to:
+  /// **'预览'**
+  String get fontPreviewLabel;
+
+  /// No description provided for @fontCurrentFont.
+  ///
+  /// In zh, this message translates to:
+  /// **'当前字体'**
+  String get fontCurrentFont;
+
+  /// No description provided for @fontSearchHint.
+  ///
+  /// In zh, this message translates to:
+  /// **'搜索字体名称'**
+  String get fontSearchHint;
+
+  /// No description provided for @fontSectionBundled.
+  ///
+  /// In zh, this message translates to:
+  /// **'开发者字体'**
+  String get fontSectionBundled;
+
+  /// No description provided for @fontSectionGeneric.
+  ///
+  /// In zh, this message translates to:
+  /// **'通用字体'**
+  String get fontSectionGeneric;
+
+  /// No description provided for @fontSourceBundled.
+  ///
+  /// In zh, this message translates to:
+  /// **'开发者'**
+  String get fontSourceBundled;
+
+  /// No description provided for @fontSourceSystem.
+  ///
+  /// In zh, this message translates to:
+  /// **'系统'**
+  String get fontSourceSystem;
+
+  /// No description provided for @fontDefaultBadge.
+  ///
+  /// In zh, this message translates to:
+  /// **'默认'**
+  String get fontDefaultBadge;
+
+  /// No description provided for @fontShowAll.
+  ///
+  /// In zh, this message translates to:
+  /// **'显示全部字体'**
+  String get fontShowAll;
+
+  /// No description provided for @fontShowAllHint.
+  ///
+  /// In zh, this message translates to:
+  /// **'列出缺少当前语言字形的字体，可能出现方框'**
+  String get fontShowAllHint;
+
+  /// No description provided for @fontUseThisFont.
+  ///
+  /// In zh, this message translates to:
+  /// **'使用此字体'**
+  String get fontUseThisFont;
+
+  /// No description provided for @fontNoMatch.
+  ///
+  /// In zh, this message translates to:
+  /// **'没有匹配的字体'**
+  String get fontNoMatch;
+
+  /// No description provided for @fontLoading.
+  ///
+  /// In zh, this message translates to:
+  /// **'正在加载字体…'**
+  String get fontLoading;
+
+  /// No description provided for @fontFamilySansSerif.
+  ///
+  /// In zh, this message translates to:
+  /// **'系统默认'**
+  String get fontFamilySansSerif;
+
+  /// No description provided for @fontFamilySerif.
+  ///
+  /// In zh, this message translates to:
+  /// **'衬线'**
+  String get fontFamilySerif;
+
+  /// No description provided for @fontFamilyMonospace.
+  ///
+  /// In zh, this message translates to:
+  /// **'等宽'**
+  String get fontFamilyMonospace;
+
+  /// No description provided for @fontMissingGlyphBadge.
+  ///
+  /// In zh, this message translates to:
+  /// **'缺字'**
+  String get fontMissingGlyphBadge;
+
+  /// No description provided for @fontFallbackNoticeMissing.
+  ///
+  /// In zh, this message translates to:
+  /// **'之前选择的字体不可用，已自动切回默认字体。'**
+  String get fontFallbackNoticeMissing;
+
+  /// No description provided for @fontFallbackNoticeLanguage.
+  ///
+  /// In zh, this message translates to:
+  /// **'所选字体缺少当前语言字形，已自动切回默认字体。'**
+  String get fontFallbackNoticeLanguage;
+
+  /// No description provided for @onboardingFontTitle.
+  ///
+  /// In zh, this message translates to:
+  /// **'选择语言与字体'**
+  String get onboardingFontTitle;
+
+  /// No description provided for @onboardingFontBody.
+  ///
+  /// In zh, this message translates to:
+  /// **'选择界面语言和应用字体，可以先跳过，稍后在设置中随时修改。'**
+  String get onboardingFontBody;
+
+  /// No description provided for @settingsAbout.
+  ///
+  /// In zh, this message translates to:
+  /// **'关于'**
+  String get settingsAbout;
+
+  /// No description provided for @settingsVersion.
+  ///
+  /// In zh, this message translates to:
+  /// **'版本 {version}'**
+  String settingsVersion(String version);
+
+  /// No description provided for @settingsSourceCode.
+  ///
+  /// In zh, this message translates to:
+  /// **'源代码'**
+  String get settingsSourceCode;
+
+  /// No description provided for @settingsLicense.
+  ///
+  /// In zh, this message translates to:
+  /// **'开源许可证'**
+  String get settingsLicense;
+
+  /// No description provided for @settingsLicenseValue.
+  ///
+  /// In zh, this message translates to:
+  /// **'GNU General Public License v3.0'**
+  String get settingsLicenseValue;
+
+  /// No description provided for @onboardingSkip.
+  ///
+  /// In zh, this message translates to:
+  /// **'跳过'**
+  String get onboardingSkip;
+
+  /// No description provided for @onboardingNext.
+  ///
+  /// In zh, this message translates to:
+  /// **'下一步'**
+  String get onboardingNext;
+
+  /// No description provided for @onboardingStart.
+  ///
+  /// In zh, this message translates to:
+  /// **'开始使用'**
+  String get onboardingStart;
+
+  /// No description provided for @onboardingTitle1.
+  ///
+  /// In zh, this message translates to:
+  /// **'表情存在你自己的设备里'**
+  String get onboardingTitle1;
+
+  /// No description provided for @onboardingBody1.
+  ///
+  /// In zh, this message translates to:
+  /// **'LittleMeme 本地优先，不联网也能用；导入的图片统一保存在应用数据目录。'**
+  String get onboardingBody1;
+
+  /// No description provided for @onboardingTitle2.
+  ///
+  /// In zh, this message translates to:
+  /// **'一次导入，自动去重'**
+  String get onboardingTitle2;
+
+  /// No description provided for @onboardingBody2.
+  ///
+  /// In zh, this message translates to:
+  /// **'从目录或文件导入，按内容哈希跳过重复图片，原文件删除不影响库内表情。'**
+  String get onboardingBody2;
+
+  /// No description provided for @onboardingTitle3.
+  ///
+  /// In zh, this message translates to:
+  /// **'用标签快速找图'**
+  String get onboardingTitle3;
+
+  /// No description provided for @onboardingBody3.
+  ///
+  /// In zh, this message translates to:
+  /// **'选中表情批量打标签；多选标签时交集优先展示，常用表情可以收藏置顶。'**
+  String get onboardingBody3;
+
+  /// No description provided for @commonCancel.
+  ///
+  /// In zh, this message translates to:
+  /// **'取消'**
+  String get commonCancel;
+
+  /// No description provided for @commonConfirm.
+  ///
+  /// In zh, this message translates to:
+  /// **'确定'**
+  String get commonConfirm;
+
+  /// No description provided for @commonClose.
+  ///
+  /// In zh, this message translates to:
+  /// **'关闭'**
+  String get commonClose;
+
+  /// No description provided for @commonComingSoon.
+  ///
+  /// In zh, this message translates to:
+  /// **'功能开发中'**
+  String get commonComingSoon;
+
+  /// No description provided for @commonLoadError.
+  ///
+  /// In zh, this message translates to:
+  /// **'数据加载失败'**
+  String get commonLoadError;
+
+  /// No description provided for @commonErrorMessage.
+  ///
+  /// In zh, this message translates to:
+  /// **'请重试；若持续失败，请查看日志目录。'**
+  String get commonErrorMessage;
+
+  /// No description provided for @commonRetry.
+  ///
+  /// In zh, this message translates to:
+  /// **'重试'**
+  String get commonRetry;
+
+  /// No description provided for @gridComingSoon.
+  ///
+  /// In zh, this message translates to:
+  /// **'网格墙将在 M3 里程碑接入'**
+  String get gridComingSoon;
+}
+
+class _AppLocalizationsDelegate
+    extends LocalizationsDelegate<AppLocalizations> {
+  const _AppLocalizationsDelegate();
+
+  @override
+  Future<AppLocalizations> load(Locale locale) {
+    return SynchronousFuture<AppLocalizations>(lookupAppLocalizations(locale));
+  }
+
+  @override
+  bool isSupported(Locale locale) =>
+      <String>['en', 'zh'].contains(locale.languageCode);
+
+  @override
+  bool shouldReload(_AppLocalizationsDelegate old) => false;
+}
+
+AppLocalizations lookupAppLocalizations(Locale locale) {
+  // Lookup logic when only language code is specified.
+  switch (locale.languageCode) {
+    case 'en':
+      return AppLocalizationsEn();
+    case 'zh':
+      return AppLocalizationsZh();
+  }
+
+  throw FlutterError(
+    'AppLocalizations.delegate failed to load unsupported locale "$locale". This is likely '
+    'an issue with the localizations generation tool. Please file an issue '
+    'on GitHub with a reproducible sample app and the gen-l10n configuration '
+    'that was used.',
+  );
+}
