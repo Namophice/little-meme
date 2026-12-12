@@ -34,6 +34,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get libraryUntagged => 'Untagged';
 
   @override
+  String get libraryTagGroup => 'Tags';
+
+  @override
   String get librarySearchHint => 'Search tags';
 
   @override
@@ -118,6 +121,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get tagsMerge => 'Merge tags';
 
   @override
+  String get tagsCreate => 'Create tag';
+
+  @override
   String get tagsEmptyTitle => 'No tags yet';
 
   @override
@@ -148,6 +154,33 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get settingsTheme => 'Theme';
+
+  @override
+  String get settingsThemeColor => 'Accent color';
+
+  @override
+  String get themeColorWarmOrange => 'Warm orange';
+
+  @override
+  String get themeColorSakura => 'Sakura pink';
+
+  @override
+  String get themeColorBerry => 'Berry red';
+
+  @override
+  String get themeColorAmber => 'Amber';
+
+  @override
+  String get themeColorMint => 'Mint';
+
+  @override
+  String get themeColorSky => 'Sky blue';
+
+  @override
+  String get themeColorIris => 'Iris';
+
+  @override
+  String get themeColorGraphite => 'Graphite';
 
   @override
   String get themeSystem => 'System';
@@ -374,4 +407,64 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get gridComingSoon => 'The grid wall lands in M3';
+
+  @override
+  String get uiBack => 'Back';
+
+  @override
+  String get uiCancel => 'Cancel';
+
+  @override
+  String get uiClearSearch => 'Clear search';
+
+  @override
+  String get uiClose => 'Close';
+
+  @override
+  String get uiCopy => 'Copy';
+
+  @override
+  String get uiCut => 'Cut';
+
+  @override
+  String get uiDialog => 'Dialog';
+
+  @override
+  String get uiHidePassword => 'Hide password';
+
+  @override
+  String get uiMore => 'More';
+
+  @override
+  String get uiNoSearchResults => 'No search results';
+
+  @override
+  String get uiPaste => 'Paste';
+
+  @override
+  String get uiReset => 'Reset';
+
+  @override
+  String get uiSelect => 'Select';
+
+  @override
+  String get uiSearch => 'Search';
+
+  @override
+  String get uiSelectAll => 'Select all';
+
+  @override
+  String get uiShowLess => 'Show less';
+
+  @override
+  String get uiShowMore => 'Show more';
+
+  @override
+  String get uiShowPassword => 'Show password';
+
+  @override
+  String get uiSort => 'Sort';
+
+  @override
+  String get uiSubmit => 'Submit';
 }

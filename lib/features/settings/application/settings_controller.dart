@@ -5,6 +5,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../../core/db/sort.dart';
 import '../../../core/fonts/font_preference.dart';
+import '../../../core/logging/app_logger.dart';
 import '../data/settings_repository.dart';
 import '../domain/app_settings.dart';
 
@@ -31,6 +32,19 @@ class SettingsController extends Notifier<AppSettings> {
     unawaited(ref.read(settingsRepositoryProvider).saveThemeMode(mode));
   }
 
+  void setThemeColor(String id) {
+    final supported = AppSettings.supportedThemeColorIds.contains(id);
+    if (!supported) {
+      AppLogger.warning('拒绝写入未知主题色 $id，回退到默认暖橙。');
+    }
+    final presetId = supported ? id : AppSettings.defaultThemeColorId;
+    if (presetId == state.themeColorId) {
+      return;
+    }
+    state = state.copyWith(themeColorId: presetId);
+    unawaited(ref.read(settingsRepositoryProvider).saveThemeColor(presetId));
+  }
+
   void setDefaultSort(MemeSort sort) {
     state = state.copyWith(defaultSort: sort);
     unawaited(ref.read(settingsRepositoryProvider).saveDefaultSort(sort));
@@ -45,6 +59,16 @@ class SettingsController extends Notifier<AppSettings> {
     state = state.copyWith(onboardingCompleted: completed);
     unawaited(
       ref.read(settingsRepositoryProvider).saveOnboardingCompleted(completed),
+    );
+  }
+
+  void setSidebarTagsCollapsed(bool collapsed) {
+    if (state.sidebarTagsCollapsed == collapsed) {
+      return;
+    }
+    state = state.copyWith(sidebarTagsCollapsed: collapsed);
+    unawaited(
+      ref.read(settingsRepositoryProvider).saveSidebarTagsCollapsed(collapsed),
     );
   }
 

@@ -1,7 +1,9 @@
 import 'dart:async';
 
+import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:material_ui/material_ui.dart';
+import 'package:prism_ui/icons/icons.dart';
+import 'package:prism_ui/prism_ui.dart';
 
 import '../../../app/fonts/font_app_providers.dart';
 import '../../../app/l10n/generated/app_localizations.dart';
@@ -126,34 +128,32 @@ class _FontPickerPanelState extends ConsumerState<FontPickerPanel> {
         SliverToBoxAdapter(
           child: Padding(
             padding: const EdgeInsets.only(top: 12),
-            child: TextField(
+            child: SearchField(
               controller: _searchController,
               onChanged: (_) => setState(() {}),
-              decoration: InputDecoration(
-                hintText: l10n.fontSearchHint,
-                prefixIcon: const Icon(Icons.search),
-                isDense: true,
-                border: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(12),
-                ),
-              ),
+              hintText: l10n.fontSearchHint,
             ),
           ),
         ),
         SliverToBoxAdapter(
-          child: SwitchListTile(
-            value: _showAll,
-            onChanged: (value) => setState(() => _showAll = value),
-            title: Text(l10n.fontShowAll),
-            subtitle: Text(l10n.fontShowAllHint),
-            contentPadding: EdgeInsets.zero,
+          child: PressRegion(
+            onTap: () => setState(() => _showAll = !_showAll),
+            child: ListRow(
+              title: Text(l10n.fontShowAll),
+              subtitle: Text(l10n.fontShowAllHint),
+              padding: EdgeInsets.zero,
+              trailing: Switch(
+                value: _showAll,
+                onChanged: (value) => setState(() => _showAll = value),
+              ),
+            ),
           ),
         ),
         if (loading)
           const SliverToBoxAdapter(
             child: Padding(
               padding: EdgeInsets.symmetric(vertical: 32),
-              child: Center(child: CircularProgressIndicator()),
+              child: Center(child: ActivityIndicator()),
             ),
           )
         else if (visible.isEmpty)
@@ -179,10 +179,9 @@ class _FontPickerPanelState extends ConsumerState<FontPickerPanel> {
     padding: const EdgeInsets.fromLTRB(16, 16, 16, 4),
     child: Text(
       title,
-      style: theme.textTheme.titleSmall?.copyWith(
-        color: theme.colorScheme.primary,
-        fontWeight: FontWeight.w600,
-      ),
+      style: AppTextStyle.subheadline
+          .of(context, emphasized: true)
+          .copyWith(color: theme.colorScheme.primary),
     ),
   );
 }
@@ -215,9 +214,9 @@ class _FontPreviewCard extends StatelessWidget {
             children: [
               Text(
                 l10n.fontPreviewLabel,
-                style: theme.textTheme.labelSmall?.copyWith(
-                  color: scheme.onSurfaceVariant,
-                ),
+                style: AppTextStyle.caption2
+                    .of(context)
+                    .copyWith(color: scheme.onSurfaceVariant),
               ),
               const Spacer(),
               if (info != null && info.isDefault) ...[
@@ -260,9 +259,9 @@ class _FontPreviewCard extends StatelessWidget {
                 : '${l10n.fontCurrentFont}：'
                       '${fontDisplayName(context, info)}'
                       '（${fontSourceLabel(context, info)}）',
-            style: theme.textTheme.bodySmall?.copyWith(
-              color: scheme.onSurfaceVariant,
-            ),
+            style: AppTextStyle.footnote
+                .of(context)
+                .copyWith(color: scheme.onSurfaceVariant),
           ),
         ],
       ),
@@ -301,36 +300,37 @@ class _FontTile extends StatelessWidget {
     final scheme = Theme.of(context).colorScheme;
     final missingGlyphs = !item.supportsLanguage(locale);
 
-    return ListTile(
-      onTap: onTap,
-      selected: selected,
-      minTileHeight: 48,
-      contentPadding: const EdgeInsets.symmetric(horizontal: 16),
-      title: Row(
-        children: [
-          Flexible(
-            child: Text(
-              fontDisplayName(context, item),
-              overflow: TextOverflow.ellipsis,
+    return Card(
+      onPressed: onTap,
+      isSelected: selected,
+      padding: EdgeInsets.zero,
+      child: ListRow(
+        title: Row(
+          children: [
+            Flexible(
+              child: Text(
+                fontDisplayName(context, item),
+                overflow: TextOverflow.ellipsis,
+              ),
             ),
-          ),
-          const SizedBox(width: 8),
-          if (item.isDefault) ...[
-            _Badge(label: l10n.fontDefaultBadge, color: scheme.primary),
-            const SizedBox(width: 4),
+            const SizedBox(width: 8),
+            if (item.isDefault) ...[
+              _Badge(label: l10n.fontDefaultBadge, color: scheme.primary),
+              const SizedBox(width: 4),
+            ],
+            if (missingGlyphs)
+              _Badge(label: l10n.fontMissingGlyphBadge, color: scheme.error),
           ],
-          if (missingGlyphs)
-            _Badge(label: l10n.fontMissingGlyphBadge, color: scheme.error),
-        ],
+        ),
+        // 用该字体渲染的示例（FR-F03）。
+        subtitle: Text(
+          '${fontSourceLabel(context, item)} · Aa 永',
+          style: TextStyle(fontFamily: item.family),
+        ),
+        trailing: selected
+            ? GlyphIcon(Glyphs.check, color: scheme.primary)
+            : null,
       ),
-      // 用该字体渲染的示例（FR-F03）。
-      subtitle: Text(
-        '${fontSourceLabel(context, item)} · Aa 永',
-        style: TextStyle(fontFamily: item.family),
-      ),
-      trailing: selected
-          ? Icon(Icons.check_circle, color: scheme.primary)
-          : null,
     );
   }
 }

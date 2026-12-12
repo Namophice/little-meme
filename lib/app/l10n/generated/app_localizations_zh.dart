@@ -34,6 +34,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get libraryUntagged => '未打标签';
 
   @override
+  String get libraryTagGroup => '标签';
+
+  @override
   String get librarySearchHint => '搜索标签';
 
   @override
@@ -115,6 +118,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get tagsMerge => '合并标签';
 
   @override
+  String get tagsCreate => '新建标签';
+
+  @override
   String get tagsEmptyTitle => '还没有标签';
 
   @override
@@ -145,6 +151,33 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get settingsTheme => '主题';
+
+  @override
+  String get settingsThemeColor => '主题色';
+
+  @override
+  String get themeColorWarmOrange => '暖橙';
+
+  @override
+  String get themeColorSakura => '樱粉';
+
+  @override
+  String get themeColorBerry => '莓红';
+
+  @override
+  String get themeColorAmber => '琥珀';
+
+  @override
+  String get themeColorMint => '薄荷';
+
+  @override
+  String get themeColorSky => '天青';
+
+  @override
+  String get themeColorIris => '鸢尾';
+
+  @override
+  String get themeColorGraphite => '石墨';
 
   @override
   String get themeSystem => '跟随系统';
@@ -360,4 +393,64 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get gridComingSoon => '网格墙将在 M3 里程碑接入';
+
+  @override
+  String get uiBack => '返回';
+
+  @override
+  String get uiCancel => '取消';
+
+  @override
+  String get uiClearSearch => '清除搜索';
+
+  @override
+  String get uiClose => '关闭';
+
+  @override
+  String get uiCopy => '复制';
+
+  @override
+  String get uiCut => '剪切';
+
+  @override
+  String get uiDialog => '对话框';
+
+  @override
+  String get uiHidePassword => '隐藏密码';
+
+  @override
+  String get uiMore => '更多';
+
+  @override
+  String get uiNoSearchResults => '无搜索结果';
+
+  @override
+  String get uiPaste => '粘贴';
+
+  @override
+  String get uiReset => '重置';
+
+  @override
+  String get uiSelect => '选择';
+
+  @override
+  String get uiSearch => '搜索';
+
+  @override
+  String get uiSelectAll => '全选';
+
+  @override
+  String get uiShowLess => '收起';
+
+  @override
+  String get uiShowMore => '展开';
+
+  @override
+  String get uiShowPassword => '显示密码';
+
+  @override
+  String get uiSort => '排序';
+
+  @override
+  String get uiSubmit => '提交';
 }

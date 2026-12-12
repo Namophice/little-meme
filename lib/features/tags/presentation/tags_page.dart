@@ -1,7 +1,10 @@
+import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:material_ui/material_ui.dart';
+import 'package:prism_ui/icons/icons.dart';
+import 'package:prism_ui/prism_ui.dart';
 
 import '../../../app/l10n/generated/app_localizations.dart';
+import '../../../app/shell/navigation_destinations.dart';
 import '../../../core/db/database_providers.dart';
 import '../../common/widgets/empty_state.dart';
 
@@ -11,107 +14,97 @@ class TagsPage extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
-    final theme = Theme.of(context);
+    final scheme = Theme.of(context).colorScheme;
     final tags = ref.watch(tagSummariesProvider);
 
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        Padding(
-          padding: const EdgeInsets.fromLTRB(24, 20, 24, 16),
-          child: Row(
-            children: [
-              Expanded(
-                child: Text(
-                  l10n.tagsTitle,
-                  style: theme.textTheme.headlineSmall?.copyWith(
-                    fontWeight: FontWeight.w700,
-                  ),
-                ),
+    return PrismScaffold(
+      bar: ScaffoldBar(
+        isCompact: ViewScope.isMobileOf(context),
+        listenable: kAlwaysDismissedAnimation,
+        loading: const AlwaysStoppedAnimation<bool>(false),
+        builder: (context) => AppBar(
+          title: Text(l10n.tagsTitle),
+          actions: [
+            Tooltip(
+              message: l10n.tagsComingSoon,
+              child: TextButton(
+                onPressed: null,
+                child: Text(l10n.tagsMerge),
               ),
-              Tooltip(
-                message: l10n.tagsComingSoon,
-                child: TextButton.icon(
-                  onPressed: null,
-                  icon: const Icon(Icons.merge_type),
-                  label: Text(l10n.tagsMerge),
-                ),
-              ),
-            ],
-          ),
+            ),
+          ],
         ),
-        const Divider(height: 1),
-        Expanded(
-          child: tags.when(
-            data: (items) {
-              if (items.isEmpty) {
-                return EmptyState(
-                  icon: Icons.sell_outlined,
-                  title: l10n.tagsEmptyTitle,
-                  message: l10n.tagsEmptyBody,
-                );
-              }
+      ),
+      body: tags.when(
+        data: (items) {
+          if (items.isEmpty) {
+            return EmptyState(
+              icon: AppNavigationItem.tags.glyph,
+              title: l10n.tagsEmptyTitle,
+              message: l10n.tagsEmptyBody,
+            );
+          }
 
-              return ListView.separated(
-                padding: const EdgeInsets.all(24),
-                itemCount: items.length,
-                separatorBuilder: (context, index) => const SizedBox(height: 8),
-                itemBuilder: (context, index) {
-                  final item = items[index];
-                  final color = item.tag.color == null
-                      ? theme.colorScheme.outline
-                      : Color(item.tag.color!);
-                  return Card(
-                    margin: EdgeInsets.zero,
-                    child: ListTile(
-                      leading: CircleAvatar(radius: 8, backgroundColor: color),
-                      title: Text(item.tag.name),
-                      subtitle: Text(l10n.tagsCount(item.count)),
-                      trailing: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          IconButton(
-                            visualDensity: VisualDensity.compact,
-                            tooltip: l10n.tagsColor,
-                            onPressed: () => _showComingSoon(context, l10n),
-                            icon: const Icon(Icons.palette_outlined),
-                          ),
-                          IconButton(
-                            visualDensity: VisualDensity.compact,
-                            tooltip: l10n.tagsRename,
-                            onPressed: () => _showComingSoon(context, l10n),
-                            icon: const Icon(Icons.edit_outlined),
-                          ),
-                          IconButton(
-                            visualDensity: VisualDensity.compact,
-                            tooltip: l10n.tagsDelete,
-                            onPressed: () => _showComingSoon(context, l10n),
-                            icon: const Icon(Icons.delete_outline),
-                          ),
-                        ],
+          return ListView.separated(
+            padding: const EdgeInsets.all(24),
+            itemCount: items.length,
+            separatorBuilder: (context, index) => const SizedBox(height: 8),
+            itemBuilder: (context, index) {
+              final item = items[index];
+              final color = item.tag.color == null
+                  ? scheme.outline
+                  : Color(item.tag.color!);
+              return ContextMenuRegion(
+                menuItems: [
+                  PopupMenuItem(
+                    label: l10n.tagsColor,
+                    onPressed: () => _showComingSoon(context, l10n),
+                  ),
+                  PopupMenuItem(
+                    label: l10n.tagsRename,
+                    onPressed: () => _showComingSoon(context, l10n),
+                  ),
+                  PopupMenuItem(
+                    label: l10n.tagsDelete,
+                    danger: true,
+                    onPressed: () => _showComingSoon(context, l10n),
+                  ),
+                ],
+                child: Card(
+                  inert: true,
+                  padding: EdgeInsets.zero,
+                  child: ListRow(
+                    leading: Container(
+                      width: 16,
+                      height: 16,
+                      decoration: BoxDecoration(
+                        color: color,
+                        shape: BoxShape.circle,
                       ),
                     ),
-                  );
-                },
+                    title: Text(item.tag.name),
+                    subtitle: Text(l10n.tagsCount(item.count)),
+                    trailing: const GlyphIcon(Glyphs.more),
+                  ),
+                ),
               );
             },
-            loading: () => const Center(child: CircularProgressIndicator()),
-            error: (error, stackTrace) => EmptyState(
-              icon: Icons.error_outline,
-              title: l10n.commonLoadError,
-              message: l10n.commonErrorMessage,
-              actionLabel: l10n.commonRetry,
-              actionIcon: Icons.refresh,
-              onAction: () => ref.invalidate(tagSummariesProvider),
-            ),
-          ),
+          );
+        },
+        loading: () => const Center(child: ActivityIndicator()),
+        error: (error, stackTrace) => EmptyState(
+          icon: Glyphs.more,
+          title: l10n.commonLoadError,
+          message: l10n.commonErrorMessage,
+          actionLabel: l10n.commonRetry,
+          actionIcon: Glyphs.arrowBack,
+          onAction: () => ref.invalidate(tagSummariesProvider),
         ),
-      ],
+      ),
     );
   }
 
   void _showComingSoon(BuildContext context, AppLocalizations l10n) {
-    ScaffoldMessenger.of(context)
-        .showSnackBar(SnackBar(content: Text(l10n.tagsComingSoon)));
+    BannerHost.maybeOf(context)?.show(l10n.tagsComingSoon);
   }
 }

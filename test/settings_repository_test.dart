@@ -87,4 +87,77 @@ void main() {
       expect(loaded.onboardingCompleted, isFalse);
     });
   });
+
+  group('SettingsRepository 侧栏折叠持久化', () {
+    test('默认展开，保存后重启保持折叠', () async {
+      SharedPreferences.setMockInitialValues({});
+      final preferences = await SharedPreferences.getInstance();
+      final repository = SettingsRepository(preferences);
+
+      expect(
+        repository.load(systemLanguageCode: 'zh').sidebarTagsCollapsed,
+        isFalse,
+      );
+      await repository.saveSidebarTagsCollapsed(true);
+      expect(
+        repository.load(systemLanguageCode: 'zh').sidebarTagsCollapsed,
+        isTrue,
+      );
+      expect(preferences.getBool('settings.sidebar_tags_collapsed'), isTrue);
+    });
+
+    test('损坏的布尔值回退为展开', () async {
+      SharedPreferences.setMockInitialValues({
+        'settings.sidebar_tags_collapsed': 'broken',
+      });
+      final preferences = await SharedPreferences.getInstance();
+      final repository = SettingsRepository(preferences);
+
+      expect(
+        repository.load(systemLanguageCode: 'zh').sidebarTagsCollapsed,
+        isFalse,
+      );
+    });
+  });
+
+  group('SettingsRepository 主题色持久化', () {
+    test('保存与读取预设 ID', () async {
+      SharedPreferences.setMockInitialValues({});
+      final preferences = await SharedPreferences.getInstance();
+      final repository = SettingsRepository(preferences);
+
+      expect(
+        repository.load(systemLanguageCode: 'zh').themeColorId,
+        AppSettings.defaultThemeColorId,
+      );
+      await repository.saveThemeColor('iris');
+      expect(repository.load(systemLanguageCode: 'zh').themeColorId, 'iris');
+      expect(preferences.getString('settings.theme_color'), 'iris');
+    });
+
+    test('损坏的预设 ID 回退默认暖橙', () async {
+      SharedPreferences.setMockInitialValues({
+        'settings.theme_color': '#ff0000',
+      });
+      final preferences = await SharedPreferences.getInstance();
+      final repository = SettingsRepository(preferences);
+
+      expect(
+        repository.load(systemLanguageCode: 'zh').themeColorId,
+        AppSettings.defaultThemeColorId,
+      );
+    });
+
+    test('拒绝写入白名单外的预设 ID', () async {
+      SharedPreferences.setMockInitialValues({});
+      final preferences = await SharedPreferences.getInstance();
+      final repository = SettingsRepository(preferences);
+
+      expect(
+        () => repository.saveThemeColor('custom'),
+        throwsArgumentError,
+      );
+      expect(preferences.getString('settings.theme_color'), isNull);
+    });
+  });
 }

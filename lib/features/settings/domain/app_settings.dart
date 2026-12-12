@@ -28,11 +28,25 @@ String resolveLocaleCode({
 /// 轻量用户偏好；业务数据（表情、标签）不放这里。
 @immutable
 class AppSettings {
+  static const defaultThemeColorId = 'warmOrange';
+  static const supportedThemeColorIds = <String>{
+    'warmOrange',
+    'sakura',
+    'berry',
+    'amber',
+    'mint',
+    'sky',
+    'iris',
+    'graphite',
+  };
+
   const AppSettings({
     this.themeMode = AppThemeMode.system,
+    this.themeColorId = defaultThemeColorId,
     this.defaultSort = MemeSort.newest,
     this.animationPolicy = AnimationPolicy.autoplay,
     this.onboardingCompleted = false,
+    this.sidebarTagsCollapsed = false,
     this.locale = 'zh',
     this.fontSource,
     this.fontFamily,
@@ -42,9 +56,11 @@ class AppSettings {
   });
 
   final AppThemeMode themeMode;
+  final String themeColorId;
   final MemeSort defaultSort;
   final AnimationPolicy animationPolicy;
   final bool onboardingCompleted;
+  final bool sidebarTagsCollapsed;
 
   /// 已解析的界面语言代码（'zh' / 'en'）。
   final String locale;
@@ -75,9 +91,11 @@ class AppSettings {
 
   AppSettings copyWith({
     AppThemeMode? themeMode,
+    String? themeColorId,
     MemeSort? defaultSort,
     AnimationPolicy? animationPolicy,
     bool? onboardingCompleted,
+    bool? sidebarTagsCollapsed,
     String? locale,
     Object? fontSource = _unset,
     Object? fontFamily = _unset,
@@ -87,9 +105,12 @@ class AppSettings {
   }) {
     return AppSettings(
       themeMode: themeMode ?? this.themeMode,
+      themeColorId: themeColorId ?? this.themeColorId,
       defaultSort: defaultSort ?? this.defaultSort,
       animationPolicy: animationPolicy ?? this.animationPolicy,
       onboardingCompleted: onboardingCompleted ?? this.onboardingCompleted,
+      sidebarTagsCollapsed:
+          sidebarTagsCollapsed ?? this.sidebarTagsCollapsed,
       locale: locale ?? this.locale,
       fontSource: identical(fontSource, _unset)
           ? this.fontSource

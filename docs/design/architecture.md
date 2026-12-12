@@ -1,6 +1,6 @@
 # LittleMeme 技术架构设计
 
-> 状态：初稿 · 含字体/语言迭代
+> 状态：初稿 · 含字体/语言迭代 · 含视觉/主题重构（§14）
 > 最后更新：2026-12-12
 
 ## 1. 架构目标
@@ -15,7 +15,7 @@
 | 领域 | 选型 | 说明 |
 | ---- | ---- | ---- |
 | 框架 | Flutter (stable) | 单代码库覆盖 Windows / Android |
-| UI 库 | `material_ui` | Material 3；Flutter 3.50 起 Material 从 SDK 拆分为独立官方包 |
+| UI 库 | `prism_ui` 0.1.3（UI 基础）+ `material_ui`（迁移期过渡） | `prism_ui` 与 FlClash 预览版同源，提供连续圆角、玻璃、分组列表与弹性弹层；GPL-3.0 与项目协议兼容；精确锁版本（D-V03） |
 | 语言 | Dart 3.x | 使用 records / pattern matching / sealed class 表达状态 |
 | 数据库 | `drift` + `sqlite3` 3.x | 类型安全查询、内置迁移、跨平台统一；sqlite3 3.x 自带原生库，`sqlite3_flutter_libs` 已 EOL |
 | 状态管理 | `flutter_riverpod` | 编译期依赖清晰，便于把"过滤器 / 选择集 / 导入任务"拆成独立 provider |
@@ -30,7 +30,7 @@
 | 国际化 | `flutter_localizations` + ARB | 首版简体中文 + 英文，文案全部走资源文件 |
 | 字体加载 | Flutter `FontLoader` + `assets/fonts/` | 启动只加载默认字体 Noto Sans SC；其余字体懒加载；仅支持 TTF/OTF |
 | 字体元数据 | `tief_fonts`（候选）或自研 `name`/`cmap` 解析 | 读取族名、显示名与语言覆盖；解析失败以文件名降级 |
-| 偏好存储 | `shared_preferences` | 快捷键组合、默认排序、动图策略、语言与字体等轻量配置；与业务数据分离 |
+| 偏好存储 | `shared_preferences` | 快捷键组合、默认排序、动图策略、明暗模式与主题色、语言与字体等轻量配置；与业务数据分离 |
 | 日志 | `logging` + 自建文件 sink | 写入 `<root>/logs/`，按天滚动 |
 
 > 选择原则：优先纯 Dart 或成熟插件，减少自维护的原生代码；平台相关代码只允许出现在 `lib/platform/`。
@@ -41,9 +41,11 @@
 lib/
 ├── main.dart                     # 启动、依赖装配、单实例检查
 ├── app/
-│   ├── app.dart                  # MaterialApp、主题、路由
+│   ├── app.dart                  # PrismApp、主题、路由
 │   ├── app_config.dart           # 开发者配置：默认语言、默认字体
-│   ├── theme/                    # 颜色、间距、组件主题
+│   ├── theme/                    # 预设色、派生色板、设计令牌与字体注入
+│   ├── shell/                    # 响应式导航外壳：分组侧栏 / 底部 dock / 玻璃表面
+│   ├── ui/                       # Glyph 图标集与通用 surface/list 封装
 │   └── l10n/                     # ARB 与生成的本地化代码
 ├── core/
 │   ├── db/                       # drift 表定义、DAO、迁移
@@ -83,7 +85,7 @@ flowchart TD
     C1 --> C2[加载默认字体 Noto Sans SC]
     C2 --> D[打开 SQLite 并执行迁移]
     D --> E[清理 tmp 目录 + 孤儿文件自检]
-    E --> F[加载设置与语言/字体偏好]
+    E --> F[加载设置、主题与语言/字体偏好]
     F --> F1{首次启动且语言/字体步骤未完成?}
     F1 -- 是 --> F2[引导第 1 步：语言与字体]
     F1 -- 否 --> G
@@ -234,12 +236,17 @@ Flutter 桌面多窗口尚不稳定，首版采用**单窗口模式切换**：
 | 已选字体缺字/被移除 | 中文显示为方框或回退字体 | 默认按语言过滤；异常时自动切回 Noto Sans SC 并提示 |
 | 字体许可证不合规 | GPL 分发风险 | 默认字体附完整 OFL；开发者字体需登记来源与许可证；发布前审查 |
 | GPL 导致的生态限制 | 无法被闭源项目复用 | 已在需求阶段确认接受（D-017） |
+| `prism_ui` 处于 0.x，API 可能变动 | 升级或编译失败、观感回退 | 精确锁 0.1.3；主题与外壳封装在 `app/theme`、`app/shell`；升级前跑视觉与交互清单；必要时按 GPL 内联维护 |
+| UI 全量迁移导致功能回归 | 现有页面与测试大面积失败 | 分阶段迁移（主题→外壳→页面→组件/图标），`material_ui` 过渡共存，每阶段保持可运行 |
+| Android 实时模糊拖累低端机 | 网格滚动掉帧、发热 | Android 不做实时背景模糊；玻璃仅限外壳与浮层，限制层数与重绘边界（D-V06） |
+| 新旧品牌图标缓存 | 用户仍看到旧图标 | 同步更新 adaptive icon / `.ico` / README / 社交预览；发布说明提示 |
 
 ## 12. 里程碑建议
 
 | 阶段 | 内容 | 产出 |
 | ---- | ---- | ---- |
 | M1 骨架 | 项目初始化、数据层、目录与自检、基础主题 | 可启动空壳 |
+| M1.5 视觉重构 | `prism_ui` 迁移、主题色、导航外壳（侧栏/dock）、品牌资产 | FlClash 预览版风格与可切换主题 |
 | M2 导入 | 目录/单文件导入、哈希去重、缩略图、进度与报告 | 能把图存进来 |
 | M3 浏览与整理 | 网格墙、标签 CRUD、批量打标签、筛选排序、收藏、删除 | 完整管理闭环 |
 | M4 取用 | 剪贴板复制、Android 分享、Win 快捷键面板 | 核心价值可用 |
@@ -305,3 +312,86 @@ lib/features/
 | 系统字体全量枚举 | 接口预留，返回空列表 + 原因 | 同左 | T-F04 后续阶段 |
 | 开发者字体动态注册 | FontLoader | 同左 | T-F02 已实现 |
 | 缺字回退 | 支持 | 支持 | 已实现 |
+
+## 14. 视觉、主题与品牌重构（2026-12-12）
+
+> 需求、决策与验收见 [visual-refresh.md](./visual-refresh.md)（D-V01–D-V10）。**状态：✅ 已实施（T-V01–T-V09，86 测试全绿）。**
+
+### 14.1 依赖与许可
+
+- 新增 `prism_ui: 0.1.3`，**精确锁定**（不用 `^`）；GPL-3.0，与项目协议兼容。
+- 应用根组件由 `MaterialApp` 改为 `PrismApp`；主题、导航、弹层与反馈统一使用 `prism_ui`。
+- `material_ui` 仅作迁移期过渡，不再新增 Material 组件；迁移完成后评估移除。
+- “关于 / 许可证”列出 `prism_ui` 版本与 GPL-3.0 信息。
+
+### 14.2 分层与关键文件
+
+```text
+lib/app/
+  theme/
+    theme_preset.dart        # 8 套预设（ID、名称、种子色、默认标记）
+    theme_preference.dart    # ThemePreference：模式 + 预设 ID
+    app_theme.dart           # fromSeed + vivid + 字体注入 + 设计令牌
+    theme_providers.dart     # 主题控制器（读取/写入偏好）
+  shell/
+    app_shell.dart           # PrismScaffold + 响应式导航切换
+    navigation_sidebar.dart  # 桌面分组侧栏（导航 + 标签分组）
+    navigation_dock.dart     # 移动端底部 dock
+    glass_surface.dart       # 玻璃表面封装（按平台降级）
+  ui/
+    icons.dart               # Glyph 图标集（首批 24 个）
+    surfaces.dart            # 卡片/分组列表/浮层通用封装
+```
+
+依赖方向不变：`features → core`、`features → platform`；`core` 不依赖 UI 组件。
+
+### 14.3 主题状态与启动
+
+- 启动时在 `runApp` 前读取明暗模式与主题色预设 ID（设备本地偏好），避免首帧闪色；键名与类型由实施/数据建模角色确认。
+- 主题色预设 ID 仅存设备本地偏好，不进入数据库与未来同步（与 D-F18 一致）。
+- 未知预设 ID、色值解析失败 → 回退 `warmOrange` 并记日志；不做运行时调色。
+- 主题构建只读取活动字体，不写入字体偏好；字体与主题互不覆盖。
+- 对比度由固定预设 + 单元测试拦截，不在运行时自动修正颜色。
+
+### 14.4 导航外壳与响应式
+
+| 宽度 | 布局 |
+| ---- | ---- |
+| ≥ 1080 px | 完整分组侧栏（264 px） |
+| 840–1080 px | 图标轨（88 px）+ 标签滑出面板 |
+| < 840 px | 移动布局：底部 dock + 顶部 chips |
+
+- 桌面侧栏 = 主导航（库/导入/标签管理/设置）+ 可折叠标签分组；折叠状态持久化。
+- 移动 dock 4 项：库 / 标签 / 导入（居中强调）/ 设置。
+- 导航切换保持筛选、搜索、排序与滚动位置；冷启动重置为「全部」。
+- 返回键顺序：退出多选 → 关闭 sheet/详情 → 回到「库」→ 退出应用。
+
+### 14.5 玻璃与性能
+
+- 玻璃仅用于侧栏、工具栏、dock、sheet、弹层与多选条；图片网格不使用。
+- Windows 使用真实背景模糊；Android 使用半透明表面，不做实时模糊；Windows 在系统关闭透明效果或远程会话时退化为不透明表面。
+- 同屏玻璃层上限 3 层，每层 `RepaintBoundary`；玻璃不得进入网格瓦片重绘路径。
+- 滚动稳定性以 §9 的 60 fps 预算为准。
+
+### 14.6 迁移顺序与测试
+
+1. T-V01 主题预设 + 偏好 + 对比度测试；
+2. T-V02 根组件切换 `PrismApp`；
+3. T-V03 响应式外壳（侧栏/dock/玻璃）；
+4. T-V04–T-V06 页面、组件/图标、主题色设置；
+5. T-V07–T-V09 品牌资产、测试迁移与文档归档。
+
+现有 64 个测试的 `MaterialApp` 包装、`Scaffold`/`SnackBar`/Material 控件断言需同步迁移；新增主题切换、导航状态与对比度测试。详细映射见 [visual-refresh.md](./visual-refresh.md) §12。
+
+### 14.7 实施偏差（2026-12-12 落地记录）
+
+实施按计划 v2 完成，与本节设计存在以下偏差：
+
+| 项 | 设计 | 实施 | 说明 |
+| ---- | ---- | ---- | ---- |
+| D2 | 桌面分组侧栏考虑复用 `NavigationSidebar` | 自建 `shell/grouped_sidebar.dart`；`NavigationSidebar` 仅用于 840–1080 图标轨 | 侧栏需承载可折叠标签分组，`NavigationSidebar` 只有扁平日导航 |
+| D3 | 导入作为导航项 | 导入是动作项：调 `showImportOptionsSheet`，不切换页面段 | 避免为空页面造路由 |
+| D-V09 | 侧栏折叠状态本期内存态 | 布尔键 `settings.sidebar_tags_collapsed` 持久化 | 用户确认持久化 |
+| D-V10 | 前景色用 `estimateBrightnessForColor` 判断 | 直接比较黑/白与主色对比度取高者 | 实测 estimate 固定阈值对暖橙误判白字（3.17:1）；直接比较保证较优者恒 ≥4.58:1 |
+| 文件结构 | §14.2 规划 `theme_preference.dart`、`theme_providers.dart`、`ui/icons.dart`、`surfaces.dart` | 主题色并入 `AppSettings`/`SettingsController`（D1）；图标集直接复用 `prism_ui` `Glyphs.*` + 自绘 4 个导航 Glyph | 无独立 ThemeController；避免重复造轮 |
+| 840–1080 档 | 图标轨 + 标签滑出面板 | 仅图标轨（`NavigationSidebar(expanded: false)`） | 滑出面板本期未实现，见未完成清单 |

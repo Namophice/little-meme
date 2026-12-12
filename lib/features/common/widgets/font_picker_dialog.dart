@@ -1,5 +1,6 @@
+import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:material_ui/material_ui.dart';
+import 'package:prism_ui/prism_ui.dart';
 
 import '../../../app/fonts/font_app_providers.dart';
 import '../../../app/l10n/generated/app_localizations.dart';
@@ -28,40 +29,63 @@ class _FontPickerDialogState extends ConsumerState<FontPickerDialog> {
     );
     final confirmItem = _selected ?? activeItem;
 
-    return AlertDialog(
-      title: Text(l10n.fontPickerTitle),
-      content: SizedBox(
-        width: 480,
-        height: 560,
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(
-              l10n.fontPickerSubtitle,
-              style: Theme.of(context).textTheme.bodySmall,
-            ),
-            const SizedBox(height: 12),
-            Expanded(
-              child: FontPickerPanel(
-                onSelectionChanged: (info) => setState(() => _selected = info),
-                initialPreference: active,
+    return Center(
+      child: Padding(
+        padding: const EdgeInsets.all(16),
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 520, maxHeight: 560),
+          child: SizedBox.expand(
+            child: Surface(
+              color: SurfaceLevel.floatingOf(
+                Theme.of(context).colorScheme,
+              ).colorOf(Theme.of(context).colorScheme),
+              shape: AppShape.all(AppCorner.alert),
+              child: Padding(
+                padding: const EdgeInsets.all(20),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      l10n.fontPickerTitle,
+                      style: AppTextStyle.title3.of(context),
+                    ),
+                    const SizedBox(height: 4),
+                    Text(
+                      l10n.fontPickerSubtitle,
+                      style: AppTextStyle.footnote.of(context),
+                    ),
+                    const SizedBox(height: 12),
+                    Expanded(
+                      child: FontPickerPanel(
+                        onSelectionChanged: (info) =>
+                            setState(() => _selected = info),
+                        initialPreference: active,
+                      ),
+                    ),
+                    const SizedBox(height: 12),
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.end,
+                      children: [
+                        TextButton(
+                          onPressed: () => Navigator.of(context).pop(),
+                          child: Text(l10n.commonCancel),
+                        ),
+                        const SizedBox(width: 8),
+                        FilledButton(
+                          onPressed: confirmItem == null
+                              ? null
+                              : () => Navigator.of(context).pop(confirmItem),
+                          child: Text(l10n.fontUseThisFont),
+                        ),
+                      ],
+                    ),
+                  ],
+                ),
               ),
             ),
-          ],
+          ),
         ),
       ),
-      actions: [
-        TextButton(
-          onPressed: () => Navigator.of(context).pop(),
-          child: Text(l10n.commonCancel),
-        ),
-        FilledButton(
-          onPressed: confirmItem == null
-              ? null
-              : () => Navigator.of(context).pop(confirmItem),
-          child: Text(l10n.fontUseThisFont),
-        ),
-      ],
     );
   }
 }

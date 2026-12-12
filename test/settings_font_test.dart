@@ -1,64 +1,13 @@
-import 'dart:io';
-
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:little_meme/app/app_shell.dart';
-import 'package:little_meme/app/l10n/generated/app_localizations.dart';
-import 'package:little_meme/app/theme/app_theme.dart';
-import 'package:little_meme/core/db/daos/tag_dao.dart';
-import 'package:little_meme/core/db/database_providers.dart';
-import 'package:little_meme/core/storage/app_paths.dart';
-import 'package:little_meme/core/storage/storage_providers.dart';
-import 'package:little_meme/features/settings/application/settings_controller.dart';
-import 'package:material_ui/material_ui.dart';
+import 'package:prism_ui/prism_ui.dart' show NavigationDock;
 import 'package:shared_preferences/shared_preferences.dart';
 
-import 'support/font_test_fakes.dart';
+import 'support/pump_prism_app.dart';
 
 /// 设置页“语言与字体”分组的交互测试（T-F06）。
-
-/// 与 LittleMemeApp 相同的 locale 注入，让语言切换在测试中立即生效。
-class _TestApp extends ConsumerWidget {
-  const _TestApp({required this.home});
-
-  final Widget home;
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final settings = ref.watch(settingsControllerProvider);
-    return MaterialApp(
-      theme: AppTheme.light(),
-      locale: Locale(settings.locale),
-      supportedLocales: AppLocalizations.supportedLocales,
-      localizationsDelegates: [
-        AppLocalizations.delegate,
-        ...GlobalMaterialLocalizations.delegates,
-      ],
-      home: home,
-    );
-  }
-}
-
 void main() {
   Future<SharedPreferences> pumpShell(WidgetTester tester) async {
-    SharedPreferences.setMockInitialValues({'settings.locale': 'zh'});
-    final preferences = await SharedPreferences.getInstance();
-    await tester.pumpWidget(
-      ProviderScope(
-        overrides: [
-          sharedPreferencesProvider.overrideWithValue(preferences),
-          appPathsProvider.overrideWithValue(_testPaths()),
-          memeCountProvider.overrideWithValue(const AsyncData<int>(0)),
-          tagSummariesProvider.overrideWithValue(
-            const AsyncData<List<TagWithCount>>([]),
-          ),
-          ...fontTestOverrides(),
-        ],
-        child: const _TestApp(home: AppShell()),
-      ),
-    );
-    await tester.pumpAndSettle();
-    return preferences;
+    return pumpPrismApp(tester);
   }
 
   testWidgets('settings shows language & font section with current values', (
@@ -68,7 +17,7 @@ void main() {
 
     await tester.tap(
       find.descendant(
-        of: find.byType(NavigationBar),
+        of: find.byType(NavigationDock),
         matching: find.text('设置'),
       ),
     );
@@ -88,7 +37,7 @@ void main() {
 
       await tester.tap(
         find.descendant(
-          of: find.byType(NavigationBar),
+          of: find.byType(NavigationDock),
           matching: find.text('设置'),
         ),
       );
@@ -122,37 +71,27 @@ void main() {
   );
 
   testWidgets('restore default font clears the saved choice', (tester) async {
-    SharedPreferences.setMockInitialValues({
-      'settings.locale': 'zh',
-      'settings.font_source': 'bundled',
-      'settings.font_family': 'Iosevka Curly Medium',
-      'settings.font_language': 'zh',
-    });
-    final preferences = await SharedPreferences.getInstance();
-    await tester.pumpWidget(
-      ProviderScope(
-        overrides: [
-          sharedPreferencesProvider.overrideWithValue(preferences),
-          appPathsProvider.overrideWithValue(_testPaths()),
-          memeCountProvider.overrideWithValue(const AsyncData<int>(0)),
-          tagSummariesProvider.overrideWithValue(
-            const AsyncData<List<TagWithCount>>([]),
-          ),
-          ...fontTestOverrides(),
-        ],
-        child: const _TestApp(home: AppShell()),
-      ),
+    final preferences = await pumpPrismApp(
+      tester,
+      initialValues: {
+        'settings.locale': 'zh',
+        'settings.font_source': 'bundled',
+        'settings.font_family': 'Iosevka Curly Medium',
+        'settings.font_language': 'zh',
+        'onboarding.completed': true,
+      },
     );
-    await tester.pumpAndSettle();
 
     await tester.tap(
       find.descendant(
-        of: find.byType(NavigationBar),
+        of: find.byType(NavigationDock),
         matching: find.text('设置'),
       ),
     );
     await tester.pumpAndSettle();
 
+    await tester.ensureVisible(find.text('恢复默认字体'));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('恢复默认字体'));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 100));
@@ -161,7 +100,7 @@ void main() {
     expect(preferences.getString('settings.font_family'), isNull);
     expect(find.text('Noto Sans SC（开发者）'), findsOneWidget);
 
-    // 清掉 SnackBar 定时器。
+    // 清掉 Banner 定时器。
     await tester.pump(const Duration(seconds: 5));
     await tester.pumpAndSettle();
   });
@@ -173,7 +112,7 @@ void main() {
 
     await tester.tap(
       find.descendant(
-        of: find.byType(NavigationBar),
+        of: find.byType(NavigationDock),
         matching: find.text('设置'),
       ),
     );
@@ -190,11 +129,3 @@ void main() {
     expect(find.text('Noto Sans SC（Bundled）'), findsOneWidget);
   });
 }
-
-AppPaths _testPaths() => AppPaths(
-  root: Directory('/tmp/little_meme_test_root'),
-  memes: Directory('/tmp/little_meme_test_root/memes'),
-  thumbs: Directory('/tmp/little_meme_test_root/thumbs'),
-  tmp: Directory('/tmp/little_meme_test_root/tmp'),
-  logs: Directory('/tmp/little_meme_test_root/logs'),
-);

@@ -1,12 +1,16 @@
-import 'package:material_ui/material_ui.dart';
+import 'dart:async';
 
-import 'l10n/generated/app_localizations.dart';
-import 'widgets/brand_mark.dart';
+import 'package:flutter/widgets.dart';
+import 'package:prism_ui/prism_ui.dart';
+
+import '../features/import/presentation/import_options_sheet.dart';
 import '../features/library/presentation/library_page.dart';
 import '../features/settings/presentation/settings_page.dart';
 import '../features/tags/presentation/tags_page.dart';
-
-enum AppSection { library, tags, settings }
+import 'l10n/generated/app_localizations.dart';
+import 'shell/app_dock.dart';
+import 'shell/grouped_sidebar.dart';
+import 'shell/navigation_destinations.dart';
 
 class AppShell extends StatefulWidget {
   const AppShell({super.key});
@@ -21,77 +25,93 @@ class _AppShellState extends State<AppShell> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final isDesktop = MediaQuery.sizeOf(context).width >= 900;
+    final width = MediaQuery.sizeOf(context).width;
+    final isMobile = width < 840;
+    final isGrouped = width >= 1080;
     final body = IndexedStack(
       index: _section.index,
       children: const [LibraryPage(), TagsPage(), SettingsPage()],
     );
+    final selectedIndex = desktopNavigationItems.indexWhere(
+      (item) => item.section == _section,
+    );
 
-    if (!isDesktop) {
-      return Scaffold(
-        body: SafeArea(child: body),
-        bottomNavigationBar: NavigationBar(
-          selectedIndex: _section.index,
-          onDestinationSelected: (index) {
-            setState(() => _section = AppSection.values[index]);
-          },
-          destinations: [
-            NavigationDestination(
-              icon: const Icon(Icons.grid_view_outlined),
-              selectedIcon: const Icon(Icons.grid_view_rounded),
-              label: l10n.navLibrary,
-            ),
-            NavigationDestination(
-              icon: const Icon(Icons.sell_outlined),
-              selectedIcon: const Icon(Icons.sell),
-              label: l10n.navTags,
-            ),
-            NavigationDestination(
-              icon: const Icon(Icons.settings_outlined),
-              selectedIcon: const Icon(Icons.settings),
-              label: l10n.navSettings,
+    return PopScope(
+      canPop: !isMobile || _section == AppSection.library,
+      onPopInvokedWithResult: (didPop, result) {
+        if (!didPop && isMobile && _section != AppSection.library) {
+          setState(() => _section = AppSection.library);
+        }
+      },
+      child: PrismScaffold(
+        bar: const _EmptyScaffoldBar(),
+        body: Row(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            if (isGrouped)
+              GroupedSidebar(
+                selectedSection: _section,
+                onSelected: _handleDestination,
+              )
+            else if (!isMobile)
+              NavigationSidebar(
+                expanded: false,
+                selectedIndex: selectedIndex,
+                destinations: [
+                  for (final item in desktopNavigationItems)
+                    SidebarDestination(
+                      glyph: item.glyph,
+                      label: item.label(l10n),
+                    ),
+                ],
+                onSelected: (index) =>
+                    _handleDestination(desktopNavigationItems[index]),
+              ),
+            Expanded(
+              child: Padding(
+                padding: EdgeInsets.only(
+                  bottom: isMobile ? NavigationDock.insetOf(context) : 0,
+                ),
+                child: body,
+              ),
             ),
           ],
         ),
-      );
-    }
-
-    return Scaffold(
-      body: Row(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          NavigationRail(
-            selectedIndex: _section.index,
-            onDestinationSelected: (index) {
-              setState(() => _section = AppSection.values[index]);
-            },
-            labelType: NavigationRailLabelType.all,
-            leading: const Padding(
-              padding: EdgeInsets.symmetric(vertical: 16),
-              child: BrandMark(size: 40),
-            ),
-            destinations: [
-              NavigationRailDestination(
-                icon: const Icon(Icons.grid_view_outlined),
-                selectedIcon: const Icon(Icons.grid_view_rounded),
-                label: Text(l10n.navLibrary),
-              ),
-              NavigationRailDestination(
-                icon: const Icon(Icons.sell_outlined),
-                selectedIcon: const Icon(Icons.sell),
-                label: Text(l10n.navTags),
-              ),
-              NavigationRailDestination(
-                icon: const Icon(Icons.settings_outlined),
-                selectedIcon: const Icon(Icons.settings),
-                label: Text(l10n.navSettings),
-              ),
-            ],
-          ),
-          const VerticalDivider(width: 1),
-          Expanded(child: SafeArea(child: body)),
-        ],
+        foot: isMobile
+            ? AppDock(selectedSection: _section, onSelected: _handleDestination)
+            : null,
       ),
     );
   }
+
+  void _handleDestination(AppNavigationItem item) {
+    final section = item.section;
+    if (section == null) {
+      unawaited(_handleImport());
+      return;
+    }
+    if (section != _section) {
+      setState(() => _section = section);
+    }
+  }
+
+  Future<void> _handleImport() async {
+    final l10n = AppLocalizations.of(context);
+    final source = await showImportOptionsSheet(context);
+    if (!mounted || source == null) {
+      return;
+    }
+    BannerHost.maybeOf(context)?.show(l10n.importComingSoon);
+  }
+}
+
+class _EmptyScaffoldBar extends StatelessWidget
+    implements PreferredSizeWidget {
+  const _EmptyScaffoldBar();
+
+  @override
+  Size get preferredSize => Size.zero;
+
+  @override
+  Widget build(BuildContext context) => const SizedBox.shrink();
 }

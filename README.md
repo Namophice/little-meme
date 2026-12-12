@@ -18,6 +18,7 @@ LittleMeme 帮你把散落在硬盘、下载目录和聊天记录里的表情包
 
 - [x] M1 项目骨架：Flutter 工程、主题、数据层、本地化、页面框架
 - [x] 语言与字体（M5 提前）：首启语言/字体选择、开发者字体加载与缺字回退、设置页切换
+- [x] 视觉迭代：`prism_ui` 外观重构、8 套预设主题色、桌面分组侧栏 / 移动 dock、二次元 Logo
 - [ ] M2 导入流水线：目录 / 文件导入、哈希去重、缩略图
 - [ ] M3 浏览与整理：网格墙、标签管理、批量操作、筛选排序
 - [ ] M4 取用：剪贴板复制、Android 分享、Windows 快捷面板
@@ -34,6 +35,7 @@ LittleMeme 帮你把散落在硬盘、下载目录和聊天记录里的表情包
   - Android：调用系统分享，直接发送到微信/QQ 等应用
 - **收藏与置顶**：常用表情优先展示
 - **深色模式**：浅色 / 深色 / 跟随系统
+- **主题色预设**：8 套预设主题色（默认暖橙），即点即用并持久化
 - **语言与自定义字体**：首版提供简体中文 / English；可选择开发者内置字体或系统通用字体，默认使用随包 Noto Sans SC
 
 ### 平台
@@ -50,7 +52,7 @@ LittleMeme 帮你把散落在硬盘、下载目录和聊天记录里的表情包
 
 ### 技术栈
 
-Flutter（Windows + Android 单代码库，Material 3 使用 `material_ui`） · SQLite（drift + sqlite3 3.x） · Riverpod
+Flutter（Windows + Android 单代码库，UI 基于 `prism_ui`，`material_ui` 仅用于生成代码兼容） · SQLite（drift + sqlite3 3.x） · Riverpod
 
 ### 从源码构建
 

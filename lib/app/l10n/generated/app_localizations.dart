@@ -143,6 +143,12 @@ abstract class AppLocalizations {
   /// **'未打标签'**
   String get libraryUntagged;
 
+  /// No description provided for @libraryTagGroup.
+  ///
+  /// In zh, this message translates to:
+  /// **'标签'**
+  String get libraryTagGroup;
+
   /// No description provided for @librarySearchHint.
   ///
   /// In zh, this message translates to:
@@ -293,6 +299,12 @@ abstract class AppLocalizations {
   /// **'合并标签'**
   String get tagsMerge;
 
+  /// No description provided for @tagsCreate.
+  ///
+  /// In zh, this message translates to:
+  /// **'新建标签'**
+  String get tagsCreate;
+
   /// No description provided for @tagsEmptyTitle.
   ///
   /// In zh, this message translates to:
@@ -352,6 +364,60 @@ abstract class AppLocalizations {
   /// In zh, this message translates to:
   /// **'主题'**
   String get settingsTheme;
+
+  /// No description provided for @settingsThemeColor.
+  ///
+  /// In zh, this message translates to:
+  /// **'主题色'**
+  String get settingsThemeColor;
+
+  /// No description provided for @themeColorWarmOrange.
+  ///
+  /// In zh, this message translates to:
+  /// **'暖橙'**
+  String get themeColorWarmOrange;
+
+  /// No description provided for @themeColorSakura.
+  ///
+  /// In zh, this message translates to:
+  /// **'樱粉'**
+  String get themeColorSakura;
+
+  /// No description provided for @themeColorBerry.
+  ///
+  /// In zh, this message translates to:
+  /// **'莓红'**
+  String get themeColorBerry;
+
+  /// No description provided for @themeColorAmber.
+  ///
+  /// In zh, this message translates to:
+  /// **'琥珀'**
+  String get themeColorAmber;
+
+  /// No description provided for @themeColorMint.
+  ///
+  /// In zh, this message translates to:
+  /// **'薄荷'**
+  String get themeColorMint;
+
+  /// No description provided for @themeColorSky.
+  ///
+  /// In zh, this message translates to:
+  /// **'天青'**
+  String get themeColorSky;
+
+  /// No description provided for @themeColorIris.
+  ///
+  /// In zh, this message translates to:
+  /// **'鸢尾'**
+  String get themeColorIris;
+
+  /// No description provided for @themeColorGraphite.
+  ///
+  /// In zh, this message translates to:
+  /// **'石墨'**
+  String get themeColorGraphite;
 
   /// No description provided for @themeSystem.
   ///
@@ -778,6 +844,126 @@ abstract class AppLocalizations {
   /// In zh, this message translates to:
   /// **'网格墙将在 M3 里程碑接入'**
   String get gridComingSoon;
+
+  /// No description provided for @uiBack.
+  ///
+  /// In zh, this message translates to:
+  /// **'返回'**
+  String get uiBack;
+
+  /// No description provided for @uiCancel.
+  ///
+  /// In zh, this message translates to:
+  /// **'取消'**
+  String get uiCancel;
+
+  /// No description provided for @uiClearSearch.
+  ///
+  /// In zh, this message translates to:
+  /// **'清除搜索'**
+  String get uiClearSearch;
+
+  /// No description provided for @uiClose.
+  ///
+  /// In zh, this message translates to:
+  /// **'关闭'**
+  String get uiClose;
+
+  /// No description provided for @uiCopy.
+  ///
+  /// In zh, this message translates to:
+  /// **'复制'**
+  String get uiCopy;
+
+  /// No description provided for @uiCut.
+  ///
+  /// In zh, this message translates to:
+  /// **'剪切'**
+  String get uiCut;
+
+  /// No description provided for @uiDialog.
+  ///
+  /// In zh, this message translates to:
+  /// **'对话框'**
+  String get uiDialog;
+
+  /// No description provided for @uiHidePassword.
+  ///
+  /// In zh, this message translates to:
+  /// **'隐藏密码'**
+  String get uiHidePassword;
+
+  /// No description provided for @uiMore.
+  ///
+  /// In zh, this message translates to:
+  /// **'更多'**
+  String get uiMore;
+
+  /// No description provided for @uiNoSearchResults.
+  ///
+  /// In zh, this message translates to:
+  /// **'无搜索结果'**
+  String get uiNoSearchResults;
+
+  /// No description provided for @uiPaste.
+  ///
+  /// In zh, this message translates to:
+  /// **'粘贴'**
+  String get uiPaste;
+
+  /// No description provided for @uiReset.
+  ///
+  /// In zh, this message translates to:
+  /// **'重置'**
+  String get uiReset;
+
+  /// No description provided for @uiSelect.
+  ///
+  /// In zh, this message translates to:
+  /// **'选择'**
+  String get uiSelect;
+
+  /// No description provided for @uiSearch.
+  ///
+  /// In zh, this message translates to:
+  /// **'搜索'**
+  String get uiSearch;
+
+  /// No description provided for @uiSelectAll.
+  ///
+  /// In zh, this message translates to:
+  /// **'全选'**
+  String get uiSelectAll;
+
+  /// No description provided for @uiShowLess.
+  ///
+  /// In zh, this message translates to:
+  /// **'收起'**
+  String get uiShowLess;
+
+  /// No description provided for @uiShowMore.
+  ///
+  /// In zh, this message translates to:
+  /// **'展开'**
+  String get uiShowMore;
+
+  /// No description provided for @uiShowPassword.
+  ///
+  /// In zh, this message translates to:
+  /// **'显示密码'**
+  String get uiShowPassword;
+
+  /// No description provided for @uiSort.
+  ///
+  /// In zh, this message translates to:
+  /// **'排序'**
+  String get uiSort;
+
+  /// No description provided for @uiSubmit.
+  ///
+  /// In zh, this message translates to:
+  /// **'提交'**
+  String get uiSubmit;
 }
 
 class _AppLocalizationsDelegate
