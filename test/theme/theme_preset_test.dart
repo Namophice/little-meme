@@ -20,13 +20,15 @@ void main() {
                 ThemePreset.defaultPreset.id,
                 AppSettings.defaultThemeColorId,
             );
+            // 默认预设取天青（D-V12/D-V14），与蓝白 Logo 同色系。
+            expect(ThemePreset.defaultPreset, ThemePreset.sky);
             expect(
                 AppSettings.supportedThemeColorIds,
                 ThemePreset.values.map((preset) => preset.id).toSet(),
             );
         });
 
-        test('未知或空 ID 回退到默认暖橙', () {
+        test('未知或空 ID 回退到默认天青', () {
             expect(ThemePreset.byId('missing'), ThemePreset.defaultPreset);
             expect(ThemePreset.byId(null), ThemePreset.defaultPreset);
             expect(ThemePreset.byId('sky'), ThemePreset.sky);

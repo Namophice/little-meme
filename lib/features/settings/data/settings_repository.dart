@@ -141,7 +141,7 @@ class SettingsRepository {
     if (AppSettings.supportedThemeColorIds.contains(raw)) {
       return raw;
     }
-    AppLogger.warning('主题色预设 $raw 不受支持，回退到默认暖橙。');
+    AppLogger.warning('主题色预设 $raw 不受支持，回退到默认天青。');
     return AppSettings.defaultThemeColorId;
   }
 

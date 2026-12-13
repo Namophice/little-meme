@@ -11,12 +11,13 @@
 | [import.md](./import.md) | M2 导入流水线：四步向导、扫描规则、单文件流水线、缩略图、错误码、验收与实施拆分 | ✅ 已实施 · T-IM-01..11 完成（2026-12-13） |
 | [custom-fonts.md](./custom-fonts.md) | 自定义字体与首启语言/字体选择：字体来源、开发者字体、默认字体配置、回退与验收 | 访谈完成 · 已实现 |
 | [visual-refresh.md](./visual-refresh.md) | 主题色预设、FlClash 预览版视觉风格、导航重构与二次元品牌图标：决策、规格、实施拆分与验收 | ✅ 已实施 · T-V01–T-V09 完成 |
+| [visual-refresh-2.md](./visual-refresh-2.md) | 视觉迭代二：二次元蓝白 Logo 重构（FR-V04，D-V11/V13）与默认主题改 sky（FR-V05，D-V12/V14）：构图规格、主题设计、实施拆分 T-V10–T-V14 | ✅ 已定稿 · 待实施（2026-12-13） |
 
 ## 阅读顺序
 
 1. `requirements.md`：先看要做什么、为什么这么定。
 2. `custom-fonts.md`：语言/字体专项需求与决策（可与 requirements 对照阅读）。
-3. `visual-refresh.md`：主题色、视觉风格、导航重构与品牌图标的决策与规格。
+3. `visual-refresh.md`：主题色、视觉风格、导航重构与品牌图标的决策与规格；`visual-refresh-2.md` 为迭代二（蓝白 Logo + 默认 sky，部分替代迭代一）。
 4. `import.md`：M2 导入流水线的实现级设计（先看范围与流程，再看模块与契约）。
 5. `data-model.md`：数据怎么存，决定了后面能否扩展。
 6. `architecture.md`：怎么实现，包含风险与里程碑。
@@ -28,6 +29,7 @@
 - 已落地：应用外壳、暖橙主题、drift v1 表结构与 DAO、本地化（ARB）、启动引导、页面占位、语言与字体选择（T-F01–T-F08）
 - 字体目录已建立：`assets/fonts/README.md`；Noto Sans SC 为默认字体，Iosevka Curly Medium 为可选字体
 - 视觉重构已实施：`prism_ui` 迁移、8 套预设主题色、桌面分组侧栏 / 移动 dock、二次元 Logo（见 `visual-refresh.md`，86 测试全绿）
+- **视觉迭代二已定稿待实施（2026-12-13）**：Logo 改蓝白猫脸全新构图、默认主题改 sky（`#4C9EEB`）、8 套预设保留、存量偏好不迁移；实施拆分 T-V10–T-V14 见 `visual-refresh-2.md`
 - **导入流水线已实施**（2026-12-13）：扫描 → 单文件流水线 → 任务编排 → 四步向导 → 缩略图 → 启动自检 → 只读最小网格；全量 184 测试全绿；Windows 手工冒烟待执行（`import.md`）
 - 品牌显示名已统一为 `Little Meme`（D-033）：窗口标题 / 应用内名称 / Android / Web 均落地；应用 ID 与 `LittleMeme.exe` 不变（T-B01 已完成）
 - 品牌资产已更新：新 SVG 与 Android/Windows/Web 图标已生成；旧资产归档于 `docs/design/archive/2026-12-12-brand-refresh/`

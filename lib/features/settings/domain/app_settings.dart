@@ -28,7 +28,8 @@ String resolveLocaleCode({
 /// 轻量用户偏好；业务数据（表情、标签）不放这里。
 @immutable
 class AppSettings {
-  static const defaultThemeColorId = 'warmOrange';
+  // 默认天青（D-V12）：与蓝白 Logo 同色系；存量用户的已保存值不迁移。
+  static const defaultThemeColorId = 'sky';
   static const supportedThemeColorIds = <String>{
     'warmOrange',
     'sakura',

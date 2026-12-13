@@ -120,6 +120,6 @@ String themePresetName(AppLocalizations l10n, ThemePreset preset) {
         'themeColorSky' => l10n.themeColorSky,
         'themeColorIris' => l10n.themeColorIris,
         'themeColorGraphite' => l10n.themeColorGraphite,
-        _ => l10n.themeColorWarmOrange,
+        _ => l10n.themeColorSky,
     };
 }

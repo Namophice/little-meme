@@ -4,9 +4,20 @@ import 'dart:math' as math;
 import 'package:image/image.dart' as img;
 import 'package:little_meme/app/branding/brand_geometry.dart';
 
+/// 品牌固定用色；与 lib/app/branding/brand_colors.dart 保持一致
+/// （脚本运行于 Dart VM，不能引用 flutter 的 Color，故本地声明）。
+final _fur = img.ColorUint8.rgba(76, 158, 235, 255); // #4C9EEB 天蓝
+final _ice = img.ColorUint8.rgba(168, 221, 255, 255); // #A8DDFF 冰蓝
+final _features = img.ColorUint8.rgba(30, 79, 163, 255); // #1E4FA3 深蓝
 final _white = img.ColorUint8.rgba(255, 255, 255, 255);
-final _face = img.ColorUint8.rgba(58, 36, 24, 255);
-final _blush = img.ColorUint8.rgba(255, 154, 162, 140);
+final _black = img.ColorUint8.rgba(0, 0, 0, 255);
+
+/// 单色版配色：底板单色，脸与五官反白/镂空（D-V13 规格）。
+enum _Tone {
+    color,
+    monoBlack,
+    monoWhite,
+}
 
 void main() {
     if (!File('pubspec.yaml').existsSync()) {
@@ -46,15 +57,32 @@ void main() {
     }
     _writePng('web/favicon.png', 32);
     _writePng('assets/branding/little_meme_logo.png', 256);
+    _writePng(
+        'assets/branding/little_meme_logo_mono_black.png',
+        256,
+        tone: _Tone.monoBlack,
+    );
+    _writePng(
+        'assets/branding/little_meme_logo_mono_white.png',
+        256,
+        tone: _Tone.monoWhite,
+    );
 
-    stdout.writeln('已生成 Android 5 档、Windows ICO 7 档、Web 与 README 品牌图标。');
+    stdout.writeln(
+        '已生成 Android 5 档、Windows ICO 7 档、Web、README 徽标与单色版品牌图标。',
+    );
 }
 
-void _writePng(String path, int size, {bool maskable = false}) {
+void _writePng(
+    String path,
+    int size, {
+    bool maskable = false,
+    _Tone tone = _Tone.color,
+}) {
     if (path.trim().isEmpty || size <= 0) {
         throw ArgumentError('参数 - 图标路径不能为空，尺寸必须为正数。');
     }
-    final image = _renderIcon(size, maskable: maskable);
+    final image = _renderIcon(size, maskable: maskable, tone: tone);
     _writeBytes(path, img.PngEncoder().encode(image, singleFrame: true));
 }
 
@@ -64,12 +92,22 @@ void _writeBytes(String path, List<int> bytes) {
     file.writeAsBytesSync(bytes, flush: true);
 }
 
-img.Image _renderIcon(int outputSize, {bool maskable = false}) {
+img.Image _renderIcon(
+    int outputSize, {
+    bool maskable = false,
+    _Tone tone = _Tone.color,
+}) {
+    if (outputSize <= 0) {
+        throw ArgumentError('参数 - 图标尺寸必须为正数。');
+    }
     final workingSize = math.max(64, outputSize * 2);
+    final simplified = outputSize <= BrandGeometry.simplifiedMaxSize;
     final rendered = _paintIcon(
         workingSize,
-        simplified: outputSize <= BrandGeometry.simplifiedMaxSize,
+        simplified: simplified,
         contentScale: maskable ? 0.66 : 1,
+        tone: tone,
+        showAhoge: !simplified && outputSize >= BrandGeometry.ahogeMinSize,
     );
     if (workingSize == outputSize) {
         return rendered;
@@ -83,10 +121,13 @@ img.Image _renderIcon(int outputSize, {bool maskable = false}) {
     );
 }
 
+/// 逐像素分层合成；工作分辨率取 2 倍再缩回，借下采样抗锯齿。
 img.Image _paintIcon(
     int size, {
     required bool simplified,
     required double contentScale,
+    required _Tone tone,
+    required bool showAhoge,
 }) {
     final image = img.Image(
         width: size,
@@ -94,88 +135,239 @@ img.Image _paintIcon(
         numChannels: 4,
         backgroundColor: img.ColorUint8.rgba(0, 0, 0, 0),
     );
-    _paintBackground(image);
-    final canvas = _Canvas(image, contentScale);
-
-    final letter = <_Point>[
-        const _Point(BrandGeometry.letterX, BrandGeometry.letterTop),
-        const _Point(BrandGeometry.letterX, BrandGeometry.letterCorner),
-        ..._quadratic(
-            const _Point(BrandGeometry.letterX, BrandGeometry.letterCorner),
-            const _Point(BrandGeometry.letterX, BrandGeometry.letterBottom),
-            const _Point(0.38, BrandGeometry.letterBottom),
-        ),
-        const _Point(BrandGeometry.letterRight, BrandGeometry.letterBottom),
-    ];
-    canvas.stroke(letter, _white, BrandGeometry.letterStroke);
-
-    for (final eyeX in [BrandGeometry.leftEyeX, BrandGeometry.rightEyeX]) {
-        final center = _Point(eyeX, BrandGeometry.eyeY);
-        canvas.circle(center, BrandGeometry.eyeRadius, _face);
-        if (!simplified) {
-            canvas.circle(
-                _Point(
-                    eyeX + BrandGeometry.eyeRadius * 0.32,
-                    BrandGeometry.eyeY - BrandGeometry.eyeRadius * 0.32,
-                ),
-                BrandGeometry.eyeHighlightRadius,
-                _white,
+    for (var y = 0; y < size; y++) {
+        final ny = y / (size - 1);
+        for (var x = 0; x < size; x++) {
+            final nx = x / (size - 1);
+            if (!_insideSuperellipse(nx, ny, BrandGeometry.cornerRadius)) {
+                continue;
+            }
+            var color = _backgroundAt(nx, ny, tone);
+            // maskable 前景收缩到 66% 安全区：内容坐标系以中心为原点缩放。
+            final sx = 0.5 + (nx - 0.5) / contentScale;
+            final sy = 0.5 + (ny - 0.5) / contentScale;
+            color = _contentAt(
+                sx,
+                sy,
+                color,
+                simplified: simplified,
+                tone: tone,
             );
+            image.setPixel(x, y, color);
         }
+    }
+    _paintFeatures(
+        image,
+        contentScale: contentScale,
+        simplified: simplified,
+        tone: tone,
+        showAhoge: showAhoge,
+    );
+    return image;
+}
+
+/// 底板：135° 蓝白渐变 + 左上 12% 白色内高光；单色版为纯色。
+img.Color _backgroundAt(double nx, double ny, _Tone tone) {
+    if (tone != _Tone.color) {
+        return tone == _Tone.monoBlack ? _black : _white;
+    }
+    final t = (nx + ny) / 2;
+    var red = 76.0 + (168 - 76) * t;
+    var green = 158.0 + (221 - 158) * t;
+    var blue = 235.0 + (255 - 235) * t;
+    final distance = math.sqrt(
+        math.pow(nx - 0.08, 2) + math.pow(ny - 0.08, 2),
+    );
+    final highlight = math.max(0, 1 - distance / 0.7) * 0.12;
+    red = red + (255 - red) * highlight;
+    green = green + (255 - green) * highlight;
+    blue = blue + (255 - blue) * highlight;
+    return img.ColorUint8.rgba(red.round(), green.round(), blue.round(), 255);
+}
+
+/// 前景分层：脸 → 头顶条带 → 双耳 → 内耳 → 腮红。
+img.Color _contentAt(
+    double sx,
+    double sy,
+    img.Color base, {
+    required bool simplified,
+    required _Tone tone,
+}) {
+    final silhouette = tone == _Tone.monoBlack ? _white : _black;
+    final fur = tone == _Tone.color ? _fur : silhouette;
+    final inFace = _insideCircle(
+        sx,
+        sy,
+        BrandGeometry.faceCenterX,
+        BrandGeometry.faceCenterY,
+        BrandGeometry.faceRadius,
+    );
+    var color = base;
+    if (inFace) {
+        color = tone == _Tone.color ? _white : silhouette;
+    }
+    if (inFace && sy < _hairlineY(sx)) {
+        color = fur;
+    }
+    if (_insideEar(sx, sy)) {
+        color = fur;
+    }
+    if (!simplified && tone == _Tone.color && _insideInnerEar(sx, sy)) {
+        color = _ice;
+    }
+    if (!simplified && _insideBlush(sx, sy)) {
+        color = tone == _Tone.color ? _blend(color, _ice, 0.6) : base;
+    }
+    return color;
+}
+
+/// 眼、嘴、呆毛（含高光）；用矢量图元绘制，最后压在分层结果之上。
+void _paintFeatures(
+    img.Image image, {
+    required double contentScale,
+    required bool simplified,
+    required _Tone tone,
+    required bool showAhoge,
+}) {
+    final canvas = _Canvas(image, contentScale);
+    final mono = tone != _Tone.color;
+    final eyeColor = mono
+        ? (tone == _Tone.monoBlack ? _black : _white)
+        : _features;
+    final highlightColor = mono
+        ? (tone == _Tone.monoBlack ? _white : _black)
+        : _white;
+    for (final eyeX in [BrandGeometry.leftEyeX, BrandGeometry.rightEyeX]) {
+        canvas.circle(
+            _Point(eyeX, BrandGeometry.eyeY),
+            BrandGeometry.eyeRadius,
+            eyeColor,
+        );
+        if (simplified) {
+            continue;
+        }
+        canvas.circle(
+            _Point(
+                eyeX +
+                    BrandGeometry.eyeRadius *
+                        BrandGeometry.eyeHighlightOffset,
+                BrandGeometry.eyeY -
+                    BrandGeometry.eyeRadius *
+                        BrandGeometry.eyeHighlightOffset,
+            ),
+            BrandGeometry.eyeHighlightRadius,
+            highlightColor,
+        );
+        canvas.circle(
+            _Point(
+                eyeX +
+                    BrandGeometry.eyeRadius *
+                        BrandGeometry.eyeHighlightSmallOffsetX,
+                BrandGeometry.eyeY +
+                    BrandGeometry.eyeRadius *
+                        BrandGeometry.eyeHighlightSmallOffsetY,
+            ),
+            BrandGeometry.eyeHighlightSmallRadius,
+            highlightColor,
+        );
     }
 
     if (simplified) {
         canvas.stroke(
             _quadratic(
-                const _Point(0.46, 0.54),
-                const _Point(0.51, 0.62),
-                const _Point(0.57, 0.54),
+                const _Point(BrandGeometry.smileStartX, BrandGeometry.smileY),
+                const _Point(
+                    BrandGeometry.smileControlX,
+                    BrandGeometry.smileControlY,
+                ),
+                const _Point(BrandGeometry.smileEndX, BrandGeometry.smileY),
             ),
-            _face,
-            BrandGeometry.mouthStroke,
+            eyeColor,
+            BrandGeometry.smileStroke,
         );
     } else {
-        _drawDetailedFace(canvas);
-        if (size >= BrandGeometry.ahogeMinSize) {
-            _drawAhoge(canvas);
+        for (final mirrored in [false, true]) {
+            double x(double value) => mirrored ? 1 - value : value;
+            final points = <_Point>[
+                ..._cubic(
+                    _Point(x(BrandGeometry.mouthArmX), BrandGeometry.mouthArmY),
+                    _Point(
+                        x(BrandGeometry.mouthFootControlX),
+                        BrandGeometry.mouthFootControlY,
+                    ),
+                    _Point(
+                        x(BrandGeometry.mouthFootControl2X),
+                        BrandGeometry.mouthFootControl2Y,
+                    ),
+                    _Point(
+                        x(BrandGeometry.mouthFootX),
+                        BrandGeometry.mouthFootY,
+                    ),
+                ),
+                ..._quadratic(
+                    _Point(
+                        x(BrandGeometry.mouthFootX),
+                        BrandGeometry.mouthFootY,
+                    ),
+                    const _Point(
+                        BrandGeometry.mouthJoinControlX,
+                        BrandGeometry.mouthJoinControlY,
+                    ),
+                    const _Point(
+                        BrandGeometry.mouthJoinX,
+                        BrandGeometry.mouthJoinY,
+                    ),
+                ),
+            ];
+            canvas.stroke(points, eyeColor, BrandGeometry.mouthStroke);
         }
     }
-    return image;
+
+    if (showAhoge) {
+        final ahoge = <_Point>[
+            ..._cubic(
+                const _Point(
+                    BrandGeometry.ahogeStartX,
+                    BrandGeometry.ahogeStartY,
+                ),
+                const _Point(
+                    BrandGeometry.ahogeControl1X,
+                    BrandGeometry.ahogeControl1Y,
+                ),
+                const _Point(
+                    BrandGeometry.ahogeControl2X,
+                    BrandGeometry.ahogeControl2Y,
+                ),
+                const _Point(BrandGeometry.ahogeMidX, BrandGeometry.ahogeMidY),
+            ),
+            ..._cubic(
+                const _Point(BrandGeometry.ahogeMidX, BrandGeometry.ahogeMidY),
+                const _Point(
+                    BrandGeometry.ahogeControl3X,
+                    BrandGeometry.ahogeControl3Y,
+                ),
+                const _Point(
+                    BrandGeometry.ahogeControl4X,
+                    BrandGeometry.ahogeControl4Y,
+                ),
+                const _Point(BrandGeometry.ahogeEndX, BrandGeometry.ahogeEndY),
+            ),
+        ];
+        canvas.stroke(
+            ahoge,
+            mono ? highlightColor : _white,
+            BrandGeometry.ahogeStroke,
+        );
+    }
 }
 
-void _paintBackground(img.Image image) {
-    final size = image.width;
-    final radius = BrandGeometry.cornerRadius;
-    for (var y = 0; y < size; y++) {
-        final ny = y / (size - 1);
-        for (var x = 0; x < size; x++) {
-            final nx = x / (size - 1);
-            if (!_insideSuperellipse(nx, ny, radius)) {
-                continue;
-            }
-            final t = (nx + ny) / 2;
-            var red = 255.0;
-            var green = 122 + (176 - 122) * t;
-            var blue = 69 + (122 - 69) * t;
-            final distance = math.sqrt(
-                math.pow(nx - 0.08, 2) + math.pow(ny - 0.08, 2),
-            );
-            final highlight = math.max(0, 1 - distance / 0.7) * 0.12;
-            red = red + (255 - red) * highlight;
-            green = green + (255 - green) * highlight;
-            blue = blue + (255 - blue) * highlight;
-            image.setPixel(
-                x,
-                y,
-                img.ColorUint8.rgba(
-                    red.round(),
-                    green.round(),
-                    blue.round(),
-                    255,
-                ),
-            );
-        }
-    }
+img.Color _blend(img.Color under, img.Color over, double opacity) {
+    return img.ColorUint8.rgba(
+        (under.r + (over.r - under.r) * opacity).round(),
+        (under.g + (over.g - under.g) * opacity).round(),
+        (under.b + (over.b - under.b) * opacity).round(),
+        255,
+    );
 }
 
 bool _insideSuperellipse(double x, double y, double radius) {
@@ -187,70 +379,123 @@ bool _insideSuperellipse(double x, double y, double radius) {
     return math.pow(qx, 4) + math.pow(qy, 4) <= math.pow(radius, 4);
 }
 
-void _drawDetailedFace(_Canvas canvas) {
-    canvas.stroke(
-        _cubic(
-            const _Point(0.47, 0.53),
-            const _Point(0.43, 0.57),
-            const _Point(0.45, 0.62),
-            const _Point(0.49, 0.59),
-        ),
-        _face,
-        BrandGeometry.mouthStroke,
-    );
-    canvas.stroke(
-        _quadratic(
-            const _Point(0.49, 0.59),
-            const _Point(0.515, 0.56),
-            const _Point(0.515, 0.55),
-        ),
-        _face,
-        BrandGeometry.mouthStroke,
-    );
-    canvas.stroke(
-        _cubic(
-            const _Point(0.56, 0.53),
-            const _Point(0.60, 0.57),
-            const _Point(0.58, 0.62),
-            const _Point(0.54, 0.59),
-        ),
-        _face,
-        BrandGeometry.mouthStroke,
-    );
-    canvas.stroke(
-        _quadratic(
-            const _Point(0.54, 0.59),
-            const _Point(0.515, 0.56),
-            const _Point(0.515, 0.55),
-        ),
-        _face,
-        BrandGeometry.mouthStroke,
-    );
-    canvas.circle(const _Point(0.39, BrandGeometry.blushY),
-        BrandGeometry.blushRadius, _blush);
-    canvas.circle(const _Point(0.64, BrandGeometry.blushY),
-        BrandGeometry.blushRadius, _blush);
+bool _insideCircle(double x, double y, double cx, double cy, double radius) {
+    final dx = x - cx;
+    final dy = y - cy;
+    return dx * dx + dy * dy <= radius * radius;
 }
 
-void _drawAhoge(_Canvas canvas) {
-    canvas.stroke([
-        ..._quadratic(
-            const _Point(0.30, 0.20),
-            const _Point(0.32, 0.07),
-            const _Point(0.43, 0.06),
-        ),
-        ..._quadratic(
-            const _Point(0.43, 0.06),
-            const _Point(0.49, 0.06),
-            const _Point(0.45, 0.14),
-        ),
-    ], _white, BrandGeometry.ahogeStroke);
+/// 发际线二次贝塞尔在 x 处的 y 值（x 关于 t 线性，解一元二次回代）。
+double _hairlineY(double x) {
+    const x0 = BrandGeometry.hairlineStartX;
+    const xc = BrandGeometry.hairlineControlX;
+    const x1 = BrandGeometry.hairlineEndX;
+    final a = x0 - 2 * xc + x1;
+    final b = 2 * (xc - x0);
+    final c = x0 - x;
+    double t;
+    if (a.abs() < 1e-9) {
+        t = b == 0 ? 0 : -c / b;
+    } else {
+        final discriminant = b * b - 4 * a * c;
+        t = discriminant < 0
+            ? 0
+            : (-b + math.sqrt(discriminant)) / (2 * a);
+    }
+    t = t.clamp(0.0, 1.0);
+    final inverse = 1 - t;
+    return inverse * inverse * BrandGeometry.hairlineStartY +
+        2 * inverse * t * BrandGeometry.hairlineControlY +
+        t * t * BrandGeometry.hairlineEndY;
+}
+
+/// 命中左/右耳返回 true（右耳为 x 镜像）。
+bool _insideEar(double x, double y) {
+    return _insideTriangle(
+            x,
+            y,
+            BrandGeometry.leftEarTipX,
+            BrandGeometry.leftEarTipY,
+            BrandGeometry.leftEarOuterX,
+            BrandGeometry.leftEarOuterY,
+            BrandGeometry.leftEarInnerX,
+            BrandGeometry.leftEarInnerY,
+        ) ||
+        _insideTriangle(
+            x,
+            y,
+            1 - BrandGeometry.leftEarTipX,
+            BrandGeometry.leftEarTipY,
+            1 - BrandGeometry.leftEarOuterX,
+            BrandGeometry.leftEarOuterY,
+            1 - BrandGeometry.leftEarInnerX,
+            BrandGeometry.leftEarInnerY,
+        );
+}
+
+bool _insideInnerEar(double x, double y) {
+    return _insideTriangle(
+            x,
+            y,
+            BrandGeometry.leftInnerEarTipX,
+            BrandGeometry.leftInnerEarTipY,
+            BrandGeometry.leftInnerEarOuterX,
+            BrandGeometry.leftInnerEarOuterY,
+            BrandGeometry.leftInnerEarInnerX,
+            BrandGeometry.leftInnerEarInnerY,
+        ) ||
+        _insideTriangle(
+            x,
+            y,
+            1 - BrandGeometry.leftInnerEarTipX,
+            BrandGeometry.leftInnerEarTipY,
+            1 - BrandGeometry.leftInnerEarOuterX,
+            BrandGeometry.leftInnerEarOuterY,
+            1 - BrandGeometry.leftInnerEarInnerX,
+            BrandGeometry.leftInnerEarInnerY,
+        );
+}
+
+bool _insideBlush(double x, double y) {
+    for (final cx in [
+        BrandGeometry.blushLeftX,
+        BrandGeometry.blushRightX,
+    ]) {
+        final dx = (x - cx) / BrandGeometry.blushRadiusX;
+        final dy = (y - BrandGeometry.blushY) / BrandGeometry.blushRadiusY;
+        if (dx * dx + dy * dy <= 1) {
+            return true;
+        }
+    }
+    return false;
+}
+
+bool _insideTriangle(
+    double px,
+    double py,
+    double ax,
+    double ay,
+    double bx,
+    double by,
+    double cx,
+    double cy,
+) {
+    final d1 = _sign(px, py, ax, ay, bx, by);
+    final d2 = _sign(px, py, bx, by, cx, cy);
+    final d3 = _sign(px, py, cx, cy, ax, ay);
+    final hasNeg = d1 < 0 || d2 < 0 || d3 < 0;
+    final hasPos = d1 > 0 || d2 > 0 || d3 > 0;
+    return !(hasNeg && hasPos);
+}
+
+double _sign(double px, double py, double ax, double ay, double bx, double by) {
+    return (px - bx) * (ay - by) - (ax - bx) * (py - by);
 }
 
 List<_Point> _quadratic(_Point start, _Point control, _Point end) {
     return [
-        for (var index = 1; index <= 16; index++)
-            _quadraticAt(start, control, end, index / 16),
+        for (var index = 1; index <= 32; index++)
+            _quadraticAt(start, control, end, index / 32),
     ];
 }
 
@@ -273,8 +518,8 @@ List<_Point> _cubic(
     _Point end,
 ) {
     return [
-        for (var index = 1; index <= 20; index++)
-            _cubicAt(start, first, second, end, index / 20),
+        for (var index = 1; index <= 48; index++)
+            _cubicAt(start, first, second, end, index / 48),
     ];
 }
 
@@ -317,23 +562,22 @@ class _Canvas {
         if (points.isEmpty || width <= 0) {
             throw ArgumentError('参数 - 描边坐标不能为空，线宽必须为正数。');
         }
-        final thickness = _width(width);
-        for (var index = 1; index < points.length; index++) {
-            final previous = points[index - 1];
+        // 沿采样点密集戳圆盘形成胶囊描边；drawLine 的粗线渲染会产生条纹。
+        final radius = width / 2;
+        for (var index = 0; index < points.length; index++) {
             final current = points[index];
-            img.drawLine(
-                image,
-                x1: _coordinate(previous.x),
-                y1: _coordinate(previous.y),
-                x2: _coordinate(current.x),
-                y2: _coordinate(current.y),
-                color: color,
-                thickness: thickness,
-                antialias: true,
-            );
-        }
-        for (final point in [points.first, points.last]) {
-            circle(point, width / 2, color);
+            circle(current, radius, color);
+            if (index > 0) {
+                final previous = points[index - 1];
+                circle(
+                    _Point(
+                        (previous.x + current.x) / 2,
+                        (previous.y + current.y) / 2,
+                    ),
+                    radius,
+                    color,
+                );
+            }
         }
     }
 

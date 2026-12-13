@@ -135,7 +135,29 @@ void main() {
       expect(preferences.getString('settings.theme_color'), 'iris');
     });
 
-    test('损坏的预设 ID 回退默认暖橙', () async {
+    test('无主题色键的新安装落到默认天青', () async {
+      SharedPreferences.setMockInitialValues({});
+      final preferences = await SharedPreferences.getInstance();
+      final repository = SettingsRepository(preferences);
+
+      expect(AppSettings.defaultThemeColorId, 'sky');
+      expect(repository.load(systemLanguageCode: 'zh').themeColorId, 'sky');
+    });
+
+    test('已保存的主题色不被默认值覆盖', () async {
+      // 存量用户（含历史首启写入的 warmOrange）保留原选择（D-V12）。
+      for (final saved in ['warmOrange', 'sakura']) {
+        SharedPreferences.setMockInitialValues({
+          'settings.theme_color': saved,
+        });
+        final preferences = await SharedPreferences.getInstance();
+        final repository = SettingsRepository(preferences);
+
+        expect(repository.load(systemLanguageCode: 'zh').themeColorId, saved);
+      }
+    });
+
+    test('损坏的预设 ID 回退默认天青', () async {
       SharedPreferences.setMockInitialValues({
         'settings.theme_color': '#ff0000',
       });

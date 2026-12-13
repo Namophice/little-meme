@@ -35,7 +35,7 @@ void main() {
     return preferences;
   }
 
-  testWidgets('settings shows the 8 presets with warm orange selected', (
+  testWidgets('settings shows the 8 presets with sky selected', (
     tester,
   ) async {
     await openSettings(tester);
@@ -43,7 +43,7 @@ void main() {
     for (final name in ['暖橙', '樱粉', '莓红', '琥珀', '薄荷', '天青', '鸢尾', '石墨']) {
       expect(find.text(name), findsOneWidget, reason: '色板应包含“$name”');
     }
-    expect(selectedLabel(tester), '暖橙');
+    expect(selectedLabel(tester), '天青');
   });
 
   testWidgets('selecting a preset applies and persists immediately', (

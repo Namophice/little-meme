@@ -19,7 +19,6 @@ class ThemePreset {
         id: 'warmOrange',
         nameKey: 'themeColorWarmOrange',
         seedColor: Color(0xFFFF7A45),
-        isDefault: true,
     );
     static const sakura = ThemePreset(
         id: 'sakura',
@@ -45,6 +44,7 @@ class ThemePreset {
         id: 'sky',
         nameKey: 'themeColorSky',
         seedColor: Color(0xFF4C9EEB),
+        isDefault: true,
     );
     static const iris = ThemePreset(
         id: 'iris',
@@ -68,7 +68,9 @@ class ThemePreset {
         graphite,
     ];
 
-    static const defaultPreset = warmOrange;
+    /// 默认预设取天青（D-V12/D-V14）：与蓝白 Logo 同色系；
+    /// 已保存 `settings.theme_color` 的用户不迁移，仅键缺失/未知时落到这里。
+    static const defaultPreset = sky;
 
     static ThemePreset byId(String? id) {
         for (final preset in values) {

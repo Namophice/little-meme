@@ -1,9 +1,10 @@
 # 主题色、视觉风格与品牌图标迭代
 
 > 状态：✅ 已实施（T-V01–T-V09 全部完成，2026-12-12）
-> 最后更新：2026-12-12
+> 最后更新：2026-12-13
 > 关联文档：[requirements.md](./requirements.md) · [ui-design.md](./ui-design.md) · [architecture.md](./architecture.md)
 > 归入里程碑：M2 导入流水线之前已定稿并落地
+> **2026-12-13 部分被 [visual-refresh-2.md](./visual-refresh-2.md) 替代（D-V11–D-V14）**：D-V02 / D-V08 的 Logo 构图与暖橙底板已废弃（改蓝白猫脸）；D-V05 的默认预设由暖橙改为 sky（8 套预设与其余决策不变）。本文保留为迭代一的历史记录。
 
 ## 1. 背景
 
