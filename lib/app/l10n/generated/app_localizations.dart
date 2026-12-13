@@ -98,7 +98,7 @@ abstract class AppLocalizations {
   /// No description provided for @appName.
   ///
   /// In zh, this message translates to:
-  /// **'LittleMeme'**
+  /// **'Little Meme'**
   String get appName;
 
   /// No description provided for @appTagline.
@@ -281,11 +281,221 @@ abstract class AppLocalizations {
   /// **'开始导入'**
   String get importStart;
 
-  /// No description provided for @importComingSoon.
+  /// No description provided for @importScanning.
   ///
   /// In zh, this message translates to:
-  /// **'导入流水线将在 M2 实现'**
-  String get importComingSoon;
+  /// **'正在扫描…'**
+  String get importScanning;
+
+  /// No description provided for @importScanFailedTitle.
+  ///
+  /// In zh, this message translates to:
+  /// **'扫描失败'**
+  String get importScanFailedTitle;
+
+  /// No description provided for @importNoImagesTitle.
+  ///
+  /// In zh, this message translates to:
+  /// **'未找到支持的图片'**
+  String get importNoImagesTitle;
+
+  /// No description provided for @importNoImagesBody.
+  ///
+  /// In zh, this message translates to:
+  /// **'所选位置没有 PNG / JPG / WebP / GIF / APNG 图片。'**
+  String get importNoImagesBody;
+
+  /// No description provided for @importReselect.
+  ///
+  /// In zh, this message translates to:
+  /// **'重新选择'**
+  String get importReselect;
+
+  /// No description provided for @importConfirmPath.
+  ///
+  /// In zh, this message translates to:
+  /// **'来源：{path}'**
+  String importConfirmPath(String path);
+
+  /// No description provided for @importFileCount.
+  ///
+  /// In zh, this message translates to:
+  /// **'共 {count} 个文件'**
+  String importFileCount(int count);
+
+  /// No description provided for @importTotalSize.
+  ///
+  /// In zh, this message translates to:
+  /// **'总计 {size}'**
+  String importTotalSize(String size);
+
+  /// No description provided for @importScanWarnings.
+  ///
+  /// In zh, this message translates to:
+  /// **'有 {count} 个目录无法读取，将跳过'**
+  String importScanWarnings(int count);
+
+  /// No description provided for @importProgressTitle.
+  ///
+  /// In zh, this message translates to:
+  /// **'正在导入'**
+  String get importProgressTitle;
+
+  /// No description provided for @importProgressCount.
+  ///
+  /// In zh, this message translates to:
+  /// **'{processed} / {total}'**
+  String importProgressCount(int processed, int total);
+
+  /// No description provided for @importProgressDetail.
+  ///
+  /// In zh, this message translates to:
+  /// **'成功 {succeeded} · 跳过 {skipped} · 失败 {failed}'**
+  String importProgressDetail(int succeeded, int skipped, int failed);
+
+  /// No description provided for @importCancel.
+  ///
+  /// In zh, this message translates to:
+  /// **'取消导入'**
+  String get importCancel;
+
+  /// No description provided for @importCancelConfirmTitle.
+  ///
+  /// In zh, this message translates to:
+  /// **'取消导入？'**
+  String get importCancelConfirmTitle;
+
+  /// No description provided for @importCancelConfirmBody.
+  ///
+  /// In zh, this message translates to:
+  /// **'已导入的文件会保留，剩余文件将不再导入。'**
+  String get importCancelConfirmBody;
+
+  /// No description provided for @importBackground.
+  ///
+  /// In zh, this message translates to:
+  /// **'后台继续'**
+  String get importBackground;
+
+  /// No description provided for @importResultTitle.
+  ///
+  /// In zh, this message translates to:
+  /// **'导入完成'**
+  String get importResultTitle;
+
+  /// No description provided for @importResultSummary.
+  ///
+  /// In zh, this message translates to:
+  /// **'成功 {succeeded} · 跳过 {skipped}'**
+  String importResultSummary(int succeeded, int skipped);
+
+  /// No description provided for @importResultFailedCount.
+  ///
+  /// In zh, this message translates to:
+  /// **'失败 {count} 个'**
+  String importResultFailedCount(int count);
+
+  /// No description provided for @importResultCanceled.
+  ///
+  /// In zh, this message translates to:
+  /// **'已取消，已完成项已保留。'**
+  String get importResultCanceled;
+
+  /// No description provided for @importResultAborted.
+  ///
+  /// In zh, this message translates to:
+  /// **'已中止：磁盘空间不足或数据库写入失败，已完成项已保留。'**
+  String get importResultAborted;
+
+  /// No description provided for @importFailedDetails.
+  ///
+  /// In zh, this message translates to:
+  /// **'失败详情'**
+  String get importFailedDetails;
+
+  /// No description provided for @importMoreFailures.
+  ///
+  /// In zh, this message translates to:
+  /// **'还有 {count} 个失败未展示'**
+  String importMoreFailures(int count);
+
+  /// No description provided for @importRetryFailed.
+  ///
+  /// In zh, this message translates to:
+  /// **'重试失败项（{count}）'**
+  String importRetryFailed(int count);
+
+  /// No description provided for @importViewLibrary.
+  ///
+  /// In zh, this message translates to:
+  /// **'查看表情库'**
+  String get importViewLibrary;
+
+  /// No description provided for @importDone.
+  ///
+  /// In zh, this message translates to:
+  /// **'完成'**
+  String get importDone;
+
+  /// No description provided for @importErrorUnsupportedFormat.
+  ///
+  /// In zh, this message translates to:
+  /// **'不支持的格式'**
+  String get importErrorUnsupportedFormat;
+
+  /// No description provided for @importErrorCorruptedFile.
+  ///
+  /// In zh, this message translates to:
+  /// **'文件损坏或无法解码'**
+  String get importErrorCorruptedFile;
+
+  /// No description provided for @importErrorTooLarge.
+  ///
+  /// In zh, this message translates to:
+  /// **'图片过大，已跳过'**
+  String get importErrorTooLarge;
+
+  /// No description provided for @importErrorPermissionDenied.
+  ///
+  /// In zh, this message translates to:
+  /// **'没有读取权限'**
+  String get importErrorPermissionDenied;
+
+  /// No description provided for @importErrorNotFound.
+  ///
+  /// In zh, this message translates to:
+  /// **'源文件不存在或已被移动'**
+  String get importErrorNotFound;
+
+  /// No description provided for @importErrorSourceChanged.
+  ///
+  /// In zh, this message translates to:
+  /// **'文件在导入过程中发生变化'**
+  String get importErrorSourceChanged;
+
+  /// No description provided for @importErrorDiskFull.
+  ///
+  /// In zh, this message translates to:
+  /// **'磁盘空间不足'**
+  String get importErrorDiskFull;
+
+  /// No description provided for @importErrorDbError.
+  ///
+  /// In zh, this message translates to:
+  /// **'写入数据库失败'**
+  String get importErrorDbError;
+
+  /// No description provided for @importErrorUnknown.
+  ///
+  /// In zh, this message translates to:
+  /// **'未知错误'**
+  String get importErrorUnknown;
+
+  /// No description provided for @importFiltersM3Hint.
+  ///
+  /// In zh, this message translates to:
+  /// **'筛选将在 M3 上线'**
+  String get importFiltersM3Hint;
 
   /// No description provided for @tagsTitle.
   ///
@@ -770,7 +980,7 @@ abstract class AppLocalizations {
   /// No description provided for @onboardingBody1.
   ///
   /// In zh, this message translates to:
-  /// **'LittleMeme 本地优先，不联网也能用；导入的图片统一保存在应用数据目录。'**
+  /// **'Little Meme 本地优先，不联网也能用；导入的图片统一保存在应用数据目录。'**
   String get onboardingBody1;
 
   /// No description provided for @onboardingTitle2.

@@ -9,8 +9,10 @@ import '../../../core/db/daos/tag_dao.dart';
 import '../../../core/db/database_providers.dart';
 import '../../../core/db/sort.dart';
 import '../../common/widgets/empty_state.dart';
-import '../../import/presentation/import_options_sheet.dart';
+import '../../import/presentation/import_wizard.dart';
 import '../application/library_filter_controller.dart';
+import '../application/library_grid.dart';
+import 'meme_grid.dart';
 
 class LibraryPage extends ConsumerStatefulWidget {
   const LibraryPage({super.key});
@@ -58,12 +60,14 @@ class _LibraryPageState extends ConsumerState<LibraryPage> {
   }
 
   Future<void> _handleImport() async {
-    final l10n = AppLocalizations.of(context);
-    final source = await showImportOptionsSheet(context);
-    if (!mounted || source == null) {
+    final result = await pickSourceAndShowWizard(context, ref);
+    if (!mounted || result != ImportWizardResult.viewLibrary) {
       return;
     }
-    BannerHost.maybeOf(context)?.show(l10n.importComingSoon);
+    // 最新导入优先，保证刚入库的内容立即可见（AC-IM-08）。
+    ref
+        .read(libraryFilterControllerProvider.notifier)
+        .setSort(MemeSort.newest);
   }
 
   @override
@@ -270,26 +274,43 @@ class _LibraryPageState extends ConsumerState<LibraryPage> {
           );
         }
 
-        return Center(
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
+        // 只读最小网格（D-P07）；筛选接线在 M3。筛选激活时给出提示，
+        // 避免网格内容与筛选状态不符造成误导（Q48 → B 选项）。
+        final grid = ref.watch(libraryGridProvider);
+        return grid.when(
+          data: (memes) => Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              GlyphIcon(
-                AppNavigationItem.library.glyph,
-                size: 48,
-                color: scheme.outline,
-              ),
-              const SizedBox(height: 12),
-              Text(
-                l10n.libraryCount(total),
-                style: AppTextStyle.title3.of(context),
-              ),
-              const SizedBox(height: 8),
-              Text(
-                l10n.gridComingSoon,
-                style: AppTextStyle.footnote.of(context),
+              if (_hasActiveFilters)
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(24, 0, 24, 8),
+                  child: Text(
+                    l10n.importFiltersM3Hint,
+                    style: AppTextStyle.footnote
+                        .of(context)
+                        .copyWith(color: scheme.outline),
+                  ),
+                ),
+              Expanded(
+                child: memes.isEmpty
+                    ? Center(
+                        child: Text(
+                          l10n.libraryCount(total),
+                          style: AppTextStyle.title3.of(context),
+                        ),
+                      )
+                    : MemeGrid(memes: memes),
               ),
             ],
+          ),
+          loading: () => const Center(child: ActivityIndicator()),
+          error: (error, stackTrace) => EmptyState(
+            icon: Glyphs.more,
+            title: l10n.commonLoadError,
+            message: l10n.commonErrorMessage,
+            actionLabel: l10n.commonRetry,
+            actionIcon: Glyphs.arrowBack,
+            onAction: () => ref.invalidate(libraryGridProvider),
           ),
         );
       },

@@ -40,6 +40,40 @@ class MemeDao extends DatabaseAccessor<AppDatabase> with _$MemeDaoMixin {
     )..where((table) => table.contentHash.equals(hash))).getSingleOrNull();
   }
 
+  /// 监听首页网格查询；drift 流会在入库后自动刷新（D-P05）。
+  Stream<List<Meme>> watchPage({
+    int limit = 120,
+    int offset = 0,
+    MemeSort sort = MemeSort.newest,
+  }) {
+    final ordering = switch (sort) {
+      MemeSort.newest => OrderingTerm.desc(memes.importedAt),
+      MemeSort.oldest => OrderingTerm.asc(memes.importedAt),
+      MemeSort.random => OrderingTerm.random(),
+    };
+
+    return (select(memes)
+          ..orderBy([(_) => ordering])
+          ..limit(limit, offset: offset))
+        .watch();
+  }
+
+  /// 读取缩略图缺失的记录（启动补跑，T-IM-08）。
+  Future<List<Meme>> pendingThumbs({int limit = 50}) {
+    return (select(memes)..where((table) => table.thumbName.isNull())
+        ..limit(limit))
+        .get();
+  }
+
+  /// 更新缩略图相对路径；NULL 表示生成失败（保留空缺）。
+  Future<int> setThumbName(int id, String? thumbName) {
+    return (update(memes)..where((table) => table.id.equals(id))).write(
+      MemesCompanion(thumbName: Value(thumbName)),
+    );
+  }
+
+  Future<List<Meme>> all() => select(memes).get();
+
   Future<int> insertMeme(MemesCompanion meme) => into(memes).insert(meme);
 
   Future<int> deleteByIds(Iterable<int> ids) {

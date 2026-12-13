@@ -1,8 +1,12 @@
+import 'package:flutter/foundation.dart'
+    show debugDefaultTargetPlatformOverride, TargetPlatform;
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:little_meme/app/shell/app_dock.dart';
 import 'package:little_meme/app/shell/grouped_sidebar.dart';
+import 'package:little_meme/features/import/presentation/import_wizard.dart';
 import 'package:little_meme/features/settings/presentation/settings_page.dart';
+import 'package:little_meme/platform/file_picker_service.dart';
 import 'package:prism_ui/prism_ui.dart' show NavigationDock, NavigationSidebar;
 
 import '../support/pump_prism_app.dart';
@@ -108,22 +112,32 @@ void main() {
   testWidgets('import action opens the sheet without changing the section', (
     tester,
   ) async {
-    await pumpPrismApp(tester, viewSize: narrow);
+    // 测试默认平台是 Android（目录项被隐藏）；覆盖为 Windows 以验证目录项。
+    debugDefaultTargetPlatformOverride = TargetPlatform.windows;
+    addTearDown(() => debugDefaultTargetPlatformOverride = null);
+    // 假选择器：避免 widget 测试中的真实文件 I/O。
+    await pumpPrismApp(
+      tester,
+      viewSize: narrow,
+      extraOverrides: [
+        filePickerServiceProvider.overrideWithValue(_NullPicker()),
+      ],
+    );
 
     await tester.tap(dockItem('导入表情'));
     await tester.pumpAndSettle();
 
     // 导入 sheet 出现，库页保持在原位（未切换段）。
     expect(find.text('从目录导入'), findsOneWidget);
+    expect(find.text('选择文件导入'), findsOneWidget);
     expect(find.text('还没有表情'), findsOneWidget);
 
-    // 点顶部遮罩关闭 sheet；未选来源时不弹 Banner，选中段不变。
+    // 点顶部遮罩关闭 sheet；选中段不变，不弹向导。
     await tester.tapAt(const Offset(200, 100));
     await tester.pumpAndSettle();
-
     expect(find.text('从目录导入'), findsNothing);
+    expect(find.byType(ImportWizardView), findsNothing);
     expect(find.text('还没有表情'), findsOneWidget);
-    expect(find.text('导入流水线将在 M2 实现'), findsNothing);
   });
 
   testWidgets('sidebar tag group collapse persists across restarts', (
@@ -165,4 +179,13 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('全部'), findsOneWidget);
   });
+}
+
+/// 返回 null（用户取消）的选择器，避免 widget 测试中的真实文件 I/O。
+class _NullPicker implements FilePickerService {
+  @override
+  Future<String?> pickDirectory() async => null;
+
+  @override
+  Future<List<String>> pickFiles() async => const [];
 }

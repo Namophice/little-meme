@@ -1,6 +1,6 @@
 {
   "@@locale": "en",
-  "appName": "LittleMeme",
+  "appName": "Little Meme",
   "appTagline": "A local-first, open-source meme manager",
   "navLibrary": "Library",
   "navTags": "Tags",
@@ -52,7 +52,124 @@
   "importFromFilesHint": "PNG / JPG / WebP / GIF / APNG supported",
   "importIncludeSubfolders": "Include subfolders",
   "importStart": "Start import",
-  "importComingSoon": "The import pipeline lands in M2",
+  "importScanning": "Scanning…",
+  "importScanFailedTitle": "Scan failed",
+  "importNoImagesTitle": "No supported images found",
+  "importNoImagesBody": "The selected location contains no PNG / JPG / WebP / GIF / APNG images.",
+  "importReselect": "Choose again",
+  "importConfirmPath": "Source: {path}",
+  "@importConfirmPath": {
+    "placeholders": {
+      "path": {
+        "type": "String"
+      }
+    }
+  },
+  "importFileCount": "{count} files",
+  "@importFileCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "importTotalSize": "{size} in total",
+  "@importTotalSize": {
+    "placeholders": {
+      "size": {
+        "type": "String"
+      }
+    }
+  },
+  "importScanWarnings": "{count} folders could not be read and will be skipped",
+  "@importScanWarnings": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "importProgressTitle": "Importing",
+  "importProgressCount": "{processed} / {total}",
+  "@importProgressCount": {
+    "placeholders": {
+      "processed": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "importProgressDetail": "{succeeded} imported · {skipped} skipped · {failed} failed",
+  "@importProgressDetail": {
+    "placeholders": {
+      "succeeded": {
+        "type": "int"
+      },
+      "skipped": {
+        "type": "int"
+      },
+      "failed": {
+        "type": "int"
+      }
+    }
+  },
+  "importCancel": "Cancel import",
+  "importCancelConfirmTitle": "Cancel import?",
+  "importCancelConfirmBody": "Imported files are kept; remaining files will not be imported.",
+  "importBackground": "Continue in background",
+  "importResultTitle": "Import finished",
+  "importResultSummary": "{succeeded} imported · {skipped} skipped",
+  "@importResultSummary": {
+    "placeholders": {
+      "succeeded": {
+        "type": "int"
+      },
+      "skipped": {
+        "type": "int"
+      }
+    }
+  },
+  "importResultFailedCount": "{count} failed",
+  "@importResultFailedCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "importResultCanceled": "Canceled; completed items are kept.",
+  "importResultAborted": "Aborted: disk full or database write failure; completed items are kept.",
+  "importFailedDetails": "Failed details",
+  "importMoreFailures": "and {count} more failures not shown",
+  "@importMoreFailures": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "importRetryFailed": "Retry failed ({count})",
+  "@importRetryFailed": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "importViewLibrary": "View library",
+  "importDone": "Done",
+  "importErrorUnsupportedFormat": "Unsupported format",
+  "importErrorCorruptedFile": "File is corrupted or cannot be decoded",
+  "importErrorTooLarge": "Image too large, skipped",
+  "importErrorPermissionDenied": "No read permission",
+  "importErrorNotFound": "Source file is missing or has been moved",
+  "importErrorSourceChanged": "File changed during import",
+  "importErrorDiskFull": "Not enough disk space",
+  "importErrorDbError": "Failed to write to database",
+  "importErrorUnknown": "Unknown error",
+  "importFiltersM3Hint": "Filters arrive in M3",
   "tagsTitle": "Tags",
   "tagsMerge": "Merge tags",
   "tagsCreate": "Create tag",
@@ -147,7 +264,7 @@
   "onboardingNext": "Next",
   "onboardingStart": "Get started",
   "onboardingTitle1": "Memes stay on your device",
-  "onboardingBody1": "LittleMeme is local-first and works offline; imported images live in the app data directory.",
+  "onboardingBody1": "Little Meme is local-first and works offline; imported images live in the app data directory.",
   "onboardingTitle2": "Import once, dedupe automatically",
   "onboardingBody2": "Import from folders or files; duplicates are skipped by content hash, and deleting the originals won't affect your library.",
   "onboardingTitle3": "Find memes fast with tags",

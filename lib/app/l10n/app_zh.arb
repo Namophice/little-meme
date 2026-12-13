@@ -1,6 +1,6 @@
 {
   "@@locale": "zh",
-  "appName": "LittleMeme",
+  "appName": "Little Meme",
   "appTagline": "本地优先的开源表情包管理器",
   "navLibrary": "表情库",
   "navTags": "标签管理",
@@ -52,7 +52,124 @@
   "importFromFilesHint": "支持 PNG / JPG / WebP / GIF / APNG",
   "importIncludeSubfolders": "包含子目录",
   "importStart": "开始导入",
-  "importComingSoon": "导入流水线将在 M2 实现",
+  "importScanning": "正在扫描…",
+  "importScanFailedTitle": "扫描失败",
+  "importNoImagesTitle": "未找到支持的图片",
+  "importNoImagesBody": "所选位置没有 PNG / JPG / WebP / GIF / APNG 图片。",
+  "importReselect": "重新选择",
+  "importConfirmPath": "来源：{path}",
+  "@importConfirmPath": {
+    "placeholders": {
+      "path": {
+        "type": "String"
+      }
+    }
+  },
+  "importFileCount": "共 {count} 个文件",
+  "@importFileCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "importTotalSize": "总计 {size}",
+  "@importTotalSize": {
+    "placeholders": {
+      "size": {
+        "type": "String"
+      }
+    }
+  },
+  "importScanWarnings": "有 {count} 个目录无法读取，将跳过",
+  "@importScanWarnings": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "importProgressTitle": "正在导入",
+  "importProgressCount": "{processed} / {total}",
+  "@importProgressCount": {
+    "placeholders": {
+      "processed": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "importProgressDetail": "成功 {succeeded} · 跳过 {skipped} · 失败 {failed}",
+  "@importProgressDetail": {
+    "placeholders": {
+      "succeeded": {
+        "type": "int"
+      },
+      "skipped": {
+        "type": "int"
+      },
+      "failed": {
+        "type": "int"
+      }
+    }
+  },
+  "importCancel": "取消导入",
+  "importCancelConfirmTitle": "取消导入？",
+  "importCancelConfirmBody": "已导入的文件会保留，剩余文件将不再导入。",
+  "importBackground": "后台继续",
+  "importResultTitle": "导入完成",
+  "importResultSummary": "成功 {succeeded} · 跳过 {skipped}",
+  "@importResultSummary": {
+    "placeholders": {
+      "succeeded": {
+        "type": "int"
+      },
+      "skipped": {
+        "type": "int"
+      }
+    }
+  },
+  "importResultFailedCount": "失败 {count} 个",
+  "@importResultFailedCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "importResultCanceled": "已取消，已完成项已保留。",
+  "importResultAborted": "已中止：磁盘空间不足或数据库写入失败，已完成项已保留。",
+  "importFailedDetails": "失败详情",
+  "importMoreFailures": "还有 {count} 个失败未展示",
+  "@importMoreFailures": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "importRetryFailed": "重试失败项（{count}）",
+  "@importRetryFailed": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "importViewLibrary": "查看表情库",
+  "importDone": "完成",
+  "importErrorUnsupportedFormat": "不支持的格式",
+  "importErrorCorruptedFile": "文件损坏或无法解码",
+  "importErrorTooLarge": "图片过大，已跳过",
+  "importErrorPermissionDenied": "没有读取权限",
+  "importErrorNotFound": "源文件不存在或已被移动",
+  "importErrorSourceChanged": "文件在导入过程中发生变化",
+  "importErrorDiskFull": "磁盘空间不足",
+  "importErrorDbError": "写入数据库失败",
+  "importErrorUnknown": "未知错误",
+  "importFiltersM3Hint": "筛选将在 M3 上线",
   "tagsTitle": "标签管理",
   "tagsMerge": "合并标签",
   "tagsCreate": "新建标签",
@@ -147,7 +264,7 @@
   "onboardingNext": "下一步",
   "onboardingStart": "开始使用",
   "onboardingTitle1": "表情存在你自己的设备里",
-  "onboardingBody1": "LittleMeme 本地优先，不联网也能用；导入的图片统一保存在应用数据目录。",
+  "onboardingBody1": "Little Meme 本地优先，不联网也能用；导入的图片统一保存在应用数据目录。",
   "onboardingTitle2": "一次导入，自动去重",
   "onboardingBody2": "从目录或文件导入，按内容哈希跳过重复图片，原文件删除不影响库内表情。",
   "onboardingTitle3": "用标签快速找图",

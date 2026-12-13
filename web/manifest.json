@@ -1,11 +1,11 @@
 {
-    "name": "little_meme",
-    "short_name": "little_meme",
+    "name": "Little Meme",
+    "short_name": "Little Meme",
     "start_url": ".",
     "display": "standalone",
     "background_color": "#0175C2",
     "theme_color": "#0175C2",
-    "description": "A new Flutter project.",
+    "description": "Little Meme - a local-first meme manager.",
     "orientation": "portrait-primary",
     "prefer_related_applications": false,
     "icons": [

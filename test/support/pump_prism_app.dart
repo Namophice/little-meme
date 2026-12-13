@@ -5,10 +5,13 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:little_meme/app/app.dart';
+import 'package:little_meme/app/startup_tasks.dart';
+import 'package:little_meme/core/db/app_database.dart' show Meme;
 import 'package:little_meme/core/db/daos/tag_dao.dart';
 import 'package:little_meme/core/db/database_providers.dart';
 import 'package:little_meme/core/storage/app_paths.dart';
 import 'package:little_meme/core/storage/storage_providers.dart';
+import 'package:little_meme/features/library/application/library_grid.dart';
 import 'package:little_meme/features/settings/application/settings_controller.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -24,15 +27,29 @@ AppPaths testAppPaths() => AppPaths(
 );
 
 /// 完整应用壳的标准 Provider 覆盖：偏好、静态路径、假字体与空数据源。
-List<Override> standardAppOverrides(SharedPreferences preferences) => [
+///
+/// [memeCount] 与 [gridMemes] 供网格 / 库页测试注入非空数据。
+List<Override> standardAppOverrides(
+  SharedPreferences preferences, {
+  int memeCount = 0,
+  List<Meme> gridMemes = const [],
+}) => [
   sharedPreferencesProvider.overrideWithValue(preferences),
   appPathsProvider.overrideWithValue(testAppPaths()),
-  memeCountProvider.overrideWithValue(const AsyncData<int>(0)),
+  memeCountProvider.overrideWithValue(AsyncData<int>(memeCount)),
   tagSummariesProvider.overrideWithValue(
     const AsyncData<List<TagWithCount>>([]),
   ),
+  // 网格与启动任务在 widget 测试中不走真实 DB / 文件 I/O。
+  libraryGridProvider.overrideWithValue(AsyncData<List<Meme>>(gridMemes)),
+  startupTasksProvider.overrideWithValue(_NoopStartupTasks()),
   ...fontTestOverrides(),
 ];
+
+class _NoopStartupTasks implements StartupTasks {
+  @override
+  Future<void> run() async {}
+}
 
 /// 初始化偏好 mock 并 pump 完整应用。
 ///
@@ -45,6 +62,8 @@ Future<SharedPreferences> pumpPrismApp(
     'onboarding.completed': true,
   },
   List<Override> extraOverrides = const [],
+  int memeCount = 0,
+  List<Meme> gridMemes = const [],
   Size? viewSize,
   bool settle = true,
 }) async {
@@ -59,7 +78,11 @@ Future<SharedPreferences> pumpPrismApp(
   await tester.pumpWidget(
     ProviderScope(
       overrides: [
-        ...standardAppOverrides(preferences),
+        ...standardAppOverrides(
+          preferences,
+          memeCount: memeCount,
+          gridMemes: gridMemes,
+        ),
         ...extraOverrides,
       ],
       child: const LittleMemeApp(),

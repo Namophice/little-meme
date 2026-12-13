@@ -10,7 +10,7 @@ class AppLocalizationsEn extends AppLocalizations {
   AppLocalizationsEn([String locale = 'en']) : super(locale);
 
   @override
-  String get appName => 'LittleMeme';
+  String get appName => 'Little Meme';
 
   @override
   String get appTagline => 'A local-first, open-source meme manager';
@@ -112,7 +112,136 @@ class AppLocalizationsEn extends AppLocalizations {
   String get importStart => 'Start import';
 
   @override
-  String get importComingSoon => 'The import pipeline lands in M2';
+  String get importScanning => 'Scanning…';
+
+  @override
+  String get importScanFailedTitle => 'Scan failed';
+
+  @override
+  String get importNoImagesTitle => 'No supported images found';
+
+  @override
+  String get importNoImagesBody =>
+      'The selected location contains no PNG / JPG / WebP / GIF / APNG images.';
+
+  @override
+  String get importReselect => 'Choose again';
+
+  @override
+  String importConfirmPath(String path) {
+    return 'Source: $path';
+  }
+
+  @override
+  String importFileCount(int count) {
+    return '$count files';
+  }
+
+  @override
+  String importTotalSize(String size) {
+    return '$size in total';
+  }
+
+  @override
+  String importScanWarnings(int count) {
+    return '$count folders could not be read and will be skipped';
+  }
+
+  @override
+  String get importProgressTitle => 'Importing';
+
+  @override
+  String importProgressCount(int processed, int total) {
+    return '$processed / $total';
+  }
+
+  @override
+  String importProgressDetail(int succeeded, int skipped, int failed) {
+    return '$succeeded imported · $skipped skipped · $failed failed';
+  }
+
+  @override
+  String get importCancel => 'Cancel import';
+
+  @override
+  String get importCancelConfirmTitle => 'Cancel import?';
+
+  @override
+  String get importCancelConfirmBody =>
+      'Imported files are kept; remaining files will not be imported.';
+
+  @override
+  String get importBackground => 'Continue in background';
+
+  @override
+  String get importResultTitle => 'Import finished';
+
+  @override
+  String importResultSummary(int succeeded, int skipped) {
+    return '$succeeded imported · $skipped skipped';
+  }
+
+  @override
+  String importResultFailedCount(int count) {
+    return '$count failed';
+  }
+
+  @override
+  String get importResultCanceled => 'Canceled; completed items are kept.';
+
+  @override
+  String get importResultAborted =>
+      'Aborted: disk full or database write failure; completed items are kept.';
+
+  @override
+  String get importFailedDetails => 'Failed details';
+
+  @override
+  String importMoreFailures(int count) {
+    return 'and $count more failures not shown';
+  }
+
+  @override
+  String importRetryFailed(int count) {
+    return 'Retry failed ($count)';
+  }
+
+  @override
+  String get importViewLibrary => 'View library';
+
+  @override
+  String get importDone => 'Done';
+
+  @override
+  String get importErrorUnsupportedFormat => 'Unsupported format';
+
+  @override
+  String get importErrorCorruptedFile =>
+      'File is corrupted or cannot be decoded';
+
+  @override
+  String get importErrorTooLarge => 'Image too large, skipped';
+
+  @override
+  String get importErrorPermissionDenied => 'No read permission';
+
+  @override
+  String get importErrorNotFound => 'Source file is missing or has been moved';
+
+  @override
+  String get importErrorSourceChanged => 'File changed during import';
+
+  @override
+  String get importErrorDiskFull => 'Not enough disk space';
+
+  @override
+  String get importErrorDbError => 'Failed to write to database';
+
+  @override
+  String get importErrorUnknown => 'Unknown error';
+
+  @override
+  String get importFiltersM3Hint => 'Filters arrive in M3';
 
   @override
   String get tagsTitle => 'Tags';
@@ -367,7 +496,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get onboardingBody1 =>
-      'LittleMeme is local-first and works offline; imported images live in the app data directory.';
+      'Little Meme is local-first and works offline; imported images live in the app data directory.';
 
   @override
   String get onboardingTitle2 => 'Import once, dedupe automatically';

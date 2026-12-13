@@ -10,7 +10,7 @@ class AppLocalizationsZh extends AppLocalizations {
   AppLocalizationsZh([String locale = 'zh']) : super(locale);
 
   @override
-  String get appName => 'LittleMeme';
+  String get appName => 'Little Meme';
 
   @override
   String get appTagline => '本地优先的开源表情包管理器';
@@ -109,7 +109,132 @@ class AppLocalizationsZh extends AppLocalizations {
   String get importStart => '开始导入';
 
   @override
-  String get importComingSoon => '导入流水线将在 M2 实现';
+  String get importScanning => '正在扫描…';
+
+  @override
+  String get importScanFailedTitle => '扫描失败';
+
+  @override
+  String get importNoImagesTitle => '未找到支持的图片';
+
+  @override
+  String get importNoImagesBody => '所选位置没有 PNG / JPG / WebP / GIF / APNG 图片。';
+
+  @override
+  String get importReselect => '重新选择';
+
+  @override
+  String importConfirmPath(String path) {
+    return '来源：$path';
+  }
+
+  @override
+  String importFileCount(int count) {
+    return '共 $count 个文件';
+  }
+
+  @override
+  String importTotalSize(String size) {
+    return '总计 $size';
+  }
+
+  @override
+  String importScanWarnings(int count) {
+    return '有 $count 个目录无法读取，将跳过';
+  }
+
+  @override
+  String get importProgressTitle => '正在导入';
+
+  @override
+  String importProgressCount(int processed, int total) {
+    return '$processed / $total';
+  }
+
+  @override
+  String importProgressDetail(int succeeded, int skipped, int failed) {
+    return '成功 $succeeded · 跳过 $skipped · 失败 $failed';
+  }
+
+  @override
+  String get importCancel => '取消导入';
+
+  @override
+  String get importCancelConfirmTitle => '取消导入？';
+
+  @override
+  String get importCancelConfirmBody => '已导入的文件会保留，剩余文件将不再导入。';
+
+  @override
+  String get importBackground => '后台继续';
+
+  @override
+  String get importResultTitle => '导入完成';
+
+  @override
+  String importResultSummary(int succeeded, int skipped) {
+    return '成功 $succeeded · 跳过 $skipped';
+  }
+
+  @override
+  String importResultFailedCount(int count) {
+    return '失败 $count 个';
+  }
+
+  @override
+  String get importResultCanceled => '已取消，已完成项已保留。';
+
+  @override
+  String get importResultAborted => '已中止：磁盘空间不足或数据库写入失败，已完成项已保留。';
+
+  @override
+  String get importFailedDetails => '失败详情';
+
+  @override
+  String importMoreFailures(int count) {
+    return '还有 $count 个失败未展示';
+  }
+
+  @override
+  String importRetryFailed(int count) {
+    return '重试失败项（$count）';
+  }
+
+  @override
+  String get importViewLibrary => '查看表情库';
+
+  @override
+  String get importDone => '完成';
+
+  @override
+  String get importErrorUnsupportedFormat => '不支持的格式';
+
+  @override
+  String get importErrorCorruptedFile => '文件损坏或无法解码';
+
+  @override
+  String get importErrorTooLarge => '图片过大，已跳过';
+
+  @override
+  String get importErrorPermissionDenied => '没有读取权限';
+
+  @override
+  String get importErrorNotFound => '源文件不存在或已被移动';
+
+  @override
+  String get importErrorSourceChanged => '文件在导入过程中发生变化';
+
+  @override
+  String get importErrorDiskFull => '磁盘空间不足';
+
+  @override
+  String get importErrorDbError => '写入数据库失败';
+
+  @override
+  String get importErrorUnknown => '未知错误';
+
+  @override
+  String get importFiltersM3Hint => '筛选将在 M3 上线';
 
   @override
   String get tagsTitle => '标签管理';
@@ -356,7 +481,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get onboardingTitle1 => '表情存在你自己的设备里';
 
   @override
-  String get onboardingBody1 => 'LittleMeme 本地优先，不联网也能用；导入的图片统一保存在应用数据目录。';
+  String get onboardingBody1 => 'Little Meme 本地优先，不联网也能用；导入的图片统一保存在应用数据目录。';
 
   @override
   String get onboardingTitle2 => '一次导入，自动去重';

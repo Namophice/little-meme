@@ -1,0 +1,190 @@
+import 'package:flutter/widgets.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:prism_ui/prism_ui.dart';
+
+import '../../../app/l10n/generated/app_localizations.dart';
+import '../application/import_controller.dart';
+import '../domain/import_models.dart';
+import '../domain/import_source.dart';
+import 'import_confirm_view.dart';
+import 'import_options_sheet.dart';
+import 'import_progress_view.dart';
+import 'import_result_view.dart';
+
+/// 向导关闭方式（设计 D-P03：关闭 = 最小化，不取消）。
+enum ImportWizardResult { done, viewLibrary }
+
+/// 完整导入流程：来源选择 → 控制器扫描 → 向导。
+///
+/// 任务进行中直接恢复当前进度（D-I07），不再弹来源选择。
+Future<ImportWizardResult?> pickSourceAndShowWizard(
+  BuildContext context,
+  WidgetRef ref,
+) async {
+  final controller = ref.read(importControllerProvider.notifier);
+  if (controller.isBusy) {
+    return showImportWizard(context);
+  }
+  final kind = await showImportOptionsSheet(context);
+  if (kind == null || !context.mounted) {
+    return null;
+  }
+  final picked = switch (kind) {
+    ImportSourceKind.folder => await controller.chooseFolder(),
+    ImportSourceKind.files => await controller.chooseFiles(),
+  };
+  if (!picked || !context.mounted) {
+    return null;
+  }
+  return showImportWizard(context);
+}
+
+/// 打开导入向导弹层（FormSheet，宽度固定 440）。
+Future<ImportWizardResult?> showImportWizard(BuildContext context) {
+  return showFormSheet<ImportWizardResult>(
+    context: context,
+    builder: (sheetContext) => const ImportWizardView(),
+  );
+}
+
+/// 按控制器 phase 切换视图的向导容器。
+class ImportWizardView extends ConsumerWidget {
+  const ImportWizardView({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context);
+    final state = ref.watch(importControllerProvider);
+    final controller = ref.read(importControllerProvider.notifier);
+    final isCompact = ScaffoldSurface.of(context).isCompact;
+
+    final title = switch (state.phase) {
+      ImportPhase.idle => l10n.importScanFailedTitle,
+      ImportPhase.scanning => l10n.importScanning,
+      ImportPhase.confirming => l10n.importTitle,
+      ImportPhase.importing => l10n.importProgressTitle,
+      ImportPhase.finished => l10n.importResultTitle,
+    };
+
+    return PrismScaffold(
+      bar: ScaffoldBar(
+        isCompact: isCompact,
+        listenable: kAlwaysDismissedAnimation,
+        loading: const AlwaysStoppedAnimation<bool>(false),
+        builder: (context) => AppBar(title: Text(title)),
+      ),
+      body: switch (state.phase) {
+        ImportPhase.idle => _ScanFailedView(error: state.scanError),
+        ImportPhase.scanning => const _ScanningView(),
+        ImportPhase.confirming => _buildConfirm(context, l10n, state, controller),
+        ImportPhase.importing => ImportProgressView(
+          progress: state.progress,
+          onCancel: controller.cancel,
+          onMinimize: () => Navigator.of(context).maybePop(),
+        ),
+        ImportPhase.finished => _buildResult(context, l10n, state, controller),
+      },
+    );
+  }
+
+  Widget _buildConfirm(
+    BuildContext context,
+    AppLocalizations l10n,
+    ImportState state,
+    ImportController controller,
+  ) {
+    final scan = state.scan!;
+    final source = state.source;
+    final isDirectory = source is DirectoryImportSource;
+    final sourceLabel = switch (source) {
+      DirectoryImportSource(:final path) => path,
+      FilesImportSource(:final paths) =>
+        paths.isEmpty ? '' : paths.first,
+      null => '',
+    };
+
+    return ImportConfirmView(
+      scan: scan,
+      sourceLabel: sourceLabel,
+      isDirectory: isDirectory,
+      includeSubdirectories: state.options.includeSubdirectories,
+      onStart: () => controller.start(),
+      onReselect: () => Navigator.of(context).maybePop(),
+      onIncludeSubdirectoriesChanged: (value) =>
+          controller.setIncludeSubdirectories(value),
+    );
+  }
+
+  Widget _buildResult(
+    BuildContext context,
+    AppLocalizations l10n,
+    ImportState state,
+    ImportController controller,
+  ) {
+    return ImportResultView(
+      result: state.result!,
+      onRetry: () => controller.retryFailed(),
+      onViewLibrary: () =>
+          Navigator.of(context).pop(ImportWizardResult.viewLibrary),
+      onDone: () {
+        controller.dismiss();
+        Navigator.of(context).pop(ImportWizardResult.done);
+      },
+    );
+  }
+}
+
+class _ScanningView extends StatelessWidget {
+  const _ScanningView();
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(24, 16, 24, 24),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          const LinearProgressIndicator(),
+          const SizedBox(height: 16),
+          Text(l10n.importScanning, style: AppTextStyle.body.of(context)),
+        ],
+      ),
+    );
+  }
+}
+
+class _ScanFailedView extends StatelessWidget {
+  const _ScanFailedView({required this.error});
+
+  final String? error;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(24, 16, 24, 24),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Text(
+            error ?? l10n.commonLoadError,
+            style: AppTextStyle.body.of(context),
+          ),
+          const SizedBox(height: 16),
+          Row(
+            mainAxisAlignment: MainAxisAlignment.end,
+            children: [
+              FilledButton(
+                onPressed: () => Navigator.of(context).maybePop(),
+                child: Text(l10n.commonClose),
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+}
