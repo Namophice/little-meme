@@ -85,13 +85,6 @@ class _LibraryPageState extends ConsumerState<LibraryPage> {
         loading: const AlwaysStoppedAnimation<bool>(false),
         builder: (context) => AppBar(
           title: Text(l10n.navLibrary),
-          actions: [
-            FilledButton.icon(
-              onPressed: _handleImport,
-              icon: GlyphIcon(AppNavigationItem.importAction.glyph),
-              label: Text(l10n.importTitle),
-            ),
-          ],
         ),
       ),
       body: Column(

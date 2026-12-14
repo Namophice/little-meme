@@ -517,6 +517,21 @@ class AppLocalizationsZh extends AppLocalizations {
   String get commonRetry => '重试';
 
   @override
+  String get copySuccess => '已复制';
+
+  @override
+  String get copyFailed => '复制失败';
+
+  @override
+  String get copyFileUnreadable => '复制失败：文件不可读';
+
+  @override
+  String get copyUnsupported => '此平台暂不支持复制';
+
+  @override
+  String get copySemanticsHint => '点击复制到剪贴板';
+
+  @override
   String get gridComingSoon => '网格墙将在 M3 里程碑接入';
 
   @override

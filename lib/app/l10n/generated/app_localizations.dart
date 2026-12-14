@@ -1049,6 +1049,36 @@ abstract class AppLocalizations {
   /// **'重试'**
   String get commonRetry;
 
+  /// No description provided for @copySuccess.
+  ///
+  /// In zh, this message translates to:
+  /// **'已复制'**
+  String get copySuccess;
+
+  /// No description provided for @copyFailed.
+  ///
+  /// In zh, this message translates to:
+  /// **'复制失败'**
+  String get copyFailed;
+
+  /// No description provided for @copyFileUnreadable.
+  ///
+  /// In zh, this message translates to:
+  /// **'复制失败：文件不可读'**
+  String get copyFileUnreadable;
+
+  /// No description provided for @copyUnsupported.
+  ///
+  /// In zh, this message translates to:
+  /// **'此平台暂不支持复制'**
+  String get copyUnsupported;
+
+  /// No description provided for @copySemanticsHint.
+  ///
+  /// In zh, this message translates to:
+  /// **'点击复制到剪贴板'**
+  String get copySemanticsHint;
+
   /// No description provided for @gridComingSoon.
   ///
   /// In zh, this message translates to:

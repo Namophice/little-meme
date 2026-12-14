@@ -172,8 +172,10 @@ Flutter 桌面多窗口尚不稳定，首版采用**单窗口模式切换**：
 
 ### 7.2 剪贴板
 
-- 统一写入 PNG 格式；Windows 同时写入 `PNG` 与 `DIB`/`BITMAP` 两种剪贴板格式以提高聊天软件兼容性（`super_clipboard` 不支持时用 `win32` 补写）。
-- 动图复制到剪贴板时，写入**首帧静态图**（大多数 IM 不支持粘贴动图），并在 UI 上以角标提示"已复制静态帧"。
+- **触发入口（2026-12-14，D-037）**：网格瓦片单击 / 点按即复制（`click-copy.md`）；快捷面板选中复制（M4）沿用同一 `PlatformServices.copyImage` 契约。
+- **实现**：`super_clipboard`（已在依赖）统一覆盖 Windows / Android / Linux；不走 MethodChannel。Windows 兼容预案不变：如遇问题用 `win32` 补写 DIB。
+- **格式**：主格式为**原文件字节**（动图保留动画，D-C02）；非 PNG 另附一帧 PNG 兜底（动图取首帧），保证只认 PNG/DIB 的应用至少能粘贴出图。Windows 的 `DIB`/`BITMAP` 由 `super_clipboard` 从 PNG 合成。
+- 动图复制到剪贴板时的 UI 提示：轻提示「已复制」（D-C03；原「角标提示已复制静态帧」由轻提示取代）。
 
 ### 7.3 Android 分享
 

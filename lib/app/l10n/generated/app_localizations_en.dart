@@ -535,6 +535,21 @@ class AppLocalizationsEn extends AppLocalizations {
   String get commonRetry => 'Retry';
 
   @override
+  String get copySuccess => 'Copied';
+
+  @override
+  String get copyFailed => 'Copy failed';
+
+  @override
+  String get copyFileUnreadable => 'Copy failed: file unreadable';
+
+  @override
+  String get copyUnsupported => 'Copying isn\'t supported on this platform';
+
+  @override
+  String get copySemanticsHint => 'Click to copy to clipboard';
+
+  @override
   String get gridComingSoon => 'The grid wall lands in M3';
 
   @override
