@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:prism_ui/icons/icons.dart';
@@ -11,8 +13,10 @@ import '../../../core/fonts/font_family_info.dart';
 import '../../../core/storage/storage_providers.dart';
 import '../../common/widgets/font_picker_dialog.dart';
 import '../../common/widgets/font_ui_helpers.dart';
+import '../../takeout/application/hotkey_controller.dart';
 import '../application/settings_controller.dart';
 import '../domain/app_settings.dart';
+import 'hotkey_recorder_dialog.dart';
 import 'theme_color_picker.dart';
 
 class SettingsPage extends ConsumerWidget {
@@ -120,15 +124,22 @@ class SettingsPage extends ConsumerWidget {
                   onChanged: controller.setAnimationPolicy,
                 ),
               ),
+              _SettingsRow(
+                title: l10n.settingsCloseToTray,
+                subtitle: l10n.settingsCloseToTrayHint,
+                trailing: Switch(
+                  value: settings.closeToTray,
+                  onChanged: controller.setCloseToTray,
+                ),
+              ),
             ],
           ),
           _SettingsSection(
             title: l10n.settingsShortcut,
             children: [
-              _SettingsRow(
+              _SettingsChoice(
                 title: l10n.settingsShortcutCurrent,
-                subtitle: l10n.settingsShortcutHint,
-                trailing: const Text('Ctrl + Shift + M'),
+                child: _buildHotkeyChoice(context, ref),
               ),
             ],
           ),
@@ -176,8 +187,94 @@ class SettingsPage extends ConsumerWidget {
     );
   }
 
-  void _showBanner(BuildContext context, String message) {
-    BannerHost.maybeOf(context)?.show(message);
+  /// 快捷键分区（FR-M4-02）：实时组合 + 录制 / 恢复默认 + 冲突红字提示。
+  Widget _buildHotkeyChoice(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context);
+    final scheme = Theme.of(context).colorScheme;
+    final hotkeyState = ref.watch(hotkeyControllerProvider);
+    final settings = ref.watch(settingsControllerProvider);
+    final active = hotkeyState.registeredCombo ?? settings.hotkeyCombo;
+    final hasConflict = hotkeyState.conflictCombo != null;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Text(
+          active.displayLabel,
+          style: AppTextStyle.subheadline.of(context, emphasized: true),
+        ),
+        const SizedBox(height: 6),
+        Text(
+          l10n.settingsShortcutHint,
+          style: AppTextStyle.footnote.of(context),
+        ),
+        if (hasConflict) ...[
+          const SizedBox(height: 6),
+          Text(
+            l10n.settingsHotkeyConflict,
+            style: TextStyle(color: scheme.error),
+          ),
+        ],
+        const SizedBox(height: 10),
+        Row(
+          children: [
+            TextButton(
+              onPressed: () => unawaited(_recordHotkey(context, ref)),
+              child: Text(l10n.settingsHotkeyRecord),
+            ),
+            const SizedBox(width: 8),
+            TextButton(
+              onPressed: () => unawaited(_restoreHotkeyDefault(context, ref)),
+              child: Text(l10n.settingsHotkeyRestoreDefault),
+            ),
+          ],
+        ),
+      ],
+    );
+  }
+
+  Future<void> _recordHotkey(BuildContext context, WidgetRef ref) async {
+    final combo = await showHotkeyRecorderDialog(context);
+    if (combo == null) {
+      return;
+    }
+    final ok = await ref
+        .read(hotkeyControllerProvider.notifier)
+        .applyCombo(combo);
+    if (!context.mounted) {
+      return;
+    }
+    final l10n = AppLocalizations.of(context);
+    _showBanner(
+      context,
+      ok ? l10n.settingsHotkeyApplied : l10n.settingsHotkeyConflict,
+      level: ok ? null : BannerLevel.error,
+    );
+  }
+
+  Future<void> _restoreHotkeyDefault(
+    BuildContext context,
+    WidgetRef ref,
+  ) async {
+    final ok = await ref
+        .read(hotkeyControllerProvider.notifier)
+        .restoreDefault();
+    if (!context.mounted) {
+      return;
+    }
+    final l10n = AppLocalizations.of(context);
+    _showBanner(
+      context,
+      ok ? l10n.settingsHotkeyRestored : l10n.settingsHotkeyConflict,
+      level: ok ? null : BannerLevel.error,
+    );
+  }
+
+  void _showBanner(
+    BuildContext context,
+    String message, {
+    BannerLevel? level,
+  }) {
+    BannerHost.maybeOf(context)?.show(message, level: level ?? BannerLevel.info);
   }
 
   String _currentFontLabel(BuildContext context, WidgetRef ref) {

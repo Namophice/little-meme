@@ -680,8 +680,74 @@ abstract class AppLocalizations {
   /// No description provided for @settingsShortcutHint.
   ///
   /// In zh, this message translates to:
-  /// **'默认 Ctrl + Shift + M，录制式修改将在 M4 实现'**
+  /// **'默认 Ctrl + Shift + M，可录制修改'**
   String get settingsShortcutHint;
+
+  /// No description provided for @settingsHotkeyRecorderTitle.
+  ///
+  /// In zh, this message translates to:
+  /// **'录制快捷键'**
+  String get settingsHotkeyRecorderTitle;
+
+  /// No description provided for @settingsHotkeyRecording.
+  ///
+  /// In zh, this message translates to:
+  /// **'请按下快捷键组合（修饰键 + 主键）：'**
+  String get settingsHotkeyRecording;
+
+  /// No description provided for @settingsHotkeyRecorderWaiting.
+  ///
+  /// In zh, this message translates to:
+  /// **'等待按键…'**
+  String get settingsHotkeyRecorderWaiting;
+
+  /// No description provided for @settingsHotkeyNeedModifier.
+  ///
+  /// In zh, this message translates to:
+  /// **'请搭配 Ctrl / Alt / Shift 修饰键'**
+  String get settingsHotkeyNeedModifier;
+
+  /// No description provided for @settingsHotkeyRecord.
+  ///
+  /// In zh, this message translates to:
+  /// **'录制'**
+  String get settingsHotkeyRecord;
+
+  /// No description provided for @settingsHotkeyRestoreDefault.
+  ///
+  /// In zh, this message translates to:
+  /// **'恢复默认'**
+  String get settingsHotkeyRestoreDefault;
+
+  /// No description provided for @settingsHotkeyApplied.
+  ///
+  /// In zh, this message translates to:
+  /// **'快捷键已更新'**
+  String get settingsHotkeyApplied;
+
+  /// No description provided for @settingsHotkeyRestored.
+  ///
+  /// In zh, this message translates to:
+  /// **'已恢复默认快捷键'**
+  String get settingsHotkeyRestored;
+
+  /// No description provided for @settingsHotkeyConflict.
+  ///
+  /// In zh, this message translates to:
+  /// **'快捷键被占用，请更换'**
+  String get settingsHotkeyConflict;
+
+  /// No description provided for @settingsCloseToTray.
+  ///
+  /// In zh, this message translates to:
+  /// **'关闭窗口时最小化到托盘'**
+  String get settingsCloseToTray;
+
+  /// No description provided for @settingsCloseToTrayHint.
+  ///
+  /// In zh, this message translates to:
+  /// **'关闭后仍在托盘运行，可从托盘菜单退出'**
+  String get settingsCloseToTrayHint;
 
   /// No description provided for @settingsData.
   ///
@@ -1462,6 +1528,48 @@ abstract class AppLocalizations {
   /// In zh, this message translates to:
   /// **'石墨'**
   String get tagColorGraphite;
+
+  /// No description provided for @trayMenuOpenMain.
+  ///
+  /// In zh, this message translates to:
+  /// **'打开主窗口'**
+  String get trayMenuOpenMain;
+
+  /// No description provided for @trayMenuExit.
+  ///
+  /// In zh, this message translates to:
+  /// **'退出'**
+  String get trayMenuExit;
+
+  /// No description provided for @panelEmpty.
+  ///
+  /// In zh, this message translates to:
+  /// **'没有匹配的表情'**
+  String get panelEmpty;
+
+  /// No description provided for @memeActionShare.
+  ///
+  /// In zh, this message translates to:
+  /// **'分享'**
+  String get memeActionShare;
+
+  /// No description provided for @shareUnsupported.
+  ///
+  /// In zh, this message translates to:
+  /// **'当前平台不支持系统分享'**
+  String get shareUnsupported;
+
+  /// No description provided for @shareFileUnreadable.
+  ///
+  /// In zh, this message translates to:
+  /// **'文件不可读，无法分享'**
+  String get shareFileUnreadable;
+
+  /// No description provided for @shareFailed.
+  ///
+  /// In zh, this message translates to:
+  /// **'分享失败，请重试'**
+  String get shareFailed;
 }
 
 class _AppLocalizationsDelegate

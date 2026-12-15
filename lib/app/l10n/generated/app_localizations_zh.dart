@@ -329,7 +329,40 @@ class AppLocalizationsZh extends AppLocalizations {
   String get settingsShortcutCurrent => '唤起快捷面板';
 
   @override
-  String get settingsShortcutHint => '默认 Ctrl + Shift + M，录制式修改将在 M4 实现';
+  String get settingsShortcutHint => '默认 Ctrl + Shift + M，可录制修改';
+
+  @override
+  String get settingsHotkeyRecorderTitle => '录制快捷键';
+
+  @override
+  String get settingsHotkeyRecording => '请按下快捷键组合（修饰键 + 主键）：';
+
+  @override
+  String get settingsHotkeyRecorderWaiting => '等待按键…';
+
+  @override
+  String get settingsHotkeyNeedModifier => '请搭配 Ctrl / Alt / Shift 修饰键';
+
+  @override
+  String get settingsHotkeyRecord => '录制';
+
+  @override
+  String get settingsHotkeyRestoreDefault => '恢复默认';
+
+  @override
+  String get settingsHotkeyApplied => '快捷键已更新';
+
+  @override
+  String get settingsHotkeyRestored => '已恢复默认快捷键';
+
+  @override
+  String get settingsHotkeyConflict => '快捷键被占用，请更换';
+
+  @override
+  String get settingsCloseToTray => '关闭窗口时最小化到托盘';
+
+  @override
+  String get settingsCloseToTrayHint => '关闭后仍在托盘运行，可从托盘菜单退出';
 
   @override
   String get settingsData => '数据';
@@ -738,4 +771,25 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get tagColorGraphite => '石墨';
+
+  @override
+  String get trayMenuOpenMain => '打开主窗口';
+
+  @override
+  String get trayMenuExit => '退出';
+
+  @override
+  String get panelEmpty => '没有匹配的表情';
+
+  @override
+  String get memeActionShare => '分享';
+
+  @override
+  String get shareUnsupported => '当前平台不支持系统分享';
+
+  @override
+  String get shareFileUnreadable => '文件不可读，无法分享';
+
+  @override
+  String get shareFailed => '分享失败，请重试';
 }

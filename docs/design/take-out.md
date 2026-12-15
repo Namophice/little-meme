@@ -1,9 +1,9 @@
 # M4 取用（快捷面板 · 全局快捷键 · Android 分享）
 
-> 日期：2026-12-15 · 状态：**设计草稿（澄清完成，Q-M4-01..07 全部确认）** · 来源：M4 里程碑需求澄清（3 轮）
+> 日期：2026-12-15 · 状态：**已实施（2026-12-15，T-M4-01–08 落地，见 §11；遗留双端手工目检）** · 来源：M4 里程碑需求澄清（3 轮）
 > 编号：FR-M4（需求）、Q-M4（待确认）、D-M4（决策）、T-M4（实施拆分）、AC-M4（验收）、A-M4（假设）、R-M4（风险）
 
-## 1. 需求解析（草稿）
+## 1. 需求解析
 
 ### 1.1 背景与目标
 
@@ -70,13 +70,13 @@ M3 已交付浏览与整理，库内「点击即复制」（`click-copy.md`）�
 
 | 编号 | 需求 | 优先级 | 来源 | 状态 |
 | ---- | ---- | ---- | ---- | ---- |
-| FR-M4-01 | 全局快捷键注册：默认 `Ctrl+Shift+M`，启动即注册，注册失败不崩溃 | P0 | Q18、D-023、Q-M4-02 | 草稿 |
-| FR-M4-02 | 快捷键自定义：设置页录制式改键、冲突提示、恢复默认、偏好持久化 | P0 | Q18、D-023、Q-M4-02 | 草稿 |
-| FR-M4-03 | 快捷面板形态：无边框置顶小面板、单窗口形态切换、失焦 / Esc 隐藏、复制后关闭 | P0 | Q7b、D-011、Q-M4-01、Q-M4-07 | 草稿 |
-| FR-M4-04 | 面板内容：收藏优先排序 + 与库页共享的标签筛选 / 搜索 + 键盘导航 + 选中即复制原图 | P0 | requirements §3.4、Q-M4-04 | 草稿 |
-| FR-M4-05 | 托盘驻留：关窗默认最小化到托盘（可改回退出）、托盘菜单打开 / 退出 | P0 | Q-M4-06 | 草稿 |
-| FR-M4-06 | Android 单张系统分享：多选操作条「分享」（仅 1 张可用）、原图文件分享、失败提示 | P0 | Q7、D-010、Q-M4-05 | 草稿 |
-| FR-M4-07 | 悬停快捷条 / 右键菜单「分享」项收口：桌面不显示（M3 预留 A-M3-11 按此闭合） | P1 | library-organize §2.10、A-M4-02 | 草稿 |
+| FR-M4-01 | 全局快捷键注册：默认 `Ctrl+Shift+M`，启动即注册，注册失败不崩溃 | P0 | Q18、D-023、Q-M4-02 | ✅ 已实施（2026-12-15） |
+| FR-M4-02 | 快捷键自定义：设置页录制式改键、冲突提示、恢复默认、偏好持久化 | P0 | Q18、D-023、Q-M4-02 | ✅ 已实施（2026-12-15） |
+| FR-M4-03 | 快捷面板形态：无边框置顶小面板、单窗口形态切换、失焦 / Esc 隐藏、复制后关闭 | P0 | Q7b、D-011、Q-M4-01、Q-M4-07 | ✅ 已实施（2026-12-15） |
+| FR-M4-04 | 面板内容：收藏优先排序 + 与库页共享的标签筛选 / 搜索 + 键盘导航 + 选中即复制原图 | P0 | requirements §3.4、Q-M4-04 | ✅ 已实施（2026-12-15） |
+| FR-M4-05 | 托盘驻留：关窗默认最小化到托盘（可改回退出）、托盘菜单打开 / 退出 | P0 | Q-M4-06 | ✅ 已实施（2026-12-15） |
+| FR-M4-06 | Android 单张系统分享：多选操作条「分享」（仅 1 张可用）、原图文件分享、失败提示 | P0 | Q7、D-010、Q-M4-05 | ✅ 已实施（2026-12-15） |
+| FR-M4-07 | 悬停快捷条 / 右键菜单「分享」项收口：桌面不显示（M3 预留 A-M3-11 按此闭合） | P1 | library-organize §2.10、A-M4-02 | ✅ 已实施（2026-12-15） |
 
 ## 4. 交互与功能规格
 
@@ -85,7 +85,7 @@ M3 已交付浏览与整理，库内「点击即复制」（`click-copy.md`）�
 - 默认 `Ctrl+Shift+M`（D-023）；应用启动时注册，设置变更后即时重注册。
 - 录制式自定义：设置页点「录制」→ 捕获「修饰键 + 主键」组合并回显；纯修饰键（如只按 Ctrl）不接受。
 - 冲突处理：注册失败（被占用 / 系统保留）→ 设置页红字提示「快捷键被占用，请更换」，**旧键继续生效**，不崩溃不阻塞启动。
-- 持久化：新增偏好键 `hotkey_combo`（`shared_preferences`），默认值走 `app_config.dart`（同 Q39 口径：不覆盖已有用户选择）。
+- 持久化：偏好键 `settings.hotkey_combo`（`shared_preferences`；2026-12-15 统一 `settings.` 前缀），默认值 `AppConfig.defaultHotkeyCombo`（同 Q39 口径：不覆盖已有用户选择）。
 - 平台：Windows 为验收平台；Linux 尽力注册、不作验收（A-M4-01）；Android 不涉及。
 
 ### 4.2 快捷面板
@@ -112,7 +112,7 @@ stateDiagram-v2
 
 ### 4.3 托盘驻留
 
-- 关闭主窗口默认最小化到托盘（新增偏好键 `close_to_tray`，默认开）；设置页提供「关闭窗口时最小化到托盘」开关，关闭后关窗即退出。
+- 关闭主窗口默认最小化到托盘（偏好键 `settings.close_to_tray`，默认开）；设置页提供「关闭窗口时最小化到托盘」开关，关闭后关窗即退出。
 - 托盘左键 / 双击 → 打开主窗口；右键菜单：打开主窗口 / 退出。
 - 退出路径：托盘「退出」，或关闭托盘开关后关窗；无其他隐藏退出口。
 
@@ -147,6 +147,12 @@ lib/platform/
 lib/app/settings/                # 设置页：快捷键录制控件 + 托盘开关
 ```
 
+> 实施落位（2026-12-15）：按仓库 feature 子目录惯例拆为
+> `lib/features/takeout/{application,presentation}/`（panel_controller / hotkey_controller /
+> window_mode_controller / panel_page），录制控件在
+> `lib/features/settings/presentation/hotkey_recorder_dialog.dart`，服务接线在
+> `lib/app/app_root.dart`；详见 §11 偏差 1。
+
 依赖方向：`features/takeout` → `platform` 抽象 → 平台实现；与 `features/library` 共享筛选 provider 与 `copyImage` 契约，不反向依赖库页 UI。
 
 ### 5.3 接口语义
@@ -154,10 +160,10 @@ lib/app/settings/                # 设置页：快捷键录制控件 + 托盘开
 | 契约 | 输入 / 输出 | 错误语义 | 幂等 / 时序 |
 | ---- | ---- | ---- | ---- |
 | `HotkeyService.register(combo) → Future<bool>` | 组合键字符串；true = 成功 | false = 冲突，UI 提示并保留旧键 | 重复注册同一组合幂等 |
-| `HotkeyService.onPressed` | 无参回调 → 面板 toggle | — | 面板已打开时再按 = 忽略，不叠加 |
+| `HotkeyService.onPressed` | 无参回调 → 面板 toggle | — | 面板已打开时再按 = toggle 关闭回唤起前形态（2026-12-15 确认口径） |
 | `WindowModeService.enterPanel() / exitPanel() / hideToTray()` | 无参；进入前保存 bounds 与最大化态 | 保存 / 还原失败记日志，不阻塞 | 连续 enter 幂等 |
 | `PlatformServices.shareImage(path) → Future<void>` | 原图绝对路径 | `UnsupportedError`（非 Android）/ `FileSystemException` / 其他，分类文案同 `copyImage` | 单次调用；进行中重复点击忽略 |
-| 偏好 `hotkey_combo` / `close_to_tray` | string / bool | 缺键回退默认（同 Q39） | 启动读取，变更即写 |
+| 偏好 `settings.hotkey_combo` / `settings.close_to_tray` | string / bool | 缺键回退默认（同 Q39） | 启动读取，变更即写 |
 
 ## 6. 实施拆分（T-M4）
 
@@ -173,6 +179,8 @@ lib/app/settings/                # 设置页：快捷键录制控件 + 托盘开
 | T-M4-08 | 验收：`flutter analyze` 干净、全量 `flutter test` 全绿、1 万种子面板查询冒烟、双端手工走查 | T-M4-02–07 |
 
 优先级：T-M4-01 为地基；T-M4-02 / 03 / 05 可并行；再 T-M4-04 / 06 / 07；最后 T-M4-08。
+
+> 实施状态：T-M4-01–08 已于 2026-12-15 执行完成（T-M4-08 自动化部分完成，手工尾巴见 §11.2）。
 
 ## 7. 验收标准（AC-M4）
 
@@ -220,3 +228,35 @@ lib/app/settings/                # 设置页：快捷键录制控件 + 托盘开
 
 - 提出调整时直接引用编号（`Q-M4-*` / `D-M4-*` / `FR-M4-*` / `T-M4-*`）；
 - 实施按 §6 顺序执行，完成后在本文件与 `进展.md` 追加实施记录。
+
+## 11. 实施记录（2026-12-15，T-M4-01–08）
+
+> FR-M4-01–07 全部落地；自动化验证完成，双端手工走查遗留（§11.2）。
+
+| 拆分 | 状态 | 落点 |
+| ---- | ---- | ---- |
+| T-M4-01 | ✅ | `lib/platform/{hotkey_service,tray_service,window_mode_service}.dart` + 三端工厂/provider；Android `shareImage`（share_plus 原图文件）；`test/support/takeout_test_fakes.dart` |
+| T-M4-02 | ✅ | `settings.close_to_tray` 偏好、`WindowModeController.handleCloseRequest` 关窗分流、托盘菜单（`AppRoot` 接线，退出顺序：注销热键 → 销毁托盘 → 退出窗口） |
+| T-M4-03 | ✅ | `HotkeyController.registerInitial` 启动注册（失败不崩不阻塞）；`DesktopHotkeyService.register` 冲突返回 false 保留旧键 |
+| T-M4-04 | ✅ | `hotkey_recorder_dialog.dart`（修饰键 + 主键捕获、纯修饰键等待、Esc 取消）；设置页动态显示 / 录制 / 恢复默认 / 冲突红字；`settings.hotkey_combo` 持久化 |
+| T-M4-05 | ✅ | `window_mode_controller.dart` 状态机 + `DesktopWindowModeService`（bounds / 最大化保存还原、无边框置顶、失焦隐藏） |
+| T-M4-06 | ✅ | `panel_controller.dart`（独立分页 120/页 + `watchFavoritesFirstPage`）；`panel_page.dart`（搜索 / chips / 计数 / 键盘导航 / 复制成功关面板） |
+| T-M4-07 | ✅ | `MultiSelectBar`「分享」（仅 Android、仅 1 张、进行中守卫）；`showShareFeedback` 三类失败文案；ARB 中英成对 |
+| T-M4-08 | ◐ | analyze 干净、全量 319 测试通过（M4 新增 57）、1 万条种子冒烟通过；构建冒烟与手工走查见 §11.2 |
+
+### 11.1 与设计的偏差
+
+1. **目录落位**：`features/takeout` 按仓库惯例拆 `{application,presentation}/`（§5.2 原为扁平示意）；新增 `hotkey_controller.dart`（§5.2 未列）与 `app_root.dart`（服务接线 + 面板形态根壳）。
+2. **window_manager 选型**：0.7.2 的 legacy 桥已 `@Deprecated`，改用 nativeapi 新 API（`Window.bounds/titleBarStyle/setFrameless/isAlwaysOnTop` + `WindowCloseRequestedEvent.request.cancel()`）；`main.dart` 无需 ensureInitialized 类初始化。
+3. **托盘图标**：tray_manager 以 `LoadImage(IMAGE_ICON)` 从 `flutter_assets` 加载，Windows 图标为新增生成资产 `assets/branding/little_meme_tray.ico`（`tool/generate_icons.dart` 新增输出）；Linux 用 mono 白色 PNG（A-M4-05）。
+4. **默认快捷键单一来源**：`AppConfig.defaultHotkeyCombo = 'ctrl+shift+m'`（§4.1「默认值走 app_config.dart」的落地）。
+5. **面板计数**复用 `libraryResultCountProvider`（同筛选口径），不另建 panelResultCountProvider。
+6. `showCopyFeedback` 返回 `Future<bool>`（复制成功才关面板，FR-M4-03）；既有调用方不受影响。
+7. 面板键盘导航用固定列数 + 确定性行高（`SliverGridDelegateWithFixedCrossAxisCount`）实现方向键移动与滚动定位。
+
+### 11.2 验证与遗留
+
+- `flutter analyze` 干净；`flutter test` 319 通过（3 失败为既有 `tmp_golden_test` 基线缺失，与 M4 无关）；M4 新增测试 57 项。
+- 1 万条种子冒烟：面板首屏 120 条 16 ms、计数 3 ms、全量 45 ms（SQL LIMIT 限定，无全量加载，AC-M4-09）。
+- `flutter build linux --debug` 受阻：tray_manager 的 Linux 构建依赖 `ayatana-appindicator3`（开发机未装，未自行安装系统包）；装 `libayatana-appindicator3-dev` 后可重跑。
+- 手工遗留（验收尾巴）：Windows（AC-M4-01/02/06/10：占用冲突提示、录制生效、托盘驻留 / 退出、置顶 / 失焦 / 最大化还原）；Android（AC-M4-07/10：单张分享微信 / QQ、多张灰显）。

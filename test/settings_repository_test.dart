@@ -2,6 +2,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:little_meme/core/fonts/font_preference.dart';
 import 'package:little_meme/features/settings/data/settings_repository.dart';
 import 'package:little_meme/features/settings/domain/app_settings.dart';
+import 'package:little_meme/platform/hotkey_service.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 void main() {
@@ -117,6 +118,63 @@ void main() {
         repository.load(systemLanguageCode: 'zh').sidebarTagsCollapsed,
         isFalse,
       );
+    });
+  });
+
+  group('SettingsRepository 快捷键与托盘偏好（M4）', () {
+    test('缺键回退默认：Ctrl+Shift+M 与托盘开启（Q39 不写入覆盖）', () async {
+      SharedPreferences.setMockInitialValues({});
+      final preferences = await SharedPreferences.getInstance();
+      final repository = SettingsRepository(preferences);
+
+      final loaded = repository.load(systemLanguageCode: 'zh');
+      expect(loaded.hotkeyCombo.serialized, 'ctrl+shift+m');
+      expect(loaded.closeToTray, isTrue);
+      expect(preferences.getString('settings.hotkey_combo'), isNull);
+      expect(preferences.getBool('settings.close_to_tray'), isNull);
+    });
+
+    test('快捷键保存与读取回环', () async {
+      SharedPreferences.setMockInitialValues({});
+      final preferences = await SharedPreferences.getInstance();
+      final repository = SettingsRepository(preferences);
+
+      final combo = HotkeyCombo.tryParse('ctrl+alt+p')!;
+      await repository.saveHotkeyCombo(combo);
+      expect(
+        repository.load(systemLanguageCode: 'zh').hotkeyCombo.serialized,
+        'ctrl+alt+p',
+      );
+      expect(preferences.getString('settings.hotkey_combo'), 'ctrl+alt+p');
+    });
+
+    test('损坏的快捷键值回退默认且不抛', () async {
+      SharedPreferences.setMockInitialValues({'settings.hotkey_combo': 'ctrl+'});
+      final preferences = await SharedPreferences.getInstance();
+      final repository = SettingsRepository(preferences);
+
+      expect(
+        repository.load(systemLanguageCode: 'zh').hotkeyCombo.serialized,
+        'ctrl+shift+m',
+      );
+    });
+
+    test('托盘开关保存与读取回环', () async {
+      SharedPreferences.setMockInitialValues({});
+      final preferences = await SharedPreferences.getInstance();
+      final repository = SettingsRepository(preferences);
+
+      await repository.saveCloseToTray(false);
+      expect(repository.load(systemLanguageCode: 'zh').closeToTray, isFalse);
+      expect(preferences.getBool('settings.close_to_tray'), isFalse);
+    });
+
+    test('损坏的托盘开关类型回退为开启', () async {
+      SharedPreferences.setMockInitialValues({'settings.close_to_tray': 'yes'});
+      final preferences = await SharedPreferences.getInstance();
+      final repository = SettingsRepository(preferences);
+
+      expect(repository.load(systemLanguageCode: 'zh').closeToTray, isTrue);
     });
   });
 

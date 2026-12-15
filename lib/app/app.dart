@@ -4,10 +4,9 @@ import 'package:material_ui/material_ui.dart' show GlobalMaterialLocalizations;
 import 'package:prism_ui/prism_ui.dart';
 
 import '../core/fonts/font_resolver.dart';
-import '../features/onboarding/presentation/onboarding_page.dart';
 import '../features/settings/application/settings_controller.dart';
 import 'app_info.dart';
-import 'app_shell.dart';
+import 'app_root.dart';
 import 'fonts/font_app_providers.dart';
 import 'l10n/generated/app_localizations.dart';
 import 'l10n/ui_localizations.dart';
@@ -68,9 +67,7 @@ class LittleMemeApp extends ConsumerWidget {
           child: child ?? const SizedBox.shrink(),
         );
       },
-      home: settings.onboardingCompleted
-          ? const AppShell()
-          : const OnboardingPage(),
+      home: const AppRoot(),
     );
   }
 }

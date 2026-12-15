@@ -17,11 +17,21 @@ import '../application/meme_actions.dart';
 
 /// 多选底部操作条（T-M3-04 / §2.3）：桌面底部居中悬浮，移动端位于 dock 上方
 /// 安全区；窄屏横向滚动。多选未激活时不占位。
-class MultiSelectBar extends ConsumerWidget {
+///
+/// 「分享」仅 Android 且恰好 1 张可用（FR-M4-06 / A-M4-02）。
+class MultiSelectBar extends ConsumerStatefulWidget {
     const MultiSelectBar({super.key});
 
     @override
-    Widget build(BuildContext context, WidgetRef ref) {
+    ConsumerState<MultiSelectBar> createState() => _MultiSelectBarState();
+}
+
+class _MultiSelectBarState extends ConsumerState<MultiSelectBar> {
+    /// 分享进行中守卫：防止重复调起系统分享面板（计划 C.9）。
+    bool _sharing = false;
+
+    @override
+    Widget build(BuildContext context) {
         final l10n = AppLocalizations.of(context);
         final selection = ref.watch(librarySelectionControllerProvider);
         if (!selection.isActive) {
@@ -30,10 +40,11 @@ class MultiSelectBar extends ConsumerWidget {
         final scheme = Theme.of(context).colorScheme;
         final count = selection.count;
         final ids = selection.selectedIds.toList(growable: false);
-        // 「复制」仅恰好 1 张可用（A-M3-02）。
-        final singleMeme = count == 1
-            ? _findMeme(ref, ids.single)
-            : null;
+        // 「复制」「分享」仅恰好 1 张可用（A-M3-02 / FR-M4-06）。
+        final singleMeme = count == 1 ? _findMeme(ids.single) : null;
+        final supportsShare = ref.watch(
+            platformServicesProvider.select((s) => s.supportsSystemShare),
+        );
 
         return Padding(
             padding: const EdgeInsets.fromLTRB(16, 8, 16, 12),
@@ -131,13 +142,24 @@ class MultiSelectBar extends ConsumerWidget {
                                                                 ),
                                                             ),
                                                     ),
+                                                    if (supportsShare)
+                                                        _action(
+                                                            context,
+                                                            l10n.memeActionShare,
+                                                            singleMeme == null
+                                                                ? null
+                                                                : () => unawaited(
+                                                                    _share(
+                                                                        singleMeme,
+                                                                    ),
+                                                                ),
+                                                        ),
                                                     _action(
                                                         context,
                                                         l10n.memeActionDelete,
                                                         () => unawaited(
                                                             _confirmDelete(
                                                                 context,
-                                                                ref,
                                                                 ids,
                                                             ),
                                                         ),
@@ -174,7 +196,24 @@ class MultiSelectBar extends ConsumerWidget {
         return TextButton(onPressed: onPressed, child: Text(label));
     }
 
-    Meme? _findMeme(WidgetRef ref, int id) {
+    /// Android 单张系统分享（FR-M4-06）：原图文件，失败分类提示；进行中守卫防重。
+    Future<void> _share(Meme meme) async {
+        if (_sharing) {
+            return;
+        }
+        _sharing = true;
+        try {
+            await showShareFeedback(context, () async {
+                await ref.read(platformServicesProvider).shareImage(
+                    ref.read(appPathsProvider).memeFile(meme.fileName).path,
+                );
+            });
+        } finally {
+            _sharing = false;
+        }
+    }
+
+    Meme? _findMeme(int id) {
         final grid = ref.watch(libraryGridProvider).value;
         if (grid == null) {
             return null;
@@ -207,11 +246,7 @@ class MultiSelectBar extends ConsumerWidget {
         }
     }
 
-    Future<void> _confirmDelete(
-        BuildContext context,
-        WidgetRef ref,
-        List<int> ids,
-    ) async {
+    Future<void> _confirmDelete(BuildContext context, List<int> ids) async {
         final confirmed = await showDeleteConfirmDialog(
             context,
             count: ids.length,

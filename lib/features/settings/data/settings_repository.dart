@@ -4,6 +4,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../../../core/db/sort.dart';
 import '../../../core/fonts/font_preference.dart';
 import '../../../core/logging/app_logger.dart';
+import '../../../platform/hotkey_service.dart';
 import '../domain/app_settings.dart';
 
 /// 使用 `shared_preferences` 持久化轻量偏好。
@@ -26,6 +27,8 @@ class SettingsRepository {
   static const _fontLanguageKey = 'settings.font_language';
   static const _fontSelectedAtKey = 'settings.font_selected_at';
   static const _typographyCompletedKey = 'onboarding.typography_completed';
+  static const _hotkeyComboKey = 'settings.hotkey_combo';
+  static const _closeToTrayKey = 'settings.close_to_tray';
 
   /// [systemLanguageCode] 供测试注入；默认读取当前系统语言。
   AppSettings load({String? systemLanguageCode}) {
@@ -58,6 +61,8 @@ class SettingsRepository {
       fontSelectedAt: _preferences.getInt(_fontSelectedAtKey),
       typographyCompleted:
           _preferences.getBool(_typographyCompletedKey) ?? false,
+      hotkeyCombo: _readHotkeyCombo(),
+      closeToTray: _readCloseToTray(),
     );
   }
 
@@ -118,6 +123,41 @@ class SettingsRepository {
 
   Future<void> saveTypographyCompleted(bool value) async {
     await _preferences.setBool(_typographyCompletedKey, value);
+  }
+
+  Future<void> saveHotkeyCombo(HotkeyCombo value) async {
+    await _preferences.setString(_hotkeyComboKey, value.serialized);
+  }
+
+  Future<void> saveCloseToTray(bool value) async {
+    await _preferences.setBool(_closeToTrayKey, value);
+  }
+
+  /// 缺键回退默认快捷键（Q39：不写入覆盖）；损坏值记日志后回退。
+  HotkeyCombo _readHotkeyCombo() {
+    final raw = _preferences.getString(_hotkeyComboKey);
+    if (raw == null) {
+      return AppSettings.defaultHotkeyCombo;
+    }
+    final combo = HotkeyCombo.tryParse(raw);
+    if (combo == null) {
+      AppLogger.warning('快捷键组合 $raw 不合法，回退到默认 Ctrl+Shift+M。');
+      return AppSettings.defaultHotkeyCombo;
+    }
+    return combo;
+  }
+
+  /// 缺键回退默认开启（Q39）；类型损坏记日志后回退。
+  bool _readCloseToTray() {
+    final raw = _preferences.get(_closeToTrayKey);
+    if (raw == null) {
+      return true;
+    }
+    if (raw is bool) {
+      return raw;
+    }
+    AppLogger.warning('托盘驻留偏好类型损坏，回退为开启状态。');
+    return true;
   }
 
   T _readEnum<T extends Enum>(String key, List<T> values, T fallback) {

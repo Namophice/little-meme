@@ -14,10 +14,12 @@ import 'package:little_meme/core/storage/app_paths.dart';
 import 'package:little_meme/core/storage/storage_providers.dart';
 import 'package:little_meme/features/library/application/library_grid.dart';
 import 'package:little_meme/features/settings/application/settings_controller.dart';
+import 'package:little_meme/features/takeout/application/panel_controller.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:visibility_detector/visibility_detector.dart';
 
 import 'font_test_fakes.dart';
+import 'takeout_test_fakes.dart';
 
 /// 测试用静态路径，避免 widget 测试中的真实文件 I/O（FakeAsync 会挂起）。
 AppPaths testAppPaths() => AppPaths(
@@ -37,6 +39,9 @@ List<Override> standardAppOverrides(
   List<Meme> gridMemes = const [],
   List<TagWithCount> tagSummaries = const [],
   bool useRealGrid = false,
+  FakeHotkeyService? hotkey,
+  FakeTrayService? tray,
+  FakeWindowModeService? windowMode,
 }) => [
   sharedPreferencesProvider.overrideWithValue(preferences),
   appPathsProvider.overrideWithValue(testAppPaths()),
@@ -60,8 +65,26 @@ List<Override> standardAppOverrides(
     }),
   if (!useRealGrid)
     libraryResultCountProvider.overrideWithValue(AsyncData<int>(memeCount)),
+  if (!useRealGrid)
+    panelGridProvider.overrideWith((ref) {
+      final filter = ref.watch(
+        libraryFilterControllerProvider.select(
+          (state) => state.toMemeFilter(),
+        ),
+      );
+      return Stream.value(
+        PanelGridData(memes: gridMemes, hasMore: false, filter: filter),
+      );
+    }),
   startupTasksProvider.overrideWithValue(_NoopStartupTasks()),
   ...fontTestOverrides(),
+  // M4 桌面服务在 widget 测试中一律走假件，不触达真实插件（FakeAsync 会挂起）。
+  // 需要断言的测试可传入具名假件；riverpod 3 禁止重复 override，统一在此注入。
+  ...takeoutTestOverrides(
+    hotkey: hotkey ?? FakeHotkeyService(),
+    tray: tray ?? FakeTrayService(),
+    windowMode: windowMode ?? FakeWindowModeService(),
+  ),
 ];
 
 class _NoopStartupTasks implements StartupTasks {
@@ -84,6 +107,9 @@ Future<SharedPreferences> pumpPrismApp(
   List<Meme> gridMemes = const [],
   List<TagWithCount> tagSummaries = const [],
   bool useRealGrid = false,
+  FakeHotkeyService? hotkey,
+  FakeTrayService? tray,
+  FakeWindowModeService? windowMode,
   Size? viewSize,
   bool settle = true,
 }) async {
@@ -106,6 +132,9 @@ Future<SharedPreferences> pumpPrismApp(
           gridMemes: gridMemes,
           tagSummaries: tagSummaries,
           useRealGrid: useRealGrid,
+          hotkey: hotkey,
+          tray: tray,
+          windowMode: windowMode,
         ),
         ...extraOverrides,
       ],

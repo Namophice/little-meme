@@ -120,6 +120,30 @@ class MemeDao extends DatabaseAccessor<AppDatabase> with _$MemeDaoMixin {
     );
   }
 
+  /// 快捷面板专用：收藏优先展示排序（take-out FR-M4-04 / A-M4-04）。
+  ///
+  /// 排序：收藏在前（`favorited_at IS NOT NULL DESC`）→ 标签交集优先 →
+  /// 导入时间倒序 → id 平局；忽略 [MemeFilter.sort]（不写回库页排序）。
+  /// 仅 `limit` 递增重查，与库页分页状态独立。
+  Stream<List<Meme>> watchFavoritesFirstPage(
+    MemeFilter filter, {
+    int limit = 120,
+  }) {
+    final query = _filteredQuery(
+      filter,
+      selectSql: _memeColumnsSql,
+      favoritesFirst: true,
+      limit: limit,
+    );
+    return customSelect(
+      query.sql,
+      variables: query.variables,
+      readsFrom: {memes, memeTags, tags},
+    ).watch().map(
+      (rows) => rows.map((row) => memes.map(row.data)).toList(growable: false),
+    );
+  }
+
   /// 从筛选后的完整结果集中随机取 1 张（D-M3-03，不限已加载页）。
   Future<Meme?> pickRandom(MemeFilter filter) async {
     final query = _filteredQuery(
@@ -200,6 +224,7 @@ class MemeDao extends DatabaseAccessor<AppDatabase> with _$MemeDaoMixin {
     required String selectSql,
     bool includeOrderBy = true,
     bool randomPick = false,
+    bool favoritesFirst = false,
     int? limit,
     int? offset,
   }) {
@@ -244,26 +269,37 @@ class MemeDao extends DatabaseAccessor<AppDatabase> with _$MemeDaoMixin {
       buffer.write(' ORDER BY RANDOM()');
     } else if (includeOrderBy) {
       final terms = <String>[];
+      if (favoritesFirst) {
+        // 面板展示排序：收藏在前（[watchFavoritesFirstPage]）。
+        terms.add('m.favorited_at IS NOT NULL DESC');
+      }
       if (tagIds.isNotEmpty) {
         // 交集优先：同时命中全部所选标签的排前，打平时按当前排序。
         terms.add('(x.hit_count = ?) DESC');
         variables.add(Variable<int>(tagIds.length));
       }
-      switch (filter.sort) {
-        case MemeSort.newest:
-          terms
-            ..add('m.imported_at DESC')
-            ..add('m.id DESC');
-        case MemeSort.oldest:
-          terms
-            ..add('m.imported_at ASC')
-            ..add('m.id ASC');
-        case MemeSort.random:
-          // 确定性种子表达式：同种子翻页稳定、不重复不遗漏。
-          terms
-            ..add('((m.id * 1103515245 + ?) & 2147483647)')
-            ..add('m.id ASC');
-          variables.add(Variable<int>(filter.randomSeed));
+      if (favoritesFirst) {
+        // 收藏优先模式固定按导入时间倒序（take-out §4.2），忽略 filter.sort。
+        terms
+          ..add('m.imported_at DESC')
+          ..add('m.id DESC');
+      } else {
+        switch (filter.sort) {
+          case MemeSort.newest:
+            terms
+              ..add('m.imported_at DESC')
+              ..add('m.id DESC');
+          case MemeSort.oldest:
+            terms
+              ..add('m.imported_at ASC')
+              ..add('m.id ASC');
+          case MemeSort.random:
+            // 确定性种子表达式：同种子翻页稳定、不重复不遗漏。
+            terms
+              ..add('((m.id * 1103515245 + ?) & 2147483647)')
+              ..add('m.id ASC');
+            variables.add(Variable<int>(filter.randomSeed));
+        }
       }
       buffer.write(' ORDER BY ${terms.join(', ')}');
     }

@@ -1,7 +1,9 @@
 import 'package:flutter/foundation.dart';
 
+import '../../../app/app_config.dart';
 import '../../../core/db/sort.dart';
 import '../../../core/fonts/font_preference.dart';
+import '../../../platform/hotkey_service.dart';
 
 enum AppThemeMode { system, light, dark }
 
@@ -41,7 +43,7 @@ class AppSettings {
     'graphite',
   };
 
-  const AppSettings({
+  AppSettings({
     this.themeMode = AppThemeMode.system,
     this.themeColorId = defaultThemeColorId,
     this.defaultSort = MemeSort.newest,
@@ -54,7 +56,13 @@ class AppSettings {
     this.fontLanguage,
     this.fontSelectedAt,
     this.typographyCompleted = false,
-  });
+    HotkeyCombo? hotkeyCombo,
+    this.closeToTray = AppConfig.defaultCloseToTray,
+  }) : hotkeyCombo = hotkeyCombo ?? defaultHotkeyCombo;
+
+  /// 默认全局快捷键（D-023）；单一来源 [AppConfig.defaultHotkeyCombo]。
+  static final HotkeyCombo defaultHotkeyCombo =
+      HotkeyCombo.tryParse(AppConfig.defaultHotkeyCombo)!;
 
   final AppThemeMode themeMode;
   final String themeColorId;
@@ -78,6 +86,12 @@ class AppSettings {
 
   /// 是否完成过“语言与字体”步骤（与 `onboarding.completed` 分开，D-F14）。
   final bool typographyCompleted;
+
+  /// 全局快捷键组合（FR-M4-02；持久化 `settings.hotkey_combo`）。
+  final HotkeyCombo hotkeyCombo;
+
+  /// 关闭主窗口是否最小化到托盘（FR-M4-05 / D-M4-06，默认开）。
+  final bool closeToTray;
 
   FontPreference? get fontPreference {
     final source = fontSource;
@@ -103,6 +117,8 @@ class AppSettings {
     Object? fontLanguage = _unset,
     Object? fontSelectedAt = _unset,
     bool? typographyCompleted,
+    HotkeyCombo? hotkeyCombo,
+    bool? closeToTray,
   }) {
     return AppSettings(
       themeMode: themeMode ?? this.themeMode,
@@ -126,6 +142,8 @@ class AppSettings {
           ? this.fontSelectedAt
           : fontSelectedAt as int?,
       typographyCompleted: typographyCompleted ?? this.typographyCompleted,
+      hotkeyCombo: hotkeyCombo ?? this.hotkeyCombo,
+      closeToTray: closeToTray ?? this.closeToTray,
     );
   }
 

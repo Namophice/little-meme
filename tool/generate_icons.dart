@@ -46,6 +46,12 @@ void main() {
         'windows/runner/resources/app_icon.ico',
         img.IcoEncoder().encodeImages(icoImages),
     );
+    // M4 托盘图标（FR-M4-05）：tray_manager 以 LoadImage(IMAGE_ICON) 加载，
+    // 须为 flutter_assets 内的 .ico 资产。
+    _writeBytes(
+        'assets/branding/little_meme_tray.ico',
+        img.IcoEncoder().encodeImages(icoImages),
+    );
 
     for (final size in [192, 512]) {
         _writePng('web/icons/Icon-$size.png', size);

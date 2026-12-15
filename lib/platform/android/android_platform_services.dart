@@ -1,3 +1,7 @@
+import 'dart:io' show File, FileSystemException;
+
+import 'package:share_plus/share_plus.dart';
+
 import '../platform_services.dart';
 import '../super_clipboard_writer.dart';
 
@@ -21,6 +25,11 @@ final class AndroidPlatformServices implements PlatformServices {
 
   @override
   Future<void> shareImage(String absolutePath) async {
-    throw UnimplementedError('Android system share lands in M4.');
+    final file = File(absolutePath);
+    if (!file.existsSync()) {
+      throw FileSystemException('分享文件不存在', absolutePath);
+    }
+    // 原图文件分享（take-out §4.4）：动图保留原文件字节，不做转码。
+    await SharePlus.instance.share(ShareParams(files: [XFile(absolutePath)]));
   }
 }

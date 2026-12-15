@@ -1,3 +1,5 @@
+import 'dart:io' show FileSystemException;
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:little_meme/platform/android/android_platform_services.dart';
 import 'package:little_meme/platform/platform_services.dart';
@@ -23,6 +25,18 @@ void main() {
       );
       expect(services, isA<AndroidPlatformServices>());
       expect(services.supportsSystemShare, isTrue);
+    });
+
+    test('Android shareImage：文件不存在抛 FileSystemException（M4 分享口径）', () async {
+      final services = platformServicesFor(
+        isWindows: false,
+        isAndroid: true,
+        isLinux: false,
+      );
+      expect(
+        () => services.shareImage('/nonexistent/meme.png'),
+        throwsA(isA<FileSystemException>()),
+      );
     });
 
     test('Linux → LinuxPlatformServices（Q55：开发/测试宿主一并落地）', () {

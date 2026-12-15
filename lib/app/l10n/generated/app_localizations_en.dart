@@ -337,7 +337,42 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get settingsShortcutHint =>
-      'Default Ctrl + Shift + M; custom recording lands in M4';
+      'Default Ctrl + Shift + M; press Record to change';
+
+  @override
+  String get settingsHotkeyRecorderTitle => 'Record hotkey';
+
+  @override
+  String get settingsHotkeyRecording =>
+      'Press a key combination (modifier + key):';
+
+  @override
+  String get settingsHotkeyRecorderWaiting => 'Waiting for keys…';
+
+  @override
+  String get settingsHotkeyNeedModifier => 'Combine with Ctrl / Alt / Shift';
+
+  @override
+  String get settingsHotkeyRecord => 'Record';
+
+  @override
+  String get settingsHotkeyRestoreDefault => 'Restore default';
+
+  @override
+  String get settingsHotkeyApplied => 'Hotkey updated';
+
+  @override
+  String get settingsHotkeyRestored => 'Default hotkey restored';
+
+  @override
+  String get settingsHotkeyConflict => 'Hotkey is in use, choose another';
+
+  @override
+  String get settingsCloseToTray => 'Minimize to tray when closing';
+
+  @override
+  String get settingsCloseToTrayHint =>
+      'Keeps running in the tray; quit from the tray menu';
 
   @override
   String get settingsData => 'Data';
@@ -758,4 +793,26 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get tagColorGraphite => 'Graphite';
+
+  @override
+  String get trayMenuOpenMain => 'Open main window';
+
+  @override
+  String get trayMenuExit => 'Exit';
+
+  @override
+  String get panelEmpty => 'No matching memes';
+
+  @override
+  String get memeActionShare => 'Share';
+
+  @override
+  String get shareUnsupported =>
+      'System share is not supported on this platform';
+
+  @override
+  String get shareFileUnreadable => 'File is unreadable and cannot be shared';
+
+  @override
+  String get shareFailed => 'Share failed, please retry';
 }
