@@ -74,6 +74,14 @@ set_target_properties(${BINARY_NAME}
 # them to the application.
 include(flutter/generated_plugins.cmake)
 
+# tray_manager 的 Linux 实现调用 app_indicator_* 系列 API，ayatana 兼容头文件
+# 已将其标记为弃用（-Werror 下编译失败）；插件源码不受本项目控制，仅对该插件
+# 目标豁免弃用告警，自家代码保持 -Wall -Werror 严格。
+if(TARGET tray_manager_plugin)
+  target_compile_options(tray_manager_plugin
+    PRIVATE -Wno-deprecated-declarations)
+endif()
+
 
 # === Installation ===
 # By default, "installing" just makes a relocatable bundle in the build

@@ -253,10 +253,11 @@ lib/app/settings/                # 设置页：快捷键录制控件 + 托盘开
 5. **面板计数**复用 `libraryResultCountProvider`（同筛选口径），不另建 panelResultCountProvider。
 6. `showCopyFeedback` 返回 `Future<bool>`（复制成功才关面板，FR-M4-03）；既有调用方不受影响。
 7. 面板键盘导航用固定列数 + 确定性行高（`SliverGridDelegateWithFixedCrossAxisCount`）实现方向键移动与滚动定位。
+8. **Linux 构建豁免**：tray_manager Linux 实现调用 ayatana 兼容层已弃用的 `app_indicator_*`（`-Werror` 下编译失败），`linux/CMakeLists.txt` 仅对 `tray_manager_plugin` 目标加 `-Wno-deprecated-declarations`（自家代码保持 `-Wall -Werror`）；Linux 构建需系统包 `libayatana-appindicator3-dev`（或 `libappindicator3-dev`），Windows 不受影响。
 
 ### 11.2 验证与遗留
 
 - `flutter analyze` 干净；`flutter test` 319 通过（3 失败为既有 `tmp_golden_test` 基线缺失，与 M4 无关）；M4 新增测试 57 项。
 - 1 万条种子冒烟：面板首屏 120 条 16 ms、计数 3 ms、全量 45 ms（SQL LIMIT 限定，无全量加载，AC-M4-09）。
-- `flutter build linux --debug` 受阻：tray_manager 的 Linux 构建依赖 `ayatana-appindicator3`（开发机未装，未自行安装系统包）；装 `libayatana-appindicator3-dev` 后可重跑。
+- `flutter build linux --debug` 通过（用户安装 `libayatana-appindicator3-dev` 后重跑；tray_manager 弃用告警豁免见 §11.1 偏差 8）。
 - 手工遗留（验收尾巴）：Windows（AC-M4-01/02/06/10：占用冲突提示、录制生效、托盘驻留 / 退出、置顶 / 失焦 / 最大化还原）；Android（AC-M4-07/10：单张分享微信 / QQ、多张灰显）。
