@@ -1,7 +1,9 @@
 import 'package:flutter/widgets.dart' show Brightness, Color;
 import 'package:prism_ui/prism_ui.dart';
 
+import '../../core/logging/app_logger.dart';
 import '../../features/settings/domain/app_settings.dart';
+import 'app_tokens.dart';
 import 'theme_preset.dart';
 
 /// 视觉规范见 `docs/design/ui-design.md` §2。
@@ -49,6 +51,13 @@ abstract final class AppTheme {
         ? const Color(0xFFFFFFFF)
         : const Color(0xFF000000);
     final scheme = seededScheme.copyWith(onPrimary: primaryForeground);
+
+    // 视觉令牌兜底只在主题构建期记录一次，避免每帧日志（library-polish §2.6）。
+    if (AppTokens.of(scheme).usedFallback) {
+      AppLogger.warning(
+        '视觉令牌对比度不足，已混入兜底档：${preset.id}/${brightness.name}',
+      );
+    }
 
     return ThemeData(
       colorScheme: scheme,

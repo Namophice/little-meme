@@ -1,0 +1,207 @@
+import 'package:drift/native.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter/widgets.dart';
+import 'package:flutter_riverpod/misc.dart' show Override;
+import 'package:flutter_test/flutter_test.dart';
+import 'package:little_meme/app/shell/grouped_sidebar.dart';
+import 'package:little_meme/core/db/app_database.dart';
+import 'package:little_meme/core/db/database_providers.dart';
+import 'package:little_meme/features/library/presentation/multi_select_bar.dart';
+import 'package:little_meme/platform/platform_services.dart';
+import 'package:prism_ui/prism_ui.dart';
+
+import '../support/pump_prism_app.dart';
+
+class _RecordingPlatformServices implements PlatformServices {
+    final List<String> copied = <String>[];
+
+    @override
+    bool get supportsQuickPanel => false;
+
+    @override
+    bool get supportsSystemShare => false;
+
+    @override
+    Future<void> copyImage(String absolutePath) async {
+        copied.add(absolutePath);
+    }
+
+    @override
+    Future<void> shareImage(String absolutePath) async {}
+}
+
+Meme _meme(int id) => Meme(
+    id: id,
+    fileName: 'ab/cd/file$id.png',
+    thumbName: null,
+    contentHash: 'hash-$id',
+    format: 'png',
+    isAnimated: false,
+    width: 16,
+    height: 16,
+    byteSize: 10,
+    importedAt: id,
+    favoritedAt: null,
+);
+
+Finder _tile(int id) => find.byKey(ValueKey('meme_tile_$id'));
+
+/// 分组侧栏的筛选行（避免与操作条按钮文案歧义）。
+Finder _sidebarRow(String label) => find.descendant(
+    of: find.byType(GroupedSidebar),
+    matching: find.text(label),
+);
+
+Future<void> _pump(
+    WidgetTester tester, {
+    int memeCount = 3,
+    List<Override> extraOverrides = const [],
+}) {
+    return pumpPrismApp(
+        tester,
+        viewSize: const Size(1400, 900),
+        memeCount: memeCount,
+        gridMemes: List.generate(memeCount, (index) => _meme(index + 1)),
+        extraOverrides: extraOverrides,
+    );
+}
+
+void main() {
+    testWidgets('长按进入多选，多选内单击切换选中且不复制（D-M3-01）', (tester) async {
+        final fake = _RecordingPlatformServices();
+        await _pump(
+            tester,
+            extraOverrides: [
+                platformServicesProvider.overrideWithValue(fake),
+            ],
+        );
+
+        await tester.longPress(_tile(1));
+        await tester.pumpAndSettle();
+        expect(find.text('已选 1 张'), findsOneWidget);
+        expect(fake.copied, isEmpty);
+
+        await tester.tap(_tile(2));
+        await tester.pumpAndSettle();
+        expect(find.text('已选 2 张'), findsOneWidget);
+        expect(fake.copied, isEmpty, reason: '多选内单击不触发复制');
+
+        await tester.tap(_tile(2));
+        await tester.pumpAndSettle();
+        expect(find.text('已选 1 张'), findsOneWidget);
+
+        // 选空自动退出多选。
+        await tester.tap(_tile(1));
+        await tester.pumpAndSettle();
+        expect(find.byType(MultiSelectBar), findsOneWidget);
+        expect(find.textContaining('已选'), findsNothing);
+    });
+
+    testWidgets('Ctrl 单击切换、Shift 范围选（§2.3）', (tester) async {
+        final fake = _RecordingPlatformServices();
+        await _pump(
+            tester,
+            extraOverrides: [
+                platformServicesProvider.overrideWithValue(fake),
+            ],
+        );
+
+        await tester.sendKeyDownEvent(LogicalKeyboardKey.controlLeft);
+        await tester.tap(_tile(2));
+        await tester.sendKeyUpEvent(LogicalKeyboardKey.controlLeft);
+        await tester.pumpAndSettle();
+        expect(find.text('已选 1 张'), findsOneWidget);
+
+        await tester.sendKeyDownEvent(LogicalKeyboardKey.shiftLeft);
+        await tester.tap(_tile(3));
+        await tester.sendKeyUpEvent(LogicalKeyboardKey.shiftLeft);
+        await tester.pumpAndSettle();
+        expect(find.text('已选 2 张'), findsOneWidget);
+        expect(fake.copied, isEmpty);
+    });
+
+    testWidgets('操作条文案与复制仅限 1 张（A-M3-02）', (tester) async {
+        await _pump(tester);
+        await tester.longPress(_tile(1));
+        await tester.pumpAndSettle();
+
+        expect(find.text('已选 1 张'), findsOneWidget);
+        for (final label in ['标签', '收藏', '取消收藏', '复制', '删除', '取消']) {
+            expect(find.widgetWithText(TextButton, label), findsOneWidget);
+        }
+        final singleCopy = tester.widget<TextButton>(
+            find.widgetWithText(TextButton, '复制'),
+        );
+        expect(singleCopy.onPressed, isNotNull);
+
+        await tester.tap(_tile(2));
+        await tester.pumpAndSettle();
+        final multiCopy = tester.widget<TextButton>(
+            find.widgetWithText(TextButton, '复制'),
+        );
+        expect(multiCopy.onPressed, isNull, reason: '多于 1 张时复制禁用');
+    });
+
+    testWidgets('取消退出多选、筛选变化清空选中（A-M3-03）', (tester) async {
+        await _pump(tester);
+        await tester.longPress(_tile(1));
+        await tester.pumpAndSettle();
+
+        await tester.tap(find.widgetWithText(TextButton, '取消'));
+        await tester.pumpAndSettle();
+        expect(find.textContaining('已选'), findsNothing);
+
+        await tester.longPress(_tile(1));
+        await tester.pumpAndSettle();
+        expect(find.text('已选 1 张'), findsOneWidget);
+
+        // 宽屏分组侧栏的「收藏」筛选行：切换筛选清空选中并退出多选。
+        await tester.tap(_sidebarRow('收藏'));
+        await tester.pumpAndSettle();
+        expect(find.textContaining('已选'), findsNothing);
+    });
+
+    testWidgets('多选激活时隐藏右下角计数（F-2）', (tester) async {
+        await _pump(tester, memeCount: 1);
+        expect(
+            find.byKey(const ValueKey('library_count_label')),
+            findsOneWidget,
+        );
+
+        await tester.longPress(_tile(1));
+        await tester.pumpAndSettle();
+        expect(
+            find.byKey(const ValueKey('library_count_label')),
+            findsNothing,
+        );
+
+        await tester.tap(find.widgetWithText(TextButton, '取消'));
+        await tester.pumpAndSettle();
+        expect(
+            find.byKey(const ValueKey('library_count_label')),
+            findsOneWidget,
+        );
+    });
+
+    testWidgets('仅收藏视图取消收藏后移出选中并退出多选（§2.6）', (tester) async {
+        final database = AppDatabase(NativeDatabase.memory());
+        addTearDown(database.close);
+        await _pump(
+            tester,
+            memeCount: 1,
+            extraOverrides: [
+                appDatabaseProvider.overrideWithValue(database),
+            ],
+        );
+
+        await tester.tap(_sidebarRow('收藏'));
+        await tester.pumpAndSettle();
+        await tester.longPress(_tile(1));
+        await tester.pumpAndSettle();
+        expect(find.text('已选 1 张'), findsOneWidget);
+
+        await tester.tap(find.widgetWithText(TextButton, '取消收藏'));
+        await tester.pumpAndSettle();
+        expect(find.textContaining('已选'), findsNothing);
+    });
+}

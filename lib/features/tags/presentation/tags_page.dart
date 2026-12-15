@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:prism_ui/icons/icons.dart';
@@ -5,9 +7,12 @@ import 'package:prism_ui/prism_ui.dart';
 
 import '../../../app/l10n/generated/app_localizations.dart';
 import '../../../app/shell/navigation_destinations.dart';
+import '../../../core/db/daos/tag_dao.dart';
 import '../../../core/db/database_providers.dart';
 import '../../common/widgets/empty_state.dart';
+import 'tag_dialogs.dart';
 
+/// 标签管理页（T-M3-10 / §2.8）：新建、改色、重命名（同名合并）、删除、显式合并。
 class TagsPage extends ConsumerWidget {
   const TagsPage({super.key});
 
@@ -16,6 +21,7 @@ class TagsPage extends ConsumerWidget {
     final l10n = AppLocalizations.of(context);
     final scheme = Theme.of(context).colorScheme;
     final tags = ref.watch(tagSummariesProvider);
+    final items = _itemsOf(tags);
 
     return PrismScaffold(
       bar: ScaffoldBar(
@@ -25,12 +31,16 @@ class TagsPage extends ConsumerWidget {
         builder: (context) => AppBar(
           title: Text(l10n.tagsTitle),
           actions: [
-            Tooltip(
-              message: l10n.tagsComingSoon,
-              child: TextButton(
-                onPressed: null,
-                child: Text(l10n.tagsMerge),
-              ),
+            TextButton(
+              onPressed: () => unawaited(showCreateTagDialog(context)),
+              child: Text(l10n.tagsCreate),
+            ),
+            TextButton(
+              // 标签少于 2 个时禁用合并（§2.8）。
+              onPressed: items.length < 2
+                  ? null
+                  : () => unawaited(showMergeTagsDialog(context, items)),
+              child: Text(l10n.tagsMerge),
             ),
           ],
         ),
@@ -54,24 +64,29 @@ class TagsPage extends ConsumerWidget {
               final color = item.tag.color == null
                   ? scheme.outline
                   : Color(item.tag.color!);
+              // 右键菜单与「更多」/ 行点击动作列表共用改颜色 / 重命名 / 删除。
               return ContextMenuRegion(
                 menuItems: [
                   PopupMenuItem(
-                    label: l10n.tagsColor,
-                    onPressed: () => _showComingSoon(context, l10n),
+                    label: l10n.tagsChangeColor,
+                    onPressed: () =>
+                        unawaited(showTagColorDialog(context, item)),
                   ),
                   PopupMenuItem(
                     label: l10n.tagsRename,
-                    onPressed: () => _showComingSoon(context, l10n),
+                    onPressed: () =>
+                        unawaited(showRenameTagDialog(context, item)),
                   ),
                   PopupMenuItem(
                     label: l10n.tagsDelete,
                     danger: true,
-                    onPressed: () => _showComingSoon(context, l10n),
+                    onPressed: () =>
+                        unawaited(showDeleteTagDialog(context, item)),
                   ),
                 ],
                 child: Card(
-                  inert: true,
+                  onPressed: () =>
+                      unawaited(_showTagActions(context, l10n, item)),
                   padding: EdgeInsets.zero,
                   child: ListRow(
                     leading: Container(
@@ -104,7 +119,57 @@ class TagsPage extends ConsumerWidget {
     );
   }
 
-  void _showComingSoon(BuildContext context, AppLocalizations l10n) {
-    BannerHost.maybeOf(context)?.show(l10n.tagsComingSoon);
+  List<TagWithCount> _itemsOf(AsyncValue<List<TagWithCount>> tags) {
+    return switch (tags) {
+      AsyncData(:final value) => value,
+      _ => const <TagWithCount>[],
+    };
+  }
+
+  /// 行点击 / 「更多」按钮的动作列表（移动端可访问，§2.8）。
+  Future<void> _showTagActions(
+    BuildContext context,
+    AppLocalizations l10n,
+    TagWithCount item,
+  ) async {
+    final action = await showFloatingDialog<_TagAction>(
+      context: context,
+      child: AlertDialog(
+        title: item.tag.name,
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Card(
+              onPressed: () => Navigator.of(context).pop(_TagAction.color),
+              padding: EdgeInsets.zero,
+              child: ListRow(title: Text(l10n.tagsChangeColor)),
+            ),
+            Card(
+              onPressed: () => Navigator.of(context).pop(_TagAction.rename),
+              padding: EdgeInsets.zero,
+              child: ListRow(title: Text(l10n.tagsRename)),
+            ),
+            Card(
+              onPressed: () => Navigator.of(context).pop(_TagAction.delete),
+              padding: EdgeInsets.zero,
+              child: ListRow(title: Text(l10n.tagsDelete)),
+            ),
+          ],
+        ),
+      ),
+    );
+    if (action == null || !context.mounted) {
+      return;
+    }
+    switch (action) {
+      case _TagAction.color:
+        await showTagColorDialog(context, item);
+      case _TagAction.rename:
+        await showRenameTagDialog(context, item);
+      case _TagAction.delete:
+        await showDeleteTagDialog(context, item);
+    }
   }
 }
+
+enum _TagAction { color, rename, delete }

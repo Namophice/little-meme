@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:prism_ui/icons/icons.dart';
@@ -7,8 +9,10 @@ import '../../core/db/daos/tag_dao.dart';
 import '../../core/db/database_providers.dart';
 import '../../features/library/application/library_filter_controller.dart';
 import '../../features/settings/application/settings_controller.dart';
+import '../../features/tags/presentation/tag_dialogs.dart';
 import '../app_info.dart';
 import '../l10n/generated/app_localizations.dart';
+import '../widgets/app_glyphs.dart';
 import '../widgets/brand_mark.dart';
 import 'navigation_destinations.dart';
 
@@ -138,14 +142,14 @@ class _TagFilters extends ConsumerWidget {
                     onTap: controller.selectAll,
                 ),
                 _SidebarRow(
-                    leading: const GlyphIcon(_starGlyph),
+                    leading: const GlyphIcon(appStarGlyph),
                     label: l10n.libraryFavorites,
                     height: 36,
                     selected: filters.onlyFavorites,
                     onTap: controller.selectFavorites,
                 ),
                 _SidebarRow(
-                    leading: const GlyphIcon(_untaggedGlyph),
+                    leading: const GlyphIcon(appUntaggedGlyph),
                     label: l10n.libraryUntagged,
                     height: 36,
                     selected: filters.onlyUntagged,
@@ -194,9 +198,8 @@ class _TagFilters extends ConsumerWidget {
                     leading: GlyphIcon(AppNavigationItem.importAction.glyph),
                     label: l10n.tagsCreate,
                     height: 36,
-                    onTap: () => BannerHost.maybeOf(
-                        context,
-                    )?.show(l10n.tagsComingSoon),
+                    // 新建标签入口（D-M3-10）：与标签页共用同一新建对话框。
+                    onTap: () => unawaited(showCreateTagDialog(context)),
                 ),
             ],
         );
@@ -288,26 +291,3 @@ class _SidebarRow extends StatelessWidget {
         );
     }
 }
-
-const _starGlyph = Glyph([
-    GlyphPolyline([
-        GlyphVertex(12, 3),
-        GlyphVertex(14.8, 8.7),
-        GlyphVertex(21, 9.6),
-        GlyphVertex(16.5, 14),
-        GlyphVertex(17.6, 20.2),
-        GlyphVertex(12, 17.2),
-        GlyphVertex(6.4, 20.2),
-        GlyphVertex(7.5, 14),
-        GlyphVertex(3, 9.6),
-        GlyphVertex(9.2, 8.7),
-    ], closed: true),
-]);
-
-const _untaggedGlyph = Glyph([
-    GlyphCircle(12, 12, 8.5),
-    GlyphPolyline([
-        GlyphVertex(6, 18),
-        GlyphVertex(18, 6),
-    ], role: GlyphRole.line),
-]);

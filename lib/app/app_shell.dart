@@ -10,11 +10,14 @@ import '../features/import/application/import_controller.dart';
 import '../features/import/domain/import_models.dart';
 import '../features/import/presentation/import_wizard.dart';
 import '../features/library/application/library_filter_controller.dart';
+import '../features/library/application/library_selection_controller.dart';
+import '../features/library/application/meme_playback_controller.dart';
 import '../features/library/presentation/library_page.dart';
 import '../features/settings/presentation/settings_page.dart';
 import '../features/tags/presentation/tags_page.dart';
 import 'l10n/generated/app_localizations.dart';
 import 'shell/app_dock.dart';
+import 'shell/empty_scaffold_bar.dart';
 import 'shell/grouped_sidebar.dart';
 import 'shell/navigation_destinations.dart';
 import 'startup_tasks.dart';
@@ -29,10 +32,19 @@ class AppShell extends ConsumerStatefulWidget {
 class _AppShellState extends ConsumerState<AppShell> {
   AppSection _section = AppSection.library;
   bool _startupStarted = false;
+  AppLifecycleListener? _lifecycleListener;
 
   @override
   void initState() {
     super.initState();
+    // 应用非前台时清空动图播放槽（§2.7）。
+    _lifecycleListener = AppLifecycleListener(
+      onStateChange: (state) {
+        if (state != AppLifecycleState.resumed) {
+          ref.read(memePlaybackControllerProvider.notifier).clear();
+        }
+      },
+    );
     // 首帧后执行一次启动任务（D-P04）；重复挂载不重复执行。
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (_startupStarted) {
@@ -41,6 +53,12 @@ class _AppShellState extends ConsumerState<AppShell> {
       _startupStarted = true;
       unawaited(_runStartupTasks());
     });
+  }
+
+  @override
+  void dispose() {
+    _lifecycleListener?.dispose();
+    super.dispose();
   }
 
   Future<void> _runStartupTasks() async {
@@ -57,23 +75,49 @@ class _AppShellState extends ConsumerState<AppShell> {
     final width = MediaQuery.sizeOf(context).width;
     final isMobile = width < 840;
     final isGrouped = width >= 1080;
+    // 子页用 TickerMode 标记激活页：动图播放与快捷键据此判断（A-M3-03）。
     final body = IndexedStack(
       index: _section.index,
-      children: const [LibraryPage(), TagsPage(), SettingsPage()],
+      children: [
+        TickerMode(
+          enabled: _section == AppSection.library,
+          child: const LibraryPage(),
+        ),
+        TickerMode(
+          enabled: _section == AppSection.tags,
+          child: const TagsPage(),
+        ),
+        TickerMode(
+          enabled: _section == AppSection.settings,
+          child: const SettingsPage(),
+        ),
+      ],
     );
     final selectedIndex = desktopNavigationItems.indexWhere(
       (item) => item.section == _section,
     );
+    final multiSelectActive = ref.watch(
+      librarySelectionControllerProvider.select((state) => state.isActive),
+    );
 
     return PopScope(
-      canPop: !isMobile || _section == AppSection.library,
+      canPop: !isMobile ||
+          (_section == AppSection.library && !multiSelectActive),
       onPopInvokedWithResult: (didPop, result) {
-        if (!didPop && isMobile && _section != AppSection.library) {
+        if (didPop || !isMobile) {
+          return;
+        }
+        // 返回键顺序（§2.11）：先退出多选，再回「库」，最后才退出应用。
+        if (multiSelectActive) {
+          ref.read(librarySelectionControllerProvider.notifier).clear();
+          return;
+        }
+        if (_section != AppSection.library) {
           setState(() => _section = AppSection.library);
         }
       },
       child: PrismScaffold(
-        bar: const _EmptyScaffoldBar(),
+        bar: const EmptyScaffoldBar(),
         body: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
@@ -130,6 +174,8 @@ class _AppShellState extends ConsumerState<AppShell> {
       return;
     }
     if (section != _section) {
+      // 离开库页退出多选（A-M3-03）；筛选 / 搜索 / 滚动位置保持。
+      ref.read(librarySelectionControllerProvider.notifier).clear();
       setState(() => _section = section);
     }
   }
@@ -160,15 +206,4 @@ class _AppShellState extends ConsumerState<AppShell> {
       ),
     );
   }
-}
-
-class _EmptyScaffoldBar extends StatelessWidget
-    implements PreferredSizeWidget {
-  const _EmptyScaffoldBar();
-
-  @override
-  Size get preferredSize => Size.zero;
-
-  @override
-  Widget build(BuildContext context) => const SizedBox.shrink();
 }

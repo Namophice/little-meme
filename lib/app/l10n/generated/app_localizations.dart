@@ -491,12 +491,6 @@ abstract class AppLocalizations {
   /// **'未知错误'**
   String get importErrorUnknown;
 
-  /// No description provided for @importFiltersM3Hint.
-  ///
-  /// In zh, this message translates to:
-  /// **'筛选将在 M3 上线'**
-  String get importFiltersM3Hint;
-
   /// No description provided for @tagsTitle.
   ///
   /// In zh, this message translates to:
@@ -544,18 +538,6 @@ abstract class AppLocalizations {
   /// In zh, this message translates to:
   /// **'删除'**
   String get tagsDelete;
-
-  /// No description provided for @tagsColor.
-  ///
-  /// In zh, this message translates to:
-  /// **'颜色'**
-  String get tagsColor;
-
-  /// No description provided for @tagsComingSoon.
-  ///
-  /// In zh, this message translates to:
-  /// **'标签操作将在 M3 实现'**
-  String get tagsComingSoon;
 
   /// No description provided for @settingsTitle.
   ///
@@ -1204,6 +1186,282 @@ abstract class AppLocalizations {
   /// In zh, this message translates to:
   /// **'提交'**
   String get uiSubmit;
+
+  /// No description provided for @multiSelectCount.
+  ///
+  /// In zh, this message translates to:
+  /// **'已选 {count} 张'**
+  String multiSelectCount(int count);
+
+  /// No description provided for @multiSelectTag.
+  ///
+  /// In zh, this message translates to:
+  /// **'标签'**
+  String get multiSelectTag;
+
+  /// No description provided for @memeActionCopy.
+  ///
+  /// In zh, this message translates to:
+  /// **'复制'**
+  String get memeActionCopy;
+
+  /// No description provided for @memeActionFavorite.
+  ///
+  /// In zh, this message translates to:
+  /// **'收藏'**
+  String get memeActionFavorite;
+
+  /// No description provided for @memeActionUnfavorite.
+  ///
+  /// In zh, this message translates to:
+  /// **'取消收藏'**
+  String get memeActionUnfavorite;
+
+  /// No description provided for @memeActionTag.
+  ///
+  /// In zh, this message translates to:
+  /// **'设标签'**
+  String get memeActionTag;
+
+  /// No description provided for @memeActionDelete.
+  ///
+  /// In zh, this message translates to:
+  /// **'删除'**
+  String get memeActionDelete;
+
+  /// No description provided for @memeSelectedSemantics.
+  ///
+  /// In zh, this message translates to:
+  /// **'已选中'**
+  String get memeSelectedSemantics;
+
+  /// No description provided for @memeBadgeAnimated.
+  ///
+  /// In zh, this message translates to:
+  /// **'动图'**
+  String get memeBadgeAnimated;
+
+  /// No description provided for @memeBadgeFavorite.
+  ///
+  /// In zh, this message translates to:
+  /// **'已收藏'**
+  String get memeBadgeFavorite;
+
+  /// No description provided for @deleteConfirmTitle.
+  ///
+  /// In zh, this message translates to:
+  /// **'删除 {count} 张表情？'**
+  String deleteConfirmTitle(int count);
+
+  /// No description provided for @deleteConfirmBody.
+  ///
+  /// In zh, this message translates to:
+  /// **'将同时删除本地文件，不可恢复。'**
+  String get deleteConfirmBody;
+
+  /// No description provided for @deleteConfirmAction.
+  ///
+  /// In zh, this message translates to:
+  /// **'删除'**
+  String get deleteConfirmAction;
+
+  /// No description provided for @tagPanelTitle.
+  ///
+  /// In zh, this message translates to:
+  /// **'为 {count} 张表情添加标签'**
+  String tagPanelTitle(int count);
+
+  /// No description provided for @tagPanelSearchHint.
+  ///
+  /// In zh, this message translates to:
+  /// **'搜索或输入新标签名'**
+  String get tagPanelSearchHint;
+
+  /// No description provided for @tagPanelCreateItem.
+  ///
+  /// In zh, this message translates to:
+  /// **'创建标签「{name}」'**
+  String tagPanelCreateItem(String name);
+
+  /// No description provided for @tagPanelCreateConfirm.
+  ///
+  /// In zh, this message translates to:
+  /// **'创建标签「{name}」？'**
+  String tagPanelCreateConfirm(String name);
+
+  /// No description provided for @tagPanelStateNone.
+  ///
+  /// In zh, this message translates to:
+  /// **'未包含'**
+  String get tagPanelStateNone;
+
+  /// No description provided for @tagPanelStatePartial.
+  ///
+  /// In zh, this message translates to:
+  /// **'部分已含'**
+  String get tagPanelStatePartial;
+
+  /// No description provided for @tagPanelStateIncluded.
+  ///
+  /// In zh, this message translates to:
+  /// **'已含'**
+  String get tagPanelStateIncluded;
+
+  /// No description provided for @tagPanelRemoveMode.
+  ///
+  /// In zh, this message translates to:
+  /// **'移除选中标签'**
+  String get tagPanelRemoveMode;
+
+  /// No description provided for @tagPanelSuccess.
+  ///
+  /// In zh, this message translates to:
+  /// **'已更新标签'**
+  String get tagPanelSuccess;
+
+  /// No description provided for @tagPanelNoTags.
+  ///
+  /// In zh, this message translates to:
+  /// **'还没有标签'**
+  String get tagPanelNoTags;
+
+  /// No description provided for @tagsNameHint.
+  ///
+  /// In zh, this message translates to:
+  /// **'标签名称'**
+  String get tagsNameHint;
+
+  /// No description provided for @tagsNameEmpty.
+  ///
+  /// In zh, this message translates to:
+  /// **'名称不能为空'**
+  String get tagsNameEmpty;
+
+  /// No description provided for @tagsNameTooLong.
+  ///
+  /// In zh, this message translates to:
+  /// **'名称不能超过 64 个字符'**
+  String get tagsNameTooLong;
+
+  /// No description provided for @tagsNameDuplicate.
+  ///
+  /// In zh, this message translates to:
+  /// **'已存在同名标签'**
+  String get tagsNameDuplicate;
+
+  /// No description provided for @tagsChangeColor.
+  ///
+  /// In zh, this message translates to:
+  /// **'改颜色'**
+  String get tagsChangeColor;
+
+  /// No description provided for @tagsDeleteConfirmTitle.
+  ///
+  /// In zh, this message translates to:
+  /// **'删除标签「{name}」？'**
+  String tagsDeleteConfirmTitle(String name);
+
+  /// No description provided for @tagsDeleteConfirmBody.
+  ///
+  /// In zh, this message translates to:
+  /// **'仅移除标签，表情不会被删除。'**
+  String get tagsDeleteConfirmBody;
+
+  /// No description provided for @tagsRenameMergeConfirm.
+  ///
+  /// In zh, this message translates to:
+  /// **'将合并到「{target}」，源标签会被删除'**
+  String tagsRenameMergeConfirm(String target);
+
+  /// No description provided for @tagsMergeSourceLabel.
+  ///
+  /// In zh, this message translates to:
+  /// **'源标签'**
+  String get tagsMergeSourceLabel;
+
+  /// No description provided for @tagsMergeTargetLabel.
+  ///
+  /// In zh, this message translates to:
+  /// **'目标标签'**
+  String get tagsMergeTargetLabel;
+
+  /// No description provided for @tagsMergeConfirm.
+  ///
+  /// In zh, this message translates to:
+  /// **'将把 {count} 张表情合并到「{target}」，源标签会被删除'**
+  String tagsMergeConfirm(int count, String target);
+
+  /// No description provided for @libraryRandomMeme.
+  ///
+  /// In zh, this message translates to:
+  /// **'随机一张'**
+  String get libraryRandomMeme;
+
+  /// No description provided for @tagColorNone.
+  ///
+  /// In zh, this message translates to:
+  /// **'无颜色'**
+  String get tagColorNone;
+
+  /// No description provided for @tagColorOrange.
+  ///
+  /// In zh, this message translates to:
+  /// **'暖橙'**
+  String get tagColorOrange;
+
+  /// No description provided for @tagColorPink.
+  ///
+  /// In zh, this message translates to:
+  /// **'樱粉'**
+  String get tagColorPink;
+
+  /// No description provided for @tagColorBerry.
+  ///
+  /// In zh, this message translates to:
+  /// **'莓红'**
+  String get tagColorBerry;
+
+  /// No description provided for @tagColorAmber.
+  ///
+  /// In zh, this message translates to:
+  /// **'琥珀'**
+  String get tagColorAmber;
+
+  /// No description provided for @tagColorYellow.
+  ///
+  /// In zh, this message translates to:
+  /// **'明黄'**
+  String get tagColorYellow;
+
+  /// No description provided for @tagColorGreen.
+  ///
+  /// In zh, this message translates to:
+  /// **'森绿'**
+  String get tagColorGreen;
+
+  /// No description provided for @tagColorMint.
+  ///
+  /// In zh, this message translates to:
+  /// **'薄荷'**
+  String get tagColorMint;
+
+  /// No description provided for @tagColorCyan.
+  ///
+  /// In zh, this message translates to:
+  /// **'天青'**
+  String get tagColorCyan;
+
+  /// No description provided for @tagColorIris.
+  ///
+  /// In zh, this message translates to:
+  /// **'鸢尾'**
+  String get tagColorIris;
+
+  /// No description provided for @tagColorGraphite.
+  ///
+  /// In zh, this message translates to:
+  /// **'石墨'**
+  String get tagColorGraphite;
 }
 
 class _AppLocalizationsDelegate

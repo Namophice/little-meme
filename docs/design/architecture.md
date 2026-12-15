@@ -255,8 +255,8 @@ Flutter 桌面多窗口尚不稳定，首版采用**单窗口模式切换**：
 | ---- | ---- | ---- |
 | M1 骨架 | 项目初始化、数据层、目录与自检、基础主题 | 可启动空壳 |
 | M1.5 视觉重构 | `prism_ui` 迁移、主题色、导航外壳（侧栏/dock）、品牌资产 | FlClash 预览版风格与可切换主题 |
-| M2 导入 | 目录（Windows）/ 文件导入、哈希去重、缩略图、进度与报告 | 设计完成，待实施（见 `import.md`） |
-| M3 浏览与整理 | 网格墙、标签 CRUD、批量打标签、筛选排序、收藏、删除 | 完整管理闭环 |
+| M2 导入 | 目录（Windows）/ 文件导入、哈希去重、缩略图、进度与报告 | 已实施（2026-12-13，见 `import.md`） |
+| M3 浏览与整理 | 网格墙、标签 CRUD、批量打标签、筛选排序、收藏、删除 | 已实施（2026-12-15，见 `library-organize.md` §11） |
 | M4 取用 | 剪贴板复制、Android 分享、Win 快捷键面板 | 核心价值可用 |
 | M5 收尾 | 设置页、简中/英文 i18n、语言与字体选择、日志、打包发布、README/LICENSE | 可发布 v0.1.0 |
 
@@ -402,4 +402,27 @@ lib/app/
 | D-V09 | 侧栏折叠状态本期内存态 | 布尔键 `settings.sidebar_tags_collapsed` 持久化 | 用户确认持久化 |
 | D-V10 | 前景色用 `estimateBrightnessForColor` 判断 | 直接比较黑/白与主色对比度取高者 | 实测 estimate 固定阈值对暖橙误判白字（3.17:1）；直接比较保证较优者恒 ≥4.58:1 |
 | 文件结构 | §14.2 规划 `theme_preference.dart`、`theme_providers.dart`、`ui/icons.dart`、`surfaces.dart` | 主题色并入 `AppSettings`/`SettingsController`（D1）；图标集直接复用 `prism_ui` `Glyphs.*` + 自绘 4 个导航 Glyph | 无独立 ThemeController；避免重复造轮 |
-| 840–1080 档 | 图标轨 + 标签滑出面板 | 仅图标轨（`NavigationSidebar(expanded: false)`） | 滑出面板本期未实现，见未完成清单 |
+| 840–1080 档 | 图标轨 + 标签滑出面板 | 仅图标轨（`NavigationSidebar(expanded: false)`） | 滑出面板继续延后（Q-M3-02 / D-M3-02，未建入 M3） |
+
+## 15. M3 浏览与整理（2026-12-14）
+
+> 需求、交互规格与查询契约见 [library-organize.md](./library-organize.md)（FR-M3-01–15 / D-M3-01–13）。**状态：已实施（2026-12-15）。**
+
+### 15.1 分层与职责
+
+- **数据层**（`lib/core/db/daos/`）：`MemeDao` 新增筛选计数 / 筛选分页 / 随机抽取 / 收藏 / 按 id 查询；`TagDao` 新增重命名 / 改色 / 合并事务；删除表情由应用层事务包裹 `deleteByIds` + `purgeEmptyTags`。不依赖 features。
+- **应用层**（`lib/features/library/application/`）：`LibraryFilterController`（筛选与搜索状态、随机种子）、`LibrarySelectionController`（多选选中集与锚点）、`libraryGridProvider`（筛选 + 分页 provider）、`MemeActionsController`（收藏 / 取消收藏 / 批量标签 / 删除 / 随机抽取）。
+- **应用层**（`lib/features/tags/application/`）：`TagManagementController`（新建 / 改色 / 重命名合并 / 删除 / 显式合并，并与库页筛选选中集联动）。
+- **表现层**：`library_page.dart`（工具条、计数、快捷键、返回键）、`meme_grid.dart`（多选、角标、悬停快捷条、右键菜单、动图播放、分页触发）、多选操作条、批量标签面板、`tags_page.dart`。
+- **平台能力**：随机抽一张与瓦片点击复用既有 `PlatformServices.copyImage`（不新增平台分支）。
+
+### 15.2 依赖与约束
+
+- 不新增依赖（`visibility_detector`、`super_clipboard` 已在 `pubspec.yaml`）；不改 schema v1、不改偏好键；不改导入流水线与复制内容契约。
+- `memeCountProvider` 改为按当前筛选条件（含搜索交集）计数；`importFiltersM3Hint` 提示键删除。
+- 依赖方向保持 `features → core`、`features → platform`；`core` 不依赖 features。
+- 性能：万级库下分页 120 条 / 页；筛选、搜索、计数查询按 `data-model.md` §4.1 / §4.6 的索引与 CTE 形状实现；动图同屏播放并发 ≤ 8 张。
+
+### 15.3 继续延后（不在 M3）
+
+- 详情预览（双击入口占位，后续里程碑实现）；840–1080 px 标签滑出面板；Android SAF 目录导入（D-035）；M4 快捷面板、全局快捷键注册与录制、Android 系统分享。

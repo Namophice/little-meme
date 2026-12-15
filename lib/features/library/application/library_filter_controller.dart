@@ -1,6 +1,9 @@
+import 'dart:math';
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../core/db/meme_filter.dart';
 import '../../../core/db/sort.dart';
 import '../../settings/application/settings_controller.dart';
 
@@ -12,6 +15,7 @@ class LibraryFilterState {
         this.onlyUntagged = false,
         this.query = '',
         this.sort = MemeSort.newest,
+        this.randomSeed = 0,
     });
 
     final Set<int> selectedTagIds;
@@ -20,10 +24,25 @@ class LibraryFilterState {
     final String query;
     final MemeSort sort;
 
+    /// 随机排序的稳定种子（A-M3-10）：筛选 / 搜索 / 排序变化时重抽，不持久化。
+    final int randomSeed;
+
     bool get isAllSelected =>
         !onlyFavorites && !onlyUntagged && selectedTagIds.isEmpty;
 
     bool get hasActiveFilters => !isAllSelected || query.trim().isNotEmpty;
+
+    /// 映射到数据层筛选契约（§2.15）。
+    MemeFilter toMemeFilter() {
+        return MemeFilter(
+            tagIds: selectedTagIds,
+            onlyFavorites: onlyFavorites,
+            onlyUntagged: onlyUntagged,
+            query: query,
+            sort: sort,
+            randomSeed: randomSeed,
+        );
+    }
 
     LibraryFilterState copyWith({
         Set<int>? selectedTagIds,
@@ -31,6 +50,7 @@ class LibraryFilterState {
         bool? onlyUntagged,
         String? query,
         MemeSort? sort,
+        int? randomSeed,
     }) {
         return LibraryFilterState(
             selectedTagIds: selectedTagIds ?? this.selectedTagIds,
@@ -38,8 +58,30 @@ class LibraryFilterState {
             onlyUntagged: onlyUntagged ?? this.onlyUntagged,
             query: query ?? this.query,
             sort: sort ?? this.sort,
+            randomSeed: randomSeed ?? this.randomSeed,
         );
     }
+
+    @override
+    bool operator ==(Object other) {
+        return other is LibraryFilterState &&
+            setEquals(other.selectedTagIds, selectedTagIds) &&
+            other.onlyFavorites == onlyFavorites &&
+            other.onlyUntagged == onlyUntagged &&
+            other.query == query &&
+            other.sort == sort &&
+            other.randomSeed == randomSeed;
+    }
+
+    @override
+    int get hashCode => Object.hash(
+        Object.hashAllUnordered(selectedTagIds),
+        onlyFavorites,
+        onlyUntagged,
+        query,
+        sort,
+        randomSeed,
+    );
 }
 
 final libraryFilterControllerProvider =
@@ -54,13 +96,18 @@ class LibraryFilterController extends Notifier<LibraryFilterState> {
         sort: ref.watch(
             settingsControllerProvider.select((settings) => settings.defaultSort),
         ),
+        randomSeed: _nextRandomSeed(),
     );
+
+    /// 筛选 / 搜索 / 排序变化时重抽随机种子（A-M3-10）。
+    int _nextRandomSeed() => Random().nextInt(0x7FFFFFFF);
 
     void selectAll() {
         state = state.copyWith(
             selectedTagIds: const <int>{},
             onlyFavorites: false,
             onlyUntagged: false,
+            randomSeed: _nextRandomSeed(),
         );
     }
 
@@ -69,6 +116,7 @@ class LibraryFilterController extends Notifier<LibraryFilterState> {
             selectedTagIds: const <int>{},
             onlyFavorites: true,
             onlyUntagged: false,
+            randomSeed: _nextRandomSeed(),
         );
     }
 
@@ -77,6 +125,7 @@ class LibraryFilterController extends Notifier<LibraryFilterState> {
             selectedTagIds: const <int>{},
             onlyFavorites: false,
             onlyUntagged: true,
+            randomSeed: _nextRandomSeed(),
         );
     }
 
@@ -89,15 +138,16 @@ class LibraryFilterController extends Notifier<LibraryFilterState> {
             selectedTagIds: selectedTagIds,
             onlyFavorites: false,
             onlyUntagged: false,
+            randomSeed: _nextRandomSeed(),
         );
     }
 
     void setQuery(String query) {
-        state = state.copyWith(query: query);
+        state = state.copyWith(query: query, randomSeed: _nextRandomSeed());
     }
 
     void setSort(MemeSort sort) {
-        state = state.copyWith(sort: sort);
+        state = state.copyWith(sort: sort, randomSeed: _nextRandomSeed());
     }
 
     void clearFilters() {
@@ -106,6 +156,47 @@ class LibraryFilterController extends Notifier<LibraryFilterState> {
             onlyFavorites: false,
             onlyUntagged: false,
             query: '',
+            randomSeed: _nextRandomSeed(),
+        );
+    }
+
+    /// 标签删除后从筛选选中集移除（A-M3-07）。
+    void removeTag(int tagId) {
+        if (!state.selectedTagIds.contains(tagId)) {
+            return;
+        }
+        final selectedTagIds = Set<int>.of(state.selectedTagIds)..remove(tagId);
+        state = state.copyWith(
+            selectedTagIds: selectedTagIds,
+            randomSeed: _nextRandomSeed(),
+        );
+    }
+
+    /// 标签合并后把源标签替换为目标标签（已在选中集则去重，A-M3-07）。
+    void replaceTag(int sourceId, int targetId) {
+        if (!state.selectedTagIds.contains(sourceId)) {
+            return;
+        }
+        final selectedTagIds = Set<int>.of(state.selectedTagIds)
+          ..remove(sourceId)
+          ..add(targetId);
+        state = state.copyWith(
+            selectedTagIds: selectedTagIds,
+            randomSeed: _nextRandomSeed(),
+        );
+    }
+
+    /// 空标签清理后丢弃已不存在的标签 id；无悬空 id 时不改状态（避免重置分页）。
+    void retainTags(Set<int> existingIds) {
+        final selectedTagIds = state.selectedTagIds
+            .where(existingIds.contains)
+            .toSet();
+        if (selectedTagIds.length == state.selectedTagIds.length) {
+            return;
+        }
+        state = state.copyWith(
+            selectedTagIds: selectedTagIds,
+            randomSeed: _nextRandomSeed(),
         );
     }
 }

@@ -4,6 +4,7 @@ import 'dart:typed_data';
 
 import 'package:path/path.dart' as p;
 
+import '../logging/app_logger.dart';
 import 'app_paths.dart';
 
 /// 导入中转与入库的文件操作（T-IM-02）。
@@ -49,7 +50,7 @@ class MemeStorage {
     return relative;
   }
 
-  /// 尽力删除文件；失败不抛出（孤儿文件由启动自检兜底）。
+  /// 尽力删除文件；失败不抛出（孤儿文件由启动自检兜底），失败记日志（D-M3-12）。
   Future<void> deleteQuietly(File? file) async {
     if (file == null) {
       return;
@@ -58,8 +59,9 @@ class MemeStorage {
       if (await file.exists()) {
         await file.delete();
       }
-    } on FileSystemException {
-      // 删除失败不影响主流程。
+    } on FileSystemException catch (error) {
+      // 删除失败不影响主流程，留待启动自检清理。
+      AppLogger.warning('删除文件失败，留待启动自检清理：${file.path}，$error');
     }
   }
 

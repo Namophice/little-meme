@@ -241,9 +241,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get importErrorUnknown => 'Unknown error';
 
   @override
-  String get importFiltersM3Hint => 'Filters arrive in M3';
-
-  @override
   String get tagsTitle => 'Tags';
 
   @override
@@ -268,12 +265,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get tagsDelete => 'Delete';
-
-  @override
-  String get tagsColor => 'Color';
-
-  @override
-  String get tagsComingSoon => 'Tag actions land in M3';
 
   @override
   String get settingsTitle => 'Settings';
@@ -611,4 +602,160 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get uiSubmit => 'Submit';
+
+  @override
+  String multiSelectCount(int count) {
+    return '$count selected';
+  }
+
+  @override
+  String get multiSelectTag => 'Tags';
+
+  @override
+  String get memeActionCopy => 'Copy';
+
+  @override
+  String get memeActionFavorite => 'Favorite';
+
+  @override
+  String get memeActionUnfavorite => 'Unfavorite';
+
+  @override
+  String get memeActionTag => 'Tag';
+
+  @override
+  String get memeActionDelete => 'Delete';
+
+  @override
+  String get memeSelectedSemantics => 'Selected';
+
+  @override
+  String get memeBadgeAnimated => 'Animated';
+
+  @override
+  String get memeBadgeFavorite => 'Favorited';
+
+  @override
+  String deleteConfirmTitle(int count) {
+    return 'Delete $count memes?';
+  }
+
+  @override
+  String get deleteConfirmBody =>
+      'The local files will also be deleted. This can\'t be undone.';
+
+  @override
+  String get deleteConfirmAction => 'Delete';
+
+  @override
+  String tagPanelTitle(int count) {
+    return 'Add tags to $count memes';
+  }
+
+  @override
+  String get tagPanelSearchHint => 'Search or type a new tag name';
+
+  @override
+  String tagPanelCreateItem(String name) {
+    return 'Create tag \"$name\"';
+  }
+
+  @override
+  String tagPanelCreateConfirm(String name) {
+    return 'Create tag \"$name\"?';
+  }
+
+  @override
+  String get tagPanelStateNone => 'Not included';
+
+  @override
+  String get tagPanelStatePartial => 'Partially included';
+
+  @override
+  String get tagPanelStateIncluded => 'Included';
+
+  @override
+  String get tagPanelRemoveMode => 'Remove selected tags';
+
+  @override
+  String get tagPanelSuccess => 'Tags updated';
+
+  @override
+  String get tagPanelNoTags => 'No tags yet';
+
+  @override
+  String get tagsNameHint => 'Tag name';
+
+  @override
+  String get tagsNameEmpty => 'Name can\'t be empty';
+
+  @override
+  String get tagsNameTooLong => 'Name can\'t exceed 64 characters';
+
+  @override
+  String get tagsNameDuplicate => 'A tag with this name already exists';
+
+  @override
+  String get tagsChangeColor => 'Change color';
+
+  @override
+  String tagsDeleteConfirmTitle(String name) {
+    return 'Delete tag \"$name\"?';
+  }
+
+  @override
+  String get tagsDeleteConfirmBody =>
+      'Only the tag is removed. Memes will not be deleted.';
+
+  @override
+  String tagsRenameMergeConfirm(String target) {
+    return 'This will merge into \"$target\". The source tag will be deleted.';
+  }
+
+  @override
+  String get tagsMergeSourceLabel => 'Source tag';
+
+  @override
+  String get tagsMergeTargetLabel => 'Target tag';
+
+  @override
+  String tagsMergeConfirm(int count, String target) {
+    return '$count memes will be merged into \"$target\". The source tag will be deleted.';
+  }
+
+  @override
+  String get libraryRandomMeme => 'Random meme';
+
+  @override
+  String get tagColorNone => 'No color';
+
+  @override
+  String get tagColorOrange => 'Warm orange';
+
+  @override
+  String get tagColorPink => 'Sakura pink';
+
+  @override
+  String get tagColorBerry => 'Berry red';
+
+  @override
+  String get tagColorAmber => 'Amber';
+
+  @override
+  String get tagColorYellow => 'Bright yellow';
+
+  @override
+  String get tagColorGreen => 'Forest green';
+
+  @override
+  String get tagColorMint => 'Mint';
+
+  @override
+  String get tagColorCyan => 'Sky cyan';
+
+  @override
+  String get tagColorIris => 'Iris';
+
+  @override
+  String get tagColorGraphite => 'Graphite';
 }

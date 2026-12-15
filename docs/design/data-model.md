@@ -178,6 +178,22 @@ WHERE NOT EXISTS (SELECT 1 FROM meme_tags mt WHERE mt.tag_id = tags.id);
 
 合并操作必须在一个事务内完成，避免中途失败产生"关联已搬、源标签未删"的中间态。
 
+### 4.6 组合筛选、分页与收藏（M3，2026-12-14）
+
+> 详细交互与实现契约见 [library-organize.md](./library-organize.md) §2.15。
+
+- **筛选条件组合**：「全部 / 仅收藏 / 未打标签 / 多选标签」为互斥快捷入口（沿用 `LibraryFilterController`）；搜索词 `query` 以 AND 叠加在其上（Q-M3-06）：
+  - 选中标签：按 §4.1 并集展示 + 交集优先，打平后按当前排序；
+  - 搜索：`EXISTS (SELECT 1 FROM meme_tags mt JOIN tags t ON t.id = mt.tag_id WHERE mt.meme_id = memes.id AND t.name LIKE '%' || :query || '%')`；
+  - 仅收藏：`favorited_at IS NOT NULL`；未打标签：见 §4.2。
+- **分页**：每页 120 条，`LIMIT :limit OFFSET :offset`；应用层滚动累加；筛选 / 搜索 / 排序变化重置分页。
+- **随机排序**：使用会话内固定种子与确定性伪随机表达式（如 `((id * 1103515245 + :seed) & 2147483647)`）排序，保证分页不重复 / 不遗漏；种子不持久化。
+- **随机抽一张**：同筛选条件 `ORDER BY RANDOM() LIMIT 1`，跨完整结果集（不限于已加载页）。
+- **收藏写入**：收藏 `UPDATE memes SET favorited_at = COALESCE(favorited_at, :now) WHERE id IN (...)`（保留首次收藏时间）；取消 `SET favorited_at = NULL`；常规排序不按收藏置顶（Q-M3-04）。
+- **删除表情**：事务内 `DELETE FROM memes WHERE id IN (...)`（`meme_tags` 级联）→ 清理空标签；事务提交后尽力删除原图与缩略图文件。
+- **标签颜色**：`tags.color` 仅允许固定 10 色预设 ARGB 或 `NULL`（无颜色），不随主题变化；色值定义在 `features/tags/domain/tag_colors.dart`。
+- **标签重名判定**：去首尾空白后按 schema v1 `UNIQUE` 精确匹配（不新增 `COLLATE NOCASE` 迁移）；重命名遇到已存在名称走合并（见 §4.5）。
+
 ## 5. 缩略图规格
 
 | 项目 | 规则 |

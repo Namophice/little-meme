@@ -9,11 +9,13 @@ import 'package:little_meme/app/startup_tasks.dart';
 import 'package:little_meme/core/db/app_database.dart' show Meme;
 import 'package:little_meme/core/db/daos/tag_dao.dart';
 import 'package:little_meme/core/db/database_providers.dart';
+import 'package:little_meme/features/library/application/library_filter_controller.dart';
 import 'package:little_meme/core/storage/app_paths.dart';
 import 'package:little_meme/core/storage/storage_providers.dart';
 import 'package:little_meme/features/library/application/library_grid.dart';
 import 'package:little_meme/features/settings/application/settings_controller.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:visibility_detector/visibility_detector.dart';
 
 import 'font_test_fakes.dart';
 
@@ -33,15 +35,31 @@ List<Override> standardAppOverrides(
   SharedPreferences preferences, {
   int memeCount = 0,
   List<Meme> gridMemes = const [],
+  List<TagWithCount> tagSummaries = const [],
+  bool useRealGrid = false,
 }) => [
   sharedPreferencesProvider.overrideWithValue(preferences),
   appPathsProvider.overrideWithValue(testAppPaths()),
   memeCountProvider.overrideWithValue(AsyncData<int>(memeCount)),
   tagSummariesProvider.overrideWithValue(
-    const AsyncData<List<TagWithCount>>([]),
+    AsyncData<List<TagWithCount>>(tagSummaries),
   ),
-  // 网格与启动任务在 widget 测试中不走真实 DB / 文件 I/O。
-  libraryGridProvider.overrideWithValue(AsyncData<List<Meme>>(gridMemes)),
+  // 网格与启动任务在 widget 测试中不走真实 DB / 文件 I/O；网格数据固定为
+  // 注入列表，但 filter 跟随真实筛选状态，避免旧数据被误判过期。
+  // [useRealGrid] 时保留真实分页 provider（配合内存数据库注入）。
+  if (!useRealGrid)
+    libraryGridProvider.overrideWith((ref) {
+      final filter = ref.watch(
+        libraryFilterControllerProvider.select(
+          (state) => state.toMemeFilter(),
+        ),
+      );
+      return Stream.value(
+        LibraryGridData(memes: gridMemes, hasMore: false, filter: filter),
+      );
+    }),
+  if (!useRealGrid)
+    libraryResultCountProvider.overrideWithValue(AsyncData<int>(memeCount)),
   startupTasksProvider.overrideWithValue(_NoopStartupTasks()),
   ...fontTestOverrides(),
 ];
@@ -64,10 +82,14 @@ Future<SharedPreferences> pumpPrismApp(
   List<Override> extraOverrides = const [],
   int memeCount = 0,
   List<Meme> gridMemes = const [],
+  List<TagWithCount> tagSummaries = const [],
+  bool useRealGrid = false,
   Size? viewSize,
   bool settle = true,
 }) async {
   SharedPreferences.setMockInitialValues(initialValues);
+  // 可见性上报定时器置零：动图瓦片的 VisibilityDetector 不在收尾残留计时器。
+  VisibilityDetectorController.instance.updateInterval = Duration.zero;
   final preferences = await SharedPreferences.getInstance();
   if (viewSize != null) {
     tester.view.physicalSize = viewSize;
@@ -82,6 +104,8 @@ Future<SharedPreferences> pumpPrismApp(
           preferences,
           memeCount: memeCount,
           gridMemes: gridMemes,
+          tagSummaries: tagSummaries,
+          useRealGrid: useRealGrid,
         ),
         ...extraOverrides,
       ],

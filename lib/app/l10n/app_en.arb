@@ -169,7 +169,6 @@
   "importErrorDiskFull": "Not enough disk space",
   "importErrorDbError": "Failed to write to database",
   "importErrorUnknown": "Unknown error",
-  "importFiltersM3Hint": "Filters arrive in M3",
   "tagsTitle": "Tags",
   "tagsMerge": "Merge tags",
   "tagsCreate": "Create tag",
@@ -185,8 +184,6 @@
   },
   "tagsRename": "Rename",
   "tagsDelete": "Delete",
-  "tagsColor": "Color",
-  "tagsComingSoon": "Tag actions land in M3",
   "settingsTitle": "Settings",
   "settingsAppearance": "Appearance",
   "settingsTheme": "Theme",
@@ -301,5 +298,110 @@
   "uiShowMore": "Show more",
   "uiShowPassword": "Show password",
   "uiSort": "Sort",
-  "uiSubmit": "Submit"
+  "uiSubmit": "Submit",
+  "multiSelectCount": "{count} selected",
+  "@multiSelectCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "multiSelectTag": "Tags",
+  "memeActionCopy": "Copy",
+  "memeActionFavorite": "Favorite",
+  "memeActionUnfavorite": "Unfavorite",
+  "memeActionTag": "Tag",
+  "memeActionDelete": "Delete",
+  "memeSelectedSemantics": "Selected",
+  "memeBadgeAnimated": "Animated",
+  "memeBadgeFavorite": "Favorited",
+  "deleteConfirmTitle": "Delete {count} memes?",
+  "@deleteConfirmTitle": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "deleteConfirmBody": "The local files will also be deleted. This can't be undone.",
+  "deleteConfirmAction": "Delete",
+  "tagPanelTitle": "Add tags to {count} memes",
+  "@tagPanelTitle": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "tagPanelSearchHint": "Search or type a new tag name",
+  "tagPanelCreateItem": "Create tag \"{name}\"",
+  "@tagPanelCreateItem": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "tagPanelCreateConfirm": "Create tag \"{name}\"?",
+  "@tagPanelCreateConfirm": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "tagPanelStateNone": "Not included",
+  "tagPanelStatePartial": "Partially included",
+  "tagPanelStateIncluded": "Included",
+  "tagPanelRemoveMode": "Remove selected tags",
+  "tagPanelSuccess": "Tags updated",
+  "tagPanelNoTags": "No tags yet",
+  "tagsNameHint": "Tag name",
+  "tagsNameEmpty": "Name can't be empty",
+  "tagsNameTooLong": "Name can't exceed 64 characters",
+  "tagsNameDuplicate": "A tag with this name already exists",
+  "tagsChangeColor": "Change color",
+  "tagsDeleteConfirmTitle": "Delete tag \"{name}\"?",
+  "@tagsDeleteConfirmTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "tagsDeleteConfirmBody": "Only the tag is removed. Memes will not be deleted.",
+  "tagsRenameMergeConfirm": "This will merge into \"{target}\". The source tag will be deleted.",
+  "@tagsRenameMergeConfirm": {
+    "placeholders": {
+      "target": {
+        "type": "String"
+      }
+    }
+  },
+  "tagsMergeSourceLabel": "Source tag",
+  "tagsMergeTargetLabel": "Target tag",
+  "tagsMergeConfirm": "{count} memes will be merged into \"{target}\". The source tag will be deleted.",
+  "@tagsMergeConfirm": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "target": {
+        "type": "String"
+      }
+    }
+  },
+  "libraryRandomMeme": "Random meme",
+  "tagColorNone": "No color",
+  "tagColorOrange": "Warm orange",
+  "tagColorPink": "Sakura pink",
+  "tagColorBerry": "Berry red",
+  "tagColorAmber": "Amber",
+  "tagColorYellow": "Bright yellow",
+  "tagColorGreen": "Forest green",
+  "tagColorMint": "Mint",
+  "tagColorCyan": "Sky cyan",
+  "tagColorIris": "Iris",
+  "tagColorGraphite": "Graphite"
 }

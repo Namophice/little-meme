@@ -169,7 +169,6 @@
   "importErrorDiskFull": "磁盘空间不足",
   "importErrorDbError": "写入数据库失败",
   "importErrorUnknown": "未知错误",
-  "importFiltersM3Hint": "筛选将在 M3 上线",
   "tagsTitle": "标签管理",
   "tagsMerge": "合并标签",
   "tagsCreate": "新建标签",
@@ -185,8 +184,6 @@
   },
   "tagsRename": "重命名",
   "tagsDelete": "删除",
-  "tagsColor": "颜色",
-  "tagsComingSoon": "标签操作将在 M3 实现",
   "settingsTitle": "设置",
   "settingsAppearance": "外观",
   "settingsTheme": "主题",
@@ -301,5 +298,110 @@
   "uiShowMore": "展开",
   "uiShowPassword": "显示密码",
   "uiSort": "排序",
-  "uiSubmit": "提交"
+  "uiSubmit": "提交",
+  "multiSelectCount": "已选 {count} 张",
+  "@multiSelectCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "multiSelectTag": "标签",
+  "memeActionCopy": "复制",
+  "memeActionFavorite": "收藏",
+  "memeActionUnfavorite": "取消收藏",
+  "memeActionTag": "设标签",
+  "memeActionDelete": "删除",
+  "memeSelectedSemantics": "已选中",
+  "memeBadgeAnimated": "动图",
+  "memeBadgeFavorite": "已收藏",
+  "deleteConfirmTitle": "删除 {count} 张表情？",
+  "@deleteConfirmTitle": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "deleteConfirmBody": "将同时删除本地文件，不可恢复。",
+  "deleteConfirmAction": "删除",
+  "tagPanelTitle": "为 {count} 张表情添加标签",
+  "@tagPanelTitle": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "tagPanelSearchHint": "搜索或输入新标签名",
+  "tagPanelCreateItem": "创建标签「{name}」",
+  "@tagPanelCreateItem": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "tagPanelCreateConfirm": "创建标签「{name}」？",
+  "@tagPanelCreateConfirm": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "tagPanelStateNone": "未包含",
+  "tagPanelStatePartial": "部分已含",
+  "tagPanelStateIncluded": "已含",
+  "tagPanelRemoveMode": "移除选中标签",
+  "tagPanelSuccess": "已更新标签",
+  "tagPanelNoTags": "还没有标签",
+  "tagsNameHint": "标签名称",
+  "tagsNameEmpty": "名称不能为空",
+  "tagsNameTooLong": "名称不能超过 64 个字符",
+  "tagsNameDuplicate": "已存在同名标签",
+  "tagsChangeColor": "改颜色",
+  "tagsDeleteConfirmTitle": "删除标签「{name}」？",
+  "@tagsDeleteConfirmTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "tagsDeleteConfirmBody": "仅移除标签，表情不会被删除。",
+  "tagsRenameMergeConfirm": "将合并到「{target}」，源标签会被删除",
+  "@tagsRenameMergeConfirm": {
+    "placeholders": {
+      "target": {
+        "type": "String"
+      }
+    }
+  },
+  "tagsMergeSourceLabel": "源标签",
+  "tagsMergeTargetLabel": "目标标签",
+  "tagsMergeConfirm": "将把 {count} 张表情合并到「{target}」，源标签会被删除",
+  "@tagsMergeConfirm": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "target": {
+        "type": "String"
+      }
+    }
+  },
+  "libraryRandomMeme": "随机一张",
+  "tagColorNone": "无颜色",
+  "tagColorOrange": "暖橙",
+  "tagColorPink": "樱粉",
+  "tagColorBerry": "莓红",
+  "tagColorAmber": "琥珀",
+  "tagColorYellow": "明黄",
+  "tagColorGreen": "森绿",
+  "tagColorMint": "薄荷",
+  "tagColorCyan": "天青",
+  "tagColorIris": "鸢尾",
+  "tagColorGraphite": "石墨"
 }

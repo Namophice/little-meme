@@ -35,7 +35,9 @@ void main() {
     expect(find.textContaining('共 2 张'), findsOneWidget);
   });
 
-  testWidgets('筛选激活且库有内容时显示 M3 提示（Q48 → B）', (tester) async {
+  testWidgets('筛选激活时不再显示 M3 提示，计数随筛选口径（FR-M3-15）', (
+    tester,
+  ) async {
     await pumpPrismApp(
       tester,
       viewSize: const Size(1400, 900),
@@ -47,8 +49,9 @@ void main() {
     await tester.tap(find.text('收藏'));
     await tester.pumpAndSettle();
 
-    expect(find.text('筛选将在 M3 上线'), findsOneWidget);
+    expect(find.text('筛选将在 M3 上线'), findsNothing);
     expect(find.byType(MemeGrid), findsOneWidget);
+    expect(find.textContaining('筛选出 1 张'), findsOneWidget);
   });
 
   testWidgets('空库显示空状态而非网格', (tester) async {

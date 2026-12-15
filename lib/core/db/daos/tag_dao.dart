@@ -94,4 +94,70 @@ class TagDao extends DatabaseAccessor<AppDatabase> with _$TagDaoMixin {
       updates: {tags},
     );
   }
+
+  /// 重命名标签；同名冲突由上层确认后走 [mergeTags]（D-M3-11）。
+  Future<int> renameTag(int id, String name) {
+    return (update(tags)..where((table) => table.id.equals(id))).write(
+      TagsCompanion(name: Value(name)),
+    );
+  }
+
+  /// 设置标签颜色；NULL = 无颜色（D-M3-07）。
+  Future<void> setTagColor(int id, int? color) async {
+    await (update(tags)..where((table) => table.id.equals(id))).write(
+      TagsCompanion(color: Value(color)),
+    );
+  }
+
+  /// 合并标签：把 [sourceId] 的关联搬到 [targetId] 后删除源标签（单事务）。
+  /// 返回合并前源标签的关联数，供确认文案与提示。
+  Future<int> mergeTags(int sourceId, int targetId) {
+    return transaction(() async {
+      final sourceCountExp = memeTags.memeId.count();
+      final rows = await (selectOnly(memeTags)
+            ..addColumns([sourceCountExp])
+            ..where(memeTags.tagId.equals(sourceId)))
+          .get();
+      final sourceCount = rows.single.read(sourceCountExp) ?? 0;
+      await customUpdate(
+        'INSERT OR IGNORE INTO meme_tags (meme_id, tag_id) '
+        'SELECT meme_id, ? FROM meme_tags WHERE tag_id = ?',
+        variables: [Variable<int>(targetId), Variable<int>(sourceId)],
+        updates: {memeTags},
+      );
+      await deleteTag(sourceId);
+      return sourceCount;
+    });
+  }
+
+  /// 按名称精确匹配查找（A-M3-05）。
+  Future<Tag?> findByName(String name) {
+    return (select(tags)..where((table) => table.name.equals(name)))
+        .getSingleOrNull();
+  }
+
+  /// 选中表情命中各标签的数量，供批量标签面板三态计算。
+  Future<Map<int, int>> tagCountsForMemes(Iterable<int> memeIds) async {
+    final idList = memeIds.toList(growable: false);
+    if (idList.isEmpty) {
+      return const <int, int>{};
+    }
+    final count = memeTags.memeId.count();
+    final query = selectOnly(memeTags)
+      ..addColumns([memeTags.tagId, count])
+      ..where(memeTags.memeId.isIn(idList))
+      ..groupBy([memeTags.tagId]);
+    final rows = await query.get();
+    return {
+      for (final row in rows) row.read(memeTags.tagId)!: row.read(count) ?? 0,
+    };
+  }
+
+  /// 全部标签 id，供清理筛选状态里的悬空 id。
+  Future<List<int>> allTagIds() async {
+    final rows = await (selectOnly(tags)..addColumns([tags.id])).get();
+    return rows
+        .map((row) => row.read(tags.id)!)
+        .toList(growable: false);
+  }
 }

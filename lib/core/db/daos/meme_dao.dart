@@ -1,12 +1,13 @@
 import 'package:drift/drift.dart';
 
 import '../app_database.dart';
+import '../meme_filter.dart';
 import '../sort.dart';
 import '../tables.dart';
 
 part 'meme_dao.g.dart';
 
-@DriftAccessor(tables: [Memes])
+@DriftAccessor(tables: [Memes, MemeTags, Tags])
 class MemeDao extends DatabaseAccessor<AppDatabase> with _$MemeDaoMixin {
   MemeDao(super.db);
 
@@ -16,7 +17,7 @@ class MemeDao extends DatabaseAccessor<AppDatabase> with _$MemeDaoMixin {
     return query.map((row) => row.read(count) ?? 0).watchSingle();
   }
 
-  /// 分页读取表情；筛选查询在 M3 补全。
+  /// 分页读取表情（无筛选）；筛选查询见 [watchFilteredPage]。
   Future<List<Meme>> page({
     int limit = 60,
     int offset = 0,
@@ -82,5 +83,200 @@ class MemeDao extends DatabaseAccessor<AppDatabase> with _$MemeDaoMixin {
       return Future.value(0);
     }
     return (delete(memes)..where((table) => table.id.isIn(idList))).go();
+  }
+
+  /// 与 [watchFilteredPage] 相同 WHERE 条件的结果总数（§2.15）。
+  Stream<int> watchFilteredCount(MemeFilter filter) {
+    final query = _filteredQuery(
+      filter,
+      selectSql: 'COUNT(*) AS count',
+      includeOrderBy: false,
+    );
+    return customSelect(
+      query.sql,
+      variables: query.variables,
+      readsFrom: {memes, memeTags, tags},
+    ).watchSingle().map((row) => row.read<int>('count'));
+  }
+
+  /// 筛选后分页查询；标签并集 + 交集优先，随机排序用稳定种子（D-M3-08）。
+  Stream<List<Meme>> watchFilteredPage(
+    MemeFilter filter, {
+    int limit = 120,
+    int offset = 0,
+  }) {
+    final query = _filteredQuery(
+      filter,
+      selectSql: _memeColumnsSql,
+      limit: limit,
+      offset: offset,
+    );
+    return customSelect(
+      query.sql,
+      variables: query.variables,
+      readsFrom: {memes, memeTags, tags},
+    ).watch().map(
+      (rows) => rows.map((row) => memes.map(row.data)).toList(growable: false),
+    );
+  }
+
+  /// 从筛选后的完整结果集中随机取 1 张（D-M3-03，不限已加载页）。
+  Future<Meme?> pickRandom(MemeFilter filter) async {
+    final query = _filteredQuery(
+      filter,
+      selectSql: _memeColumnsSql,
+      randomPick: true,
+      limit: 1,
+    );
+    final rows = await customSelect(
+      query.sql,
+      variables: query.variables,
+      readsFrom: {memes, memeTags, tags},
+    ).get();
+    return rows.isEmpty ? null : memes.map(rows.single.data);
+  }
+
+  /// 收藏：仅对未收藏项写入 [nowMs]，保留首次收藏时间（D-M3-04）。
+  Future<void> favoriteByIds(Iterable<int> ids, int nowMs) async {
+    final idList = ids.toList(growable: false);
+    if (idList.isEmpty) {
+      return;
+    }
+    await customUpdate(
+      'UPDATE memes SET favorited_at = COALESCE(favorited_at, ?) '
+      'WHERE id IN (${_placeholders(idList.length)})',
+      variables: [Variable<int>(nowMs), ...idList.map(Variable<int>.new)],
+      updates: {memes},
+    );
+  }
+
+  /// 取消收藏：`favorited_at` 置 NULL。
+  Future<void> unfavoriteByIds(Iterable<int> ids) async {
+    final idList = ids.toList(growable: false);
+    if (idList.isEmpty) {
+      return;
+    }
+    await customUpdate(
+      'UPDATE memes SET favorited_at = NULL '
+      'WHERE id IN (${_placeholders(idList.length)})',
+      variables: idList.map(Variable<int>.new).toList(growable: false),
+      updates: {memes},
+    );
+  }
+
+  /// 按 id 读取（删除前取文件名等）。
+  Future<List<Meme>> findByIds(Iterable<int> ids) {
+    final idList = ids.toList(growable: false);
+    if (idList.isEmpty) {
+      return Future.value(const <Meme>[]);
+    }
+    return (select(memes)..where((table) => table.id.isIn(idList))).get();
+  }
+
+  /// `memes.*` 显式列清单，供自定义查询映射回 [Meme]。
+  static const String _memeColumnsSql =
+      'm.id AS id, m.file_name AS file_name, m.thumb_name AS thumb_name, '
+      'm.content_hash AS content_hash, m.format AS format, '
+      'm.is_animated AS is_animated, m.width AS width, m.height AS height, '
+      'm.byte_size AS byte_size, m.imported_at AS imported_at, '
+      'm.favorited_at AS favorited_at';
+
+  static String _placeholders(int count) => List.filled(count, '?').join(', ');
+
+  /// 转义 LIKE 通配符，关键词按纯子串匹配（A-M3-09）。
+  static String _escapeLike(String input) {
+    return input
+        .replaceAll(r'\', r'\\')
+        .replaceAll('%', r'\%')
+        .replaceAll('_', r'\_');
+  }
+
+  /// 把 [filter] 编译为 §2.15 的 SELECT/FROM/WHERE/ORDER 语句与位置变量。
+  ///
+  /// 计数与分页共用这一构造，避免两处条件漂移；变量顺序与占位符出现顺序
+  /// 一致（WITH 标签 id → WHERE 搜索 → ORDER 平局项 → LIMIT/OFFSET）。
+  ({String sql, List<Variable<Object>> variables}) _filteredQuery(
+    MemeFilter filter, {
+    required String selectSql,
+    bool includeOrderBy = true,
+    bool randomPick = false,
+    int? limit,
+    int? offset,
+  }) {
+    final tagIds = filter.tagIds.toList(growable: false);
+    final search = _escapeLike(filter.trimmedQuery);
+    final variables = <Variable<Object>>[];
+    final buffer = StringBuffer();
+
+    if (tagIds.isNotEmpty) {
+      // 标签并集：命中任一所选标签即入集；hit_count 供交集优先排序。
+      buffer.write(
+        'WITH matched AS (SELECT mt.meme_id AS meme_id, '
+        'COUNT(DISTINCT mt.tag_id) AS hit_count FROM meme_tags mt '
+        'WHERE mt.tag_id IN (${_placeholders(tagIds.length)}) '
+        'GROUP BY mt.meme_id) ',
+      );
+      variables.addAll(tagIds.map(Variable<int>.new));
+    }
+
+    buffer
+      ..write('SELECT $selectSql FROM memes m')
+      ..write(tagIds.isNotEmpty ? ' JOIN matched x ON x.meme_id = m.id' : '')
+      ..write(' WHERE 1 = 1');
+    if (filter.onlyFavorites) {
+      buffer.write(' AND m.favorited_at IS NOT NULL');
+    }
+    if (filter.onlyUntagged) {
+      buffer.write(
+        ' AND NOT EXISTS (SELECT 1 FROM meme_tags mt0 WHERE mt0.meme_id = m.id)',
+      );
+    }
+    if (search.isNotEmpty) {
+      buffer.write(
+        ' AND EXISTS (SELECT 1 FROM meme_tags mt1 JOIN tags t1 '
+        "ON t1.id = mt1.tag_id WHERE mt1.meme_id = m.id "
+        "AND t1.name LIKE ? ESCAPE '\\')",
+      );
+      variables.add(Variable<String>('%$search%'));
+    }
+
+    if (randomPick) {
+      buffer.write(' ORDER BY RANDOM()');
+    } else if (includeOrderBy) {
+      final terms = <String>[];
+      if (tagIds.isNotEmpty) {
+        // 交集优先：同时命中全部所选标签的排前，打平时按当前排序。
+        terms.add('(x.hit_count = ?) DESC');
+        variables.add(Variable<int>(tagIds.length));
+      }
+      switch (filter.sort) {
+        case MemeSort.newest:
+          terms
+            ..add('m.imported_at DESC')
+            ..add('m.id DESC');
+        case MemeSort.oldest:
+          terms
+            ..add('m.imported_at ASC')
+            ..add('m.id ASC');
+        case MemeSort.random:
+          // 确定性种子表达式：同种子翻页稳定、不重复不遗漏。
+          terms
+            ..add('((m.id * 1103515245 + ?) & 2147483647)')
+            ..add('m.id ASC');
+          variables.add(Variable<int>(filter.randomSeed));
+      }
+      buffer.write(' ORDER BY ${terms.join(', ')}');
+    }
+
+    if (limit != null) {
+      buffer.write(' LIMIT ?');
+      variables.add(Variable<int>(limit));
+      if (offset != null) {
+        buffer.write(' OFFSET ?');
+        variables.add(Variable<int>(offset));
+      }
+    }
+
+    return (sql: buffer.toString(), variables: variables);
   }
 }

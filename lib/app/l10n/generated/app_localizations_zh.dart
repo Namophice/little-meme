@@ -234,9 +234,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get importErrorUnknown => '未知错误';
 
   @override
-  String get importFiltersM3Hint => '筛选将在 M3 上线';
-
-  @override
   String get tagsTitle => '标签管理';
 
   @override
@@ -261,12 +258,6 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get tagsDelete => '删除';
-
-  @override
-  String get tagsColor => '颜色';
-
-  @override
-  String get tagsComingSoon => '标签操作将在 M3 实现';
 
   @override
   String get settingsTitle => '设置';
@@ -593,4 +584,158 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get uiSubmit => '提交';
+
+  @override
+  String multiSelectCount(int count) {
+    return '已选 $count 张';
+  }
+
+  @override
+  String get multiSelectTag => '标签';
+
+  @override
+  String get memeActionCopy => '复制';
+
+  @override
+  String get memeActionFavorite => '收藏';
+
+  @override
+  String get memeActionUnfavorite => '取消收藏';
+
+  @override
+  String get memeActionTag => '设标签';
+
+  @override
+  String get memeActionDelete => '删除';
+
+  @override
+  String get memeSelectedSemantics => '已选中';
+
+  @override
+  String get memeBadgeAnimated => '动图';
+
+  @override
+  String get memeBadgeFavorite => '已收藏';
+
+  @override
+  String deleteConfirmTitle(int count) {
+    return '删除 $count 张表情？';
+  }
+
+  @override
+  String get deleteConfirmBody => '将同时删除本地文件，不可恢复。';
+
+  @override
+  String get deleteConfirmAction => '删除';
+
+  @override
+  String tagPanelTitle(int count) {
+    return '为 $count 张表情添加标签';
+  }
+
+  @override
+  String get tagPanelSearchHint => '搜索或输入新标签名';
+
+  @override
+  String tagPanelCreateItem(String name) {
+    return '创建标签「$name」';
+  }
+
+  @override
+  String tagPanelCreateConfirm(String name) {
+    return '创建标签「$name」？';
+  }
+
+  @override
+  String get tagPanelStateNone => '未包含';
+
+  @override
+  String get tagPanelStatePartial => '部分已含';
+
+  @override
+  String get tagPanelStateIncluded => '已含';
+
+  @override
+  String get tagPanelRemoveMode => '移除选中标签';
+
+  @override
+  String get tagPanelSuccess => '已更新标签';
+
+  @override
+  String get tagPanelNoTags => '还没有标签';
+
+  @override
+  String get tagsNameHint => '标签名称';
+
+  @override
+  String get tagsNameEmpty => '名称不能为空';
+
+  @override
+  String get tagsNameTooLong => '名称不能超过 64 个字符';
+
+  @override
+  String get tagsNameDuplicate => '已存在同名标签';
+
+  @override
+  String get tagsChangeColor => '改颜色';
+
+  @override
+  String tagsDeleteConfirmTitle(String name) {
+    return '删除标签「$name」？';
+  }
+
+  @override
+  String get tagsDeleteConfirmBody => '仅移除标签，表情不会被删除。';
+
+  @override
+  String tagsRenameMergeConfirm(String target) {
+    return '将合并到「$target」，源标签会被删除';
+  }
+
+  @override
+  String get tagsMergeSourceLabel => '源标签';
+
+  @override
+  String get tagsMergeTargetLabel => '目标标签';
+
+  @override
+  String tagsMergeConfirm(int count, String target) {
+    return '将把 $count 张表情合并到「$target」，源标签会被删除';
+  }
+
+  @override
+  String get libraryRandomMeme => '随机一张';
+
+  @override
+  String get tagColorNone => '无颜色';
+
+  @override
+  String get tagColorOrange => '暖橙';
+
+  @override
+  String get tagColorPink => '樱粉';
+
+  @override
+  String get tagColorBerry => '莓红';
+
+  @override
+  String get tagColorAmber => '琥珀';
+
+  @override
+  String get tagColorYellow => '明黄';
+
+  @override
+  String get tagColorGreen => '森绿';
+
+  @override
+  String get tagColorMint => '薄荷';
+
+  @override
+  String get tagColorCyan => '天青';
+
+  @override
+  String get tagColorIris => '鸢尾';
+
+  @override
+  String get tagColorGraphite => '石墨';
 }
