@@ -172,6 +172,7 @@
   "tagsTitle": "标签管理",
   "tagsMerge": "合并标签",
   "tagsCreate": "新建标签",
+  "tagsActionsTooltip": "标签操作",
   "tagsEmptyTitle": "还没有标签",
   "tagsEmptyBody": "选中表情后批量打标签，标签会显示在这里。",
   "tagsCount": "{count} 张",

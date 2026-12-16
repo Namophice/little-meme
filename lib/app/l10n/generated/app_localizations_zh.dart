@@ -243,6 +243,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get tagsCreate => '新建标签';
 
   @override
+  String get tagsActionsTooltip => '标签操作';
+
+  @override
   String get tagsEmptyTitle => '还没有标签';
 
   @override

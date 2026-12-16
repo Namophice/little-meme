@@ -172,6 +172,7 @@
   "tagsTitle": "Tags",
   "tagsMerge": "Merge tags",
   "tagsCreate": "Create tag",
+  "tagsActionsTooltip": "Tag actions",
   "tagsEmptyTitle": "No tags yet",
   "tagsEmptyBody": "Tag memes in bulk and they will show up here.",
   "tagsCount": "{count} items",

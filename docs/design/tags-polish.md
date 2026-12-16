@@ -1,6 +1,6 @@
 # LittleMeme 标签管理页视觉优化专题设计
 
-> 日期：2026-12-16 · 状态：**待实施（澄清完成，Q-TP01 / Q-TP02 已确认）** · 来源：用户新需求（2 条）
+> 日期：2026-12-16 · 状态：**已实施（2026-12-16，实施记录见 §10；遗留双端人工目检）** · 来源：用户新需求（2 条）
 > 关联：`requirements.md`（Q76–Q77 / D-041）、`ui-design.md`（§4.5）、`library-organize.md`（§2.8）、`library-polish.md`（D-L03 / D-L04）
 > 编号：FR-TP（需求）、Q-TP（待确认）、D-TP（决策）、T-TP（实施拆分）、AC-TP（验收）、A-TP（假设）、R-TP（风险）
 
@@ -138,8 +138,8 @@
 
 | 编号 | 需求 | 优先级 | 来源 | 验收标准 | 状态 |
 | ---- | ---- | ---- | ---- | ---- | ---- |
-| FR-TP01 | 修复标签管理页标题与内容区域重叠：移除独立标题，页面头改为工具条，内容区独立滚动 | P0 | 用户口述 2026-12-16（问题 1） | Given 打开标签管理页（桌面 / 移动），When 滚动内容区，Then 页面头与 chip 流在任何滚动位置均不重叠、无空白标题占位；侧栏 / dock 导航文案保留；读屏可读到「标签管理」 | 已确认（Q-TP01=A → D-TP01） |
-| FR-TP02 | 标签展示改为颜色胶囊 chip 流式排布，含色点、名称与计数徽标；单击 / 右键打开操作菜单 | P0 | 用户口述 2026-12-16（问题 2） | Given 标签管理页有 N 个标签，Then 标签以胶囊 chip 自动换行展示、按关联数倒序；chip 符合 §2.2 样式与状态规格；单击（右键）弹出改颜色 / 重命名 / 删除菜单，功能语义与原实现一致 | 已确认（Q-TP02=A → D-TP02 / D-TP03） |
+| FR-TP01 | 修复标签管理页标题与内容区域重叠：移除独立标题，页面头改为工具条，内容区独立滚动 | P0 | 用户口述 2026-12-16（问题 1） | Given 打开标签管理页（桌面 / 移动），When 滚动内容区，Then 页面头与 chip 流在任何滚动位置均不重叠、无空白标题占位；侧栏 / dock 导航文案保留；读屏可读到「标签管理」 | 已实施（2026-12-16，Q-TP01=A → D-TP01） |
+| FR-TP02 | 标签展示改为颜色胶囊 chip 流式排布，含色点、名称与计数徽标；单击 / 右键打开操作菜单 | P0 | 用户口述 2026-12-16（问题 2） | Given 标签管理页有 N 个标签，Then 标签以胶囊 chip 自动换行展示、按关联数倒序；chip 符合 §2.2 样式与状态规格；单击（右键）弹出改颜色 / 重命名 / 删除菜单，功能语义与原实现一致 | 已实施（2026-12-16，Q-TP02=A → D-TP02 / D-TP03） |
 
 > 状态词统一：`已确认` / `待确认` / `已实施` / `已归档`。
 
@@ -216,4 +216,16 @@
 
 ## 10. 实施记录
 
-（待实施后回写：T-TP01–04 完成情况、`flutter analyze` / `flutter test` 结果、双端目检结论、与 §2 规格的实现偏差映射、`library-organize.md` §2.8「列表项」行的回写。）
+**2026-12-16 · T-TP01–04 已实施**（按实施计划阶段 A–E 全部完成）：
+
+- **T-TP01 页面头重构**：`tags_page.dart` 改零高度顶栏（`EmptyScaffoldBar`）+ 页内 `SafeArea` + `Column[工具条, Expanded(内容)]`，工具条固定、内容区独立滚动，结构性消除重叠；移除可见页面标题，保留不可见语义标题（`tags_page_heading`，header + namesRoute）；工具条右侧「新建标签」「合并标签」（key：`tags_toolbar` / `tags_create_button` / `tags_merge_button`），桌面 `TextButton` + D-L04 描边（1 px + 控件圆角 12），窄屏 / 移动（`ViewScope.isMobileOf`，< 840）`IconButton` + tooltip（新建复用加号 glyph、合并新增自绘 `appMergeGlyph`）；合并按钮 < 2 标签禁用不变；边距桌面 24 / 移动 16，chip 流从工具条下方 12 px 起排。
+- **T-TP02 chip 流式列表**：新增 `lib/features/tags/presentation/tag_chip.dart`（`TagChip`，含 `fillFor` / `outlineFor` 配色静态辅助供对比度单测）；`Wrap`（spacing 10；runSpacing 桌面 8 / 移动 0，移动 chip 上下 4 px 热区 padding 抵消）随内容区整体滚动；chip = tint 底（color 14%，悬停 20%，叠加 `surfaceContainerLowest`）+ 1 px 描边（color 70% / 无色 `outlineVariant`，悬停一律 `primary`）+ 8 px 色点 + 名称（`onSurface` Medium 500、单行省略、maxWidth 220）+ 计数徽标（高 18 胶囊、`SurfaceLevel.inset` 表面底、caption2 Medium 等宽、`onSurfaceVariant`）；可视高度桌面 32 / 移动 36（移动触控热区 ≥ 44）；按下缩放 0.97；焦点环 2 px `primary` 外环（prism `focusRingSide(standsOff: true)` 围绕胶囊绘制）；内容区整体淡入 150 ms；排序与 count = 0 口径不变。
+- **T-TP03 交互接线**：单击 chip 弹操作菜单（改颜色 / 重命名 / 删除），桌面右键 `ContextMenuRegion` 等价菜单；移除行内「更多」按钮；chip 语义「标签 猫，128 张」（`multiSelectTag` + 名称 + `tagsCount` 复用现有键，button + tap）；桌面 chip tooltip「标签操作」；新增 ARB 键 `tagsActionsTooltip`（zh「标签操作」/ en "Tag actions"），`flutter gen-l10n` 更新生成物。
+- **T-TP04 验收**：`flutter analyze` 干净；`flutter test` 326 过 / 3 挂——3 挂均为 `tmp_golden_test` 基线缺失（`Could not be compared against non-existent file`，历史已知问题，与本次无关）；新增 `test/tags/tags_polish_test.dart` 6 条（语义标题 / 几何不重叠 / chip 流式与样式 / 单击菜单 + 改色即存 / 移动端图标按钮与热区 / 8 预设 × 明暗对比度）；`test/tags/tags_page_test.dart` 四条既有流程不改即通过；`test/app_smoke_test.dart`、`test/shell/navigation_test.dart` 不受影响；删除临时探针 `test/tmp_overlap_probe_test.dart`。**浅 / 深 × 桌面 / 移动人工目检待补**（自动化已覆盖几何、状态与对比度口径）。
+- **与 §2 规格的实现偏差映射**：
+  1. §2.3「移动为底部 sheet」→ 实现为浮动对话框（`showFloatingDialog` + `AlertDialog` 三项菜单）：lib 内无底部 / 侧边 sheet 帮助函数，`showFloatingDialog` 是唯一浮层入口；菜单项与功能语义与 §2.8 完全一致。
+  2. §2.3 语义播报结构：prism Tooltip 与 `ContextMenuRegion` 手势注解形成 chip 根部节点，`label`「标签 猫」/ `value`「128 张」/ button 在其内一层节点，读屏逐项播报内容与规格一致。
+  3. §2.2 名称 / 徽标字重按规格「Medium（500）」实现（实施计划稿写 emphasized 600，以本设计为准）。
+  4. §2.1 窄屏按钮口径：840–1080 图标轨档按「桌面」处理（文字按钮），图标按钮限 < 840（A-TP05 双端口径）。
+  5. §1.2 允许的例外：新增 ARB 键 1 个 `tagsActionsTooltip`。
+- **文档回写**：本节；`library-organize.md` §2.8 页面结构与「列表项」行改指本专题；`README.md` 索引状态改「已实施」；`进展.md` 当前阶段与本轮产出更新；`ui-design.md` §4.5 已先行指向本专题，无需再改。

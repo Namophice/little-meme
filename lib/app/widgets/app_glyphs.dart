@@ -46,3 +46,22 @@ const appTagGlyph = Glyph([
     ], closed: true),
     GlyphCircle(8, 8.5, 1.5, role: GlyphRole.detail),
 ]);
+
+/// 合并：两条路径汇入一条带箭头的主线，供「合并标签」窄屏图标使用
+/// （`Glyphs.*` 无对应形状，按导航图标同款路径画法自绘）。
+const appMergeGlyph = Glyph([
+    GlyphPolyline([
+        GlyphVertex(4, 5.5),
+        GlyphVertex(11, 12.5),
+        GlyphVertex(4, 19.5),
+    ], role: GlyphRole.line),
+    GlyphPolyline([
+        GlyphVertex(11, 12.5),
+        GlyphVertex(20, 12.5),
+    ], role: GlyphRole.line),
+    GlyphPolyline([
+        GlyphVertex(16.5, 9),
+        GlyphVertex(20, 12.5),
+        GlyphVertex(16.5, 16),
+    ], role: GlyphRole.line),
+]);

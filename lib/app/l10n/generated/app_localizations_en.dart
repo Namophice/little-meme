@@ -250,6 +250,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get tagsCreate => 'Create tag';
 
   @override
+  String get tagsActionsTooltip => 'Tag actions';
+
+  @override
   String get tagsEmptyTitle => 'No tags yet';
 
   @override

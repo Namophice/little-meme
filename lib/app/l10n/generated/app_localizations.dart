@@ -509,6 +509,12 @@ abstract class AppLocalizations {
   /// **'新建标签'**
   String get tagsCreate;
 
+  /// No description provided for @tagsActionsTooltip.
+  ///
+  /// In zh, this message translates to:
+  /// **'标签操作'**
+  String get tagsActionsTooltip;
+
   /// No description provided for @tagsEmptyTitle.
   ///
   /// In zh, this message translates to:
