@@ -398,7 +398,7 @@ lib/app/
 | 项 | 设计 | 实施 | 说明 |
 | ---- | ---- | ---- | ---- |
 | D2 | 桌面分组侧栏考虑复用 `NavigationSidebar` | 自建 `shell/grouped_sidebar.dart`；`NavigationSidebar` 仅用于 840–1080 图标轨 | 侧栏需承载可折叠标签分组，`NavigationSidebar` 只有扁平日导航 |
-| D3 | 导入作为导航项 | 导入是动作项：调 `showImportOptionsSheet`，不切换页面段 | 避免为空页面造路由 |
+| D3 | 导入作为导航项 | 导入是动作项：调 `showImportOptionsSheet`，不切换页面段（2026-12-17 起改为直接打开系统选择器，来源弹层下线，见 `interaction-refine.md`） | 避免为空页面造路由 |
 | D-V09 | 侧栏折叠状态本期内存态 | 布尔键 `settings.sidebar_tags_collapsed` 持久化 | 用户确认持久化 |
 | D-V10 | 前景色用 `estimateBrightnessForColor` 判断 | 直接比较黑/白与主色对比度取高者 | 实测 estimate 固定阈值对暖橙误判白字（3.17:1）；直接比较保证较优者恒 ≥4.58:1 |
 | 文件结构 | §14.2 规划 `theme_preference.dart`、`theme_providers.dart`、`ui/icons.dart`、`surfaces.dart` | 主题色并入 `AppSettings`/`SettingsController`（D1）；图标集直接复用 `prism_ui` `Glyphs.*` + 自绘 4 个导航 Glyph | 无独立 ThemeController；避免重复造轮 |
@@ -410,9 +410,9 @@ lib/app/
 
 ### 15.1 分层与职责
 
-- **数据层**（`lib/core/db/daos/`）：`MemeDao` 新增筛选计数 / 筛选分页 / 随机抽取 / 收藏 / 按 id 查询；`TagDao` 新增重命名 / 改色 / 合并事务；删除表情由应用层事务包裹 `deleteByIds` + `purgeEmptyTags`。不依赖 features。
+- **数据层**（`lib/core/db/daos/`）：`MemeDao` 新增筛选计数 / 筛选分页 / 随机抽取 / 收藏 / 按 id 查询；`TagDao` 新增重命名 / 改色 / 合并事务（改色入口已由 `interaction-refine.md` 取消，颜色改程序随机生成）；删除表情由应用层事务包裹 `deleteByIds` + `purgeEmptyTags`。不依赖 features。
 - **应用层**（`lib/features/library/application/`）：`LibraryFilterController`（筛选与搜索状态、随机种子）、`LibrarySelectionController`（多选选中集与锚点）、`libraryGridProvider`（筛选 + 分页 provider）、`MemeActionsController`（收藏 / 取消收藏 / 批量标签 / 删除 / 随机抽取）。
-- **应用层**（`lib/features/tags/application/`）：`TagManagementController`（新建 / 改色 / 重命名合并 / 删除 / 显式合并，并与库页筛选选中集联动）。
+- **应用层**（`lib/features/tags/application/`）：`TagManagementController`（新建 / 改色 / 重命名合并 / 删除 / 显式合并，并与库页筛选选中集联动；改色入口已由 `interaction-refine.md` 取消，新建改为自动随机赋色）。
 - **表现层**：`library_page.dart`（工具条、计数、快捷键、返回键）、`meme_grid.dart`（多选、角标、悬停快捷条、右键菜单、动图播放、分页触发）、多选操作条、批量标签面板、`tags_page.dart`。
 - **平台能力**：随机抽一张与瓦片点击复用既有 `PlatformServices.copyImage`（不新增平台分支）。
 

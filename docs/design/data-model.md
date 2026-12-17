@@ -191,7 +191,7 @@ WHERE NOT EXISTS (SELECT 1 FROM meme_tags mt WHERE mt.tag_id = tags.id);
 - **随机抽一张**：同筛选条件 `ORDER BY RANDOM() LIMIT 1`，跨完整结果集（不限于已加载页）。
 - **收藏写入**：收藏 `UPDATE memes SET favorited_at = COALESCE(favorited_at, :now) WHERE id IN (...)`（保留首次收藏时间）；取消 `SET favorited_at = NULL`；常规排序不按收藏置顶（Q-M3-04）。
 - **删除表情**：事务内 `DELETE FROM memes WHERE id IN (...)`（`meme_tags` 级联）→ 清理空标签；事务提交后尽力删除原图与缩略图文件。
-- **标签颜色**：`tags.color` 仅允许固定 10 色预设 ARGB 或 `NULL`（无颜色），不随主题变化；色值定义在 `features/tags/domain/tag_colors.dart`。
+- **标签颜色**（2026-12-17 修订，见 [interaction-refine.md](./interaction-refine.md) §2.2 / §10）：`tags.color` 语义改为每个标签必有一个程序按色相随机生成的 ARGB 颜色，不再限制固定 10 色预设、不再存在 `NULL`（无颜色）；不随主题变化。创建时生成并持久化；存量标签升级后一次性全量重随机并记录完成标记（具体字段约束 / 迁移实现交数据建模 / 实施评估）。
 - **标签重名判定**：去首尾空白后按 schema v1 `UNIQUE` 精确匹配（不新增 `COLLATE NOCASE` 迁移）；重命名遇到已存在名称走合并（见 §4.5）。
 
 ## 5. 缩略图规格
