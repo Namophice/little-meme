@@ -767,18 +767,6 @@ abstract class AppLocalizations {
   /// **'数据目录'**
   String get settingsDataDirectory;
 
-  /// No description provided for @settingsOpenDirectory.
-  ///
-  /// In zh, this message translates to:
-  /// **'打开目录'**
-  String get settingsOpenDirectory;
-
-  /// No description provided for @settingsOpenDirectoryComingSoon.
-  ///
-  /// In zh, this message translates to:
-  /// **'打开目录将在 M5 实现'**
-  String get settingsOpenDirectoryComingSoon;
-
   /// No description provided for @settingsHelp.
   ///
   /// In zh, this message translates to:
@@ -994,6 +982,18 @@ abstract class AppLocalizations {
   /// In zh, this message translates to:
   /// **'源代码'**
   String get settingsSourceCode;
+
+  /// No description provided for @settingsCheckForUpdates.
+  ///
+  /// In zh, this message translates to:
+  /// **'检查新版本'**
+  String get settingsCheckForUpdates;
+
+  /// No description provided for @settingsCheckForUpdatesFailed.
+  ///
+  /// In zh, this message translates to:
+  /// **'无法打开 Releases 页面'**
+  String get settingsCheckForUpdatesFailed;
 
   /// No description provided for @settingsLicense.
   ///

@@ -222,8 +222,6 @@
   "settingsCloseToTrayHint": "Keeps running in the tray; quit from the tray menu",
   "settingsData": "Data",
   "settingsDataDirectory": "Data directory",
-  "settingsOpenDirectory": "Open directory",
-  "settingsOpenDirectoryComingSoon": "Opening the directory lands in M5",
   "settingsHelp": "Help",
   "settingsReplayOnboarding": "Replay onboarding",
   "settingsLanguageFonts": "Language & font",
@@ -267,6 +265,8 @@
     }
   },
   "settingsSourceCode": "Source code",
+  "settingsCheckForUpdates": "Check for updates",
+  "settingsCheckForUpdatesFailed": "Couldn't open the releases page",
   "settingsLicense": "License",
   "settingsLicenseValue": "GNU General Public License v3.0",
   "onboardingSkip": "Skip",

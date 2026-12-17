@@ -16,7 +16,7 @@ sealed class ImportSource {
   bool get isDirectory => this is DirectoryImportSource;
 }
 
-/// 目录来源（Windows 完整支持；Android 目录导入延期，D-035）。
+/// 目录来源（仅桌面端提供；Android 不提供目录导入，D-043）。
 final class DirectoryImportSource extends ImportSource {
   const DirectoryImportSource(this.path);
 

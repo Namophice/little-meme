@@ -222,8 +222,6 @@
   "settingsCloseToTrayHint": "关闭后仍在托盘运行，可从托盘菜单退出",
   "settingsData": "数据",
   "settingsDataDirectory": "数据目录",
-  "settingsOpenDirectory": "打开目录",
-  "settingsOpenDirectoryComingSoon": "打开目录将在 M5 实现",
   "settingsHelp": "帮助",
   "settingsReplayOnboarding": "重新查看引导",
   "settingsLanguageFonts": "语言与字体",
@@ -267,6 +265,8 @@
     }
   },
   "settingsSourceCode": "源代码",
+  "settingsCheckForUpdates": "检查新版本",
+  "settingsCheckForUpdatesFailed": "无法打开 Releases 页面",
   "settingsLicense": "开源许可证",
   "settingsLicenseValue": "GNU General Public License v3.0",
   "onboardingSkip": "跳过",

@@ -384,13 +384,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settingsDataDirectory => 'Data directory';
 
   @override
-  String get settingsOpenDirectory => 'Open directory';
-
-  @override
-  String get settingsOpenDirectoryComingSoon =>
-      'Opening the directory lands in M5';
-
-  @override
   String get settingsHelp => 'Help';
 
   @override
@@ -504,6 +497,13 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get settingsSourceCode => 'Source code';
+
+  @override
+  String get settingsCheckForUpdates => 'Check for updates';
+
+  @override
+  String get settingsCheckForUpdatesFailed =>
+      'Couldn\'t open the releases page';
 
   @override
   String get settingsLicense => 'License';

@@ -17,7 +17,7 @@ final class SystemFilePickerService implements FilePickerService {
 
   @override
   Future<String?> pickDirectory() {
-    // Android 目录导入延期（D-035），调用方在 Android 隐藏该入口。
+    // Android 不提供目录导入（D-043），调用方在 Android 隐藏该入口。
     return FilePicker.getDirectoryPath(
       dialogTitle: '选择要导入的文件夹',
       lockParentWindow: true,

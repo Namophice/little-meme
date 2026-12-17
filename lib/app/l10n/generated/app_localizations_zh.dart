@@ -374,12 +374,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get settingsDataDirectory => '数据目录';
 
   @override
-  String get settingsOpenDirectory => '打开目录';
-
-  @override
-  String get settingsOpenDirectoryComingSoon => '打开目录将在 M5 实现';
-
-  @override
   String get settingsHelp => '帮助';
 
   @override
@@ -488,6 +482,12 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get settingsSourceCode => '源代码';
+
+  @override
+  String get settingsCheckForUpdates => '检查新版本';
+
+  @override
+  String get settingsCheckForUpdatesFailed => '无法打开 Releases 页面';
 
   @override
   String get settingsLicense => '开源许可证';

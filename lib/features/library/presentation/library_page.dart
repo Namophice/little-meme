@@ -584,7 +584,7 @@ class _LibraryPageState extends ConsumerState<LibraryPage> {
     return count.when(
       data: (total) {
         if (total == 0) {
-          // 目录导入入口仅桌面（D-035 / A-IR03）；筛选无结果态不提供。
+          // 目录导入入口仅桌面（D-043 / A-IR03）；筛选无结果态不提供。
           final showFolderAction = !_hasActiveFilters &&
               defaultTargetPlatform != TargetPlatform.android;
           return EmptyState(

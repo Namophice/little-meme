@@ -11,6 +11,7 @@ import '../../../app/l10n/generated/app_localizations.dart';
 import '../../../core/db/sort.dart';
 import '../../../core/fonts/font_family_info.dart';
 import '../../../core/storage/storage_providers.dart';
+import '../../../platform/url_launcher_service.dart';
 import '../../common/widgets/font_picker_dialog.dart';
 import '../../common/widgets/font_ui_helpers.dart';
 import '../../takeout/application/hotkey_controller.dart';
@@ -150,13 +151,6 @@ class SettingsPage extends ConsumerWidget {
                 title: l10n.settingsDataDirectory,
                 subtitle: paths.root.path,
               ),
-              _SettingsRow(
-                title: l10n.settingsOpenDirectory,
-                onTap: () => _showBanner(
-                  context,
-                  l10n.settingsOpenDirectoryComingSoon,
-                ),
-              ),
             ],
           ),
           _SettingsSection(
@@ -175,6 +169,10 @@ class SettingsPage extends ConsumerWidget {
               _SettingsRow(
                 title: l10n.settingsVersion(AppInfo.version),
                 subtitle: AppInfo.sourceUrl,
+              ),
+              _SettingsRow(
+                title: l10n.settingsCheckForUpdates,
+                onTap: () => unawaited(_openReleasesPage(context, ref)),
               ),
               _SettingsRow(
                 title: l10n.settingsLicense,
@@ -275,6 +273,22 @@ class SettingsPage extends ConsumerWidget {
     BannerLevel? level,
   }) {
     BannerHost.maybeOf(context)?.show(message, level: level ?? BannerLevel.info);
+  }
+
+  /// 检查新版本（T-CL04）：打开 GitHub Releases 页；打不开时轻提示，
+  /// 不联网查询版本号、不做应用内更新。
+  Future<void> _openReleasesPage(BuildContext context, WidgetRef ref) async {
+    final opened = await ref
+        .read(urlLauncherServiceProvider)
+        .openExternal(Uri.parse(AppInfo.releasesUrl));
+    if (!context.mounted || opened) {
+      return;
+    }
+    _showBanner(
+      context,
+      AppLocalizations.of(context).settingsCheckForUpdatesFailed,
+      level: BannerLevel.error,
+    );
   }
 
   String _currentFontLabel(BuildContext context, WidgetRef ref) {
