@@ -1,5 +1,7 @@
 import 'dart:io';
 
+import 'package:flutter/foundation.dart'
+    show debugDefaultTargetPlatformOverride, TargetPlatform;
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:little_meme/core/db/app_database.dart' show Meme;
@@ -163,5 +165,29 @@ void main() {
       ),
       findsOneWidget,
     );
+  });
+
+  testWidgets('空库空态桌面提供「从目录导入」次按钮（AC-IR02）', (
+    tester,
+  ) async {
+    debugDefaultTargetPlatformOverride = TargetPlatform.windows;
+    addTearDown(() => debugDefaultTargetPlatformOverride = null);
+    await pumpPrismApp(tester, viewSize: const Size(1400, 900));
+
+    expect(find.text('还没有表情'), findsOneWidget);
+    expect(
+      find.descendant(
+        of: find.byType(EmptyState),
+        matching: find.text('从目录导入'),
+      ),
+      findsOneWidget,
+    );
+  });
+
+  testWidgets('空库空态 Android 不显示目录入口（AC-IR02）', (tester) async {
+    await pumpPrismApp(tester, viewSize: const Size(400, 800));
+
+    expect(find.text('还没有表情'), findsOneWidget);
+    expect(find.text('从目录导入'), findsNothing);
   });
 }

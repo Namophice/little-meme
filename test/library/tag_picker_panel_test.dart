@@ -149,6 +149,11 @@ void main() {
         expect(_inPanel(find.text('沙雕')), findsOneWidget);
         expect(_inPanel(find.text('猫')), findsOneWidget);
 
+        // 胶囊结构断言（interaction-refine §2.3）：按 key 定位三个胶囊。
+        for (final id in [ids.none, ids.partial, ids.included]) {
+            expect(find.byKey(ValueKey('tag_pill_$id')), findsOneWidget);
+        }
+
         // 追加模式：点「未包含」标记待追加，确定后单事务提交。
         await tester.tap(_inPanel(find.text('沙雕')));
         await tester.pump();

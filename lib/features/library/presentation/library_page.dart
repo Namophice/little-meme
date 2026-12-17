@@ -1,5 +1,7 @@
 import 'dart:async';
 
+import 'package:flutter/foundation.dart'
+    show defaultTargetPlatform, TargetPlatform;
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -107,6 +109,18 @@ class _LibraryPageState extends ConsumerState<LibraryPage> {
 
   Future<void> _handleImport() async {
     final result = await pickSourceAndShowWizard(context, ref);
+    if (!mounted || result != ImportWizardResult.viewLibrary) {
+      return;
+    }
+    // 最新导入优先，保证刚入库的内容立即可见（AC-IM-08）。
+    ref
+        .read(libraryFilterControllerProvider.notifier)
+        .setSort(MemeSort.newest);
+  }
+
+  /// 空库空态「从目录导入」（仅桌面，interaction-refine §2.1）。
+  Future<void> _handleImportFromFolder() async {
+    final result = await pickFolderAndShowWizard(context, ref);
     if (!mounted || result != ImportWizardResult.viewLibrary) {
       return;
     }
@@ -570,6 +584,9 @@ class _LibraryPageState extends ConsumerState<LibraryPage> {
     return count.when(
       data: (total) {
         if (total == 0) {
+          // 目录导入入口仅桌面（D-035 / A-IR03）；筛选无结果态不提供。
+          final showFolderAction = !_hasActiveFilters &&
+              defaultTargetPlatform != TargetPlatform.android;
           return EmptyState(
             icon: _hasActiveFilters
                 ? Glyphs.search
@@ -587,6 +604,8 @@ class _LibraryPageState extends ConsumerState<LibraryPage> {
                 ? Glyphs.close
                 : AppNavigationItem.importAction.glyph,
             onAction: _hasActiveFilters ? _clearFilters : _handleImport,
+            secondaryActionLabel: showFolderAction ? l10n.importFromFolder : null,
+            onSecondaryAction: showFolderAction ? _handleImportFromFolder : null,
           );
         }
         return _buildGrid(context, l10n);

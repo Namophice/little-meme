@@ -7,16 +7,16 @@ import '../application/import_controller.dart';
 import '../domain/import_models.dart';
 import '../domain/import_source.dart';
 import 'import_confirm_view.dart';
-import 'import_options_sheet.dart';
 import 'import_progress_view.dart';
 import 'import_result_view.dart';
 
 /// 向导关闭方式（设计 D-P03：关闭 = 最小化，不取消）。
 enum ImportWizardResult { done, viewLibrary }
 
-/// 完整导入流程：来源选择 → 控制器扫描 → 向导。
+/// 完整导入流程：直连系统多选文件选择器 → 控制器扫描 → 向导。
 ///
-/// 任务进行中直接恢复当前进度（D-I07），不再弹来源选择。
+/// 来源选择弹层已下线（interaction-refine §2.1）；任务进行中直接恢复
+/// 当前进度（D-I07），不打开选择器、不新建任务。
 Future<ImportWizardResult?> pickSourceAndShowWizard(
   BuildContext context,
   WidgetRef ref,
@@ -25,14 +25,23 @@ Future<ImportWizardResult?> pickSourceAndShowWizard(
   if (controller.isBusy) {
     return showImportWizard(context);
   }
-  final kind = await showImportOptionsSheet(context);
-  if (kind == null || !context.mounted) {
+  final picked = await controller.chooseFiles();
+  if (!picked || !context.mounted) {
     return null;
   }
-  final picked = switch (kind) {
-    ImportSourceKind.folder => await controller.chooseFolder(),
-    ImportSourceKind.files => await controller.chooseFiles(),
-  };
+  return showImportWizard(context);
+}
+
+/// 目录导入流程（桌面空库空态 / 首启引导）：直连系统目录选择器 → 扫描 → 向导。
+Future<ImportWizardResult?> pickFolderAndShowWizard(
+  BuildContext context,
+  WidgetRef ref,
+) async {
+  final controller = ref.read(importControllerProvider.notifier);
+  if (controller.isBusy) {
+    return showImportWizard(context);
+  }
+  final picked = await controller.chooseFolder();
   if (!picked || !context.mounted) {
     return null;
   }

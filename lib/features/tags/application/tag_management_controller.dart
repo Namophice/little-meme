@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/db/database_providers.dart';
 import '../../../core/logging/app_logger.dart';
+import '../../../core/tags/tag_colors.dart';
 import '../../library/application/library_filter_controller.dart';
 
 /// 标签名校验失败原因（UI 映射 inline 文案）。
@@ -17,14 +18,12 @@ class TagNameException implements Exception {
     String toString() => 'TagNameException(${error.name})';
 }
 
-/// 标签管理动作（T-M3-10）：新建 / 改色 / 重命名 / 合并 / 删除，
+/// 标签管理动作（T-M3-10）：新建 / 重命名 / 合并 / 删除，
 /// 与库页筛选状态联动（A-M3-07）。
 abstract interface class TagManagement {
-    /// 新建标签（默认无颜色）；失败抛 [TagNameException]。
-    Future<int> createTag(String name, {int? color});
-
-    /// 改色；`null` = 无颜色（D-M3-07）。
-    Future<void> setTagColor(int id, int? color);
+    /// 新建标签（程序自动随机配色，interaction-refine §2.2）；
+    /// 失败抛 [TagNameException]。
+    Future<int> createTag(String name);
 
     /// 重命名；同名冲突由 UI 确认后改调 [mergeTags]（D-M3-11）。
     Future<void> renameTag(int id, String name);
@@ -47,7 +46,7 @@ class DbTagManagement implements TagManagement {
     final Ref _ref;
 
     @override
-    Future<int> createTag(String name, {int? color}) async {
+    Future<int> createTag(String name) async {
         final trimmed = name.trim();
         final error = _validate(trimmed);
         if (error != null) {
@@ -59,19 +58,12 @@ class DbTagManagement implements TagManagement {
             throw TagNameException(TagNameError.duplicate);
         }
         try {
+            // 创建时自动随机色，与现有标签色相避让（interaction-refine §2.2）。
+            final color = generateTagColor(
+                existingColors: await tagDao.allColors());
             return await tagDao.createTag(name: trimmed, color: color);
         } catch (error, stackTrace) {
             AppLogger.error('新建标签失败', error, stackTrace);
-            rethrow;
-        }
-    }
-
-    @override
-    Future<void> setTagColor(int id, int? color) async {
-        try {
-            await _ref.read(tagDaoProvider).setTagColor(id, color);
-        } catch (error, stackTrace) {
-            AppLogger.error('标签改色失败', error, stackTrace);
             rethrow;
         }
     }

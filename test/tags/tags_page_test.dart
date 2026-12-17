@@ -17,9 +17,9 @@ Finder get _page => find.byType(TagsPage);
 Finder _onPage(Finder matcher) =>
     find.descendant(of: _page, matching: matcher);
 
-/// 行点击动作列表（改颜色 / 重命名 / 删除）的对话框。
+/// 行点击动作列表（重命名 / 删除）的对话框。
 Finder get _actionDialog => find.ancestor(
-    of: find.text('改颜色'),
+    of: find.text('重命名'),
     matching: find.byType(AlertDialog),
 );
 

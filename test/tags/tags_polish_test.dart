@@ -8,9 +8,7 @@ import 'package:little_meme/app/theme/theme_preset.dart';
 import 'package:little_meme/core/db/app_database.dart';
 import 'package:little_meme/core/db/daos/tag_dao.dart';
 import 'package:little_meme/core/db/database_providers.dart';
-import 'package:little_meme/features/tags/domain/tag_colors.dart';
 import 'package:little_meme/features/tags/presentation/tag_chip.dart';
-import 'package:little_meme/features/tags/presentation/tag_dialogs.dart';
 import 'package:little_meme/features/tags/presentation/tags_page.dart';
 import 'package:prism_ui/prism_ui.dart';
 
@@ -193,50 +191,38 @@ void main() {
         semantics.dispose();
     });
 
-    testWidgets('单击 chip 弹出三项操作菜单，改颜色即存（AC-TP03）', (tester) async {
-        final database = AppDatabase(NativeDatabase.memory());
-        addTearDown(database.close);
-        final tagId = await database.tagDao.createTag(name: '猫');
-        final summaries = [
-            TagWithCount(
-                tag: Tag(id: tagId, name: '猫', color: 0xFFFF7A45, createdAt: 0),
-                count: 0,
-            ),
-        ];
-        await pumpPrismApp(
-            tester,
-            viewSize: const Size(1400, 900),
-            tagSummaries: summaries,
-            extraOverrides: [appDatabaseProvider.overrideWithValue(database)],
-        );
-        await tester.tap(
-            find.descendant(
-                of: find.byType(GroupedSidebar),
-                matching: find.text('标签管理'),
-            ),
-        );
-        await tester.pumpAndSettle();
+    testWidgets('单击 chip 弹出重命名 / 删除菜单，无改颜色（AC-TP03）', (
+      tester,
+    ) async {
+      final database = AppDatabase(NativeDatabase.memory());
+      addTearDown(database.close);
+      final tagId = await database.tagDao.createTag(name: '猫');
+      final summaries = [
+        TagWithCount(
+          tag: Tag(id: tagId, name: '猫', color: 0xFFFF7A45, createdAt: 0),
+          count: 0,
+        ),
+      ];
+      await pumpPrismApp(
+        tester,
+        viewSize: const Size(1400, 900),
+        tagSummaries: summaries,
+        extraOverrides: [appDatabaseProvider.overrideWithValue(database)],
+      );
+      await tester.tap(
+        find.descendant(
+          of: find.byType(GroupedSidebar),
+          matching: find.text('标签管理'),
+        ),
+      );
+      await tester.pumpAndSettle();
 
-        await tester.tap(_chip(tagId));
-        await tester.pumpAndSettle();
-        // 操作菜单三项：改颜色 / 重命名 / 删除（§2.3 / D-TP03）。
-        expect(find.text('改颜色'), findsOneWidget);
-        expect(find.text('重命名'), findsOneWidget);
-        expect(find.text('删除'), findsOneWidget);
-
-        await tester.tap(find.text('改颜色'));
-        await tester.pumpAndSettle();
-        // 改色对话框（§2.8）：点选色板即保存，无二次确认。
-        expect(find.byType(TagColorPalette), findsOneWidget);
-        final paletteOptions = find.descendant(
-            of: find.byType(TagColorPalette),
-            matching: find.byType(GestureDetector),
-        );
-        await tester.tap(paletteOptions.at(2)); // 樱粉。
-        await tester.pumpAndSettle();
-
-        final saved = await database.tagDao.findByName('猫');
-        expect(saved?.color, TagColorOption.pink.argb);
+      await tester.tap(_chip(tagId));
+      await tester.pumpAndSettle();
+      // 操作菜单两项：重命名 / 删除；改颜色入口已取消（interaction-refine §2.2）。
+      expect(find.text('重命名'), findsOneWidget);
+      expect(find.text('删除'), findsOneWidget);
+      expect(find.text('改颜色'), findsNothing);
     });
 
     testWidgets('移动端图标按钮 + tooltip + ≥ 44 触控热区（AC-TP04）', (
@@ -281,8 +267,22 @@ void main() {
                 final badgeFill = SurfaceLevel.inset.colorOf(scheme);
                 final context = '${preset.id}/${dark ? 'dark' : 'light'}';
 
-                for (final option in TagColorOption.values) {
-                    final argb = option.argb;
+                // 固定测试色集（替代已下线的预设色板，含暖 / 冷、
+                // 高 / 低亮度代表色）。
+                const testColors = <int>[
+                    0xFFFF7A45,
+                    0xFFF06292,
+                    0xFFE5484D,
+                    0xFFE8A33D,
+                    0xFFEAB308,
+                    0xFF22C55E,
+                    0xFF26B5A5,
+                    0xFF4C9EEB,
+                    0xFF7C6BF2,
+                    0xFF6E7480,
+                ];
+                for (final argb in testColors) {
+                    final colorName = '0x${argb.toRadixString(16)}';
                     for (final hovered in [false, true]) {
                         // 文字恒用主题前景，对 chip 填充底 ≥ 4.5:1（§2.5）。
                         final fill = TagChip.fillFor(
@@ -294,7 +294,7 @@ void main() {
                             AppTokens.contrastRatio(scheme.onSurface, fill),
                             greaterThanOrEqualTo(AppTokens.countMinContrast),
                             reason:
-                                'chip 文字对比度不足：$context/${option.name}/hover=$hovered',
+                                'chip 文字对比度不足：$context/$colorName/hover=$hovered',
                         );
 
                         // 描边对画布：常态装饰边界 ≥ 1.5:1，悬停 primary ≥ 3:1。
@@ -311,7 +311,7 @@ void main() {
                             AppTokens.contrastRatio(visible, canvas),
                             greaterThanOrEqualTo(minContrast),
                             reason:
-                                'chip 描边对比度不足：$context/${option.name}/hover=$hovered',
+                                'chip 描边对比度不足：$context/$colorName/hover=$hovered',
                         );
                     }
                 }

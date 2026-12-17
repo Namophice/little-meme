@@ -1,5 +1,7 @@
 import 'dart:async';
 
+import 'package:flutter/foundation.dart'
+    show defaultTargetPlatform, TargetPlatform;
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:prism_ui/icons/icons.dart';
@@ -13,6 +15,7 @@ import '../../../core/fonts/font_family_info.dart';
 import '../../../core/fonts/font_preference.dart';
 import '../../common/widgets/font_picker_panel.dart';
 import '../../common/widgets/font_ui_helpers.dart';
+import '../../import/presentation/import_wizard.dart';
 import '../../settings/application/settings_controller.dart';
 
 /// 首次启动引导：第 1 步为“语言与字体”（FR-F01 / D-F03），
@@ -75,6 +78,45 @@ class _OnboardingPageState extends ConsumerState<OnboardingPage> {
     );
   }
 
+  /// 引导第 3 步「选择文件导入」：直连系统多选文件选择器
+  /// （interaction-refine §2.1），不改变引导翻页流程。
+  Future<void> _handleImportFiles() async {
+    _finishIfViewLibrary(await pickSourceAndShowWizard(context, ref));
+  }
+
+  /// 引导第 3 步「从目录导入」（仅桌面）：直连系统目录选择器。
+  Future<void> _handleImportFolder() async {
+    _finishIfViewLibrary(await pickFolderAndShowWizard(context, ref));
+  }
+
+  /// 导入完成选择「查看库」时结束引导进入主界面。
+  void _finishIfViewLibrary(ImportWizardResult? result) {
+    if (result == ImportWizardResult.viewLibrary) {
+      _finish();
+    }
+  }
+
+  /// 引导第 3 步入口按钮：桌面双按钮 / 移动仅文件按钮。
+  Widget _buildImportActions(BuildContext context, AppLocalizations l10n) {
+    final isAndroid = defaultTargetPlatform == TargetPlatform.android;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        FilledButton(
+          onPressed: () => unawaited(_handleImportFiles()),
+          child: Text(l10n.importFromFiles),
+        ),
+        if (!isAndroid) ...[
+          const SizedBox(height: 8),
+          TextButton(
+            onPressed: () => unawaited(_handleImportFolder()),
+            child: Text(l10n.importFromFolder),
+          ),
+        ],
+      ],
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
@@ -94,6 +136,7 @@ class _OnboardingPageState extends ConsumerState<OnboardingPage> {
         icon: Glyphs.copy,
         title: l10n.onboardingTitle2,
         body: l10n.onboardingBody2,
+        actions: _buildImportActions(context, l10n),
       ),
       _OnboardingStep(
         icon: AppNavigationItem.tags.glyph,
@@ -256,11 +299,13 @@ class _OnboardingStep extends StatelessWidget {
     required this.icon,
     required this.title,
     required this.body,
+    this.actions,
   });
 
   final Glyph icon;
   final String title;
   final String body;
+  final Widget? actions;
 
   @override
   Widget build(BuildContext context) {
@@ -301,6 +346,10 @@ class _OnboardingStep extends StatelessWidget {
               height: 1.6,
             ),
           ),
+          if (actions != null) ...[
+            const SizedBox(height: 24),
+            actions!,
+          ],
         ],
       ),
     );

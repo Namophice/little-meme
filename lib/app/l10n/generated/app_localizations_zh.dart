@@ -692,6 +692,12 @@ class AppLocalizationsZh extends AppLocalizations {
   String get tagPanelStateIncluded => '已含';
 
   @override
+  String get tagPanelPendingAdd => '待追加';
+
+  @override
+  String get tagPanelPendingRemove => '待移除';
+
+  @override
   String get tagPanelRemoveMode => '移除选中标签';
 
   @override
@@ -711,9 +717,6 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get tagsNameDuplicate => '已存在同名标签';
-
-  @override
-  String get tagsChangeColor => '改颜色';
 
   @override
   String tagsDeleteConfirmTitle(String name) {
@@ -741,39 +744,6 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get libraryRandomMeme => '随机一张';
-
-  @override
-  String get tagColorNone => '无颜色';
-
-  @override
-  String get tagColorOrange => '暖橙';
-
-  @override
-  String get tagColorPink => '樱粉';
-
-  @override
-  String get tagColorBerry => '莓红';
-
-  @override
-  String get tagColorAmber => '琥珀';
-
-  @override
-  String get tagColorYellow => '明黄';
-
-  @override
-  String get tagColorGreen => '森绿';
-
-  @override
-  String get tagColorMint => '薄荷';
-
-  @override
-  String get tagColorCyan => '天青';
-
-  @override
-  String get tagColorIris => '鸢尾';
-
-  @override
-  String get tagColorGraphite => '石墨';
 
   @override
   String get trayMenuOpenMain => '打开主窗口';

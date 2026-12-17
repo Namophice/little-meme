@@ -184,13 +184,9 @@ class TagsPage extends ConsumerWidget {
           children: [
             for (final item in items)
               ContextMenuRegion(
-                // 右键菜单与单击操作菜单共用改颜色 / 重命名 / 删除（§2.3）。
+                // 右键菜单与单击操作菜单共用重命名 / 删除（§2.3；改颜色
+                // 入口已取消，interaction-refine §2.2）。
                 menuItems: [
-                  PopupMenuItem(
-                    label: l10n.tagsChangeColor,
-                    onPressed: () =>
-                        unawaited(showTagColorDialog(context, item)),
-                  ),
                   PopupMenuItem(
                     label: l10n.tagsRename,
                     onPressed: () =>
@@ -223,7 +219,7 @@ class TagsPage extends ConsumerWidget {
     };
   }
 
-  /// 单击 chip 的操作菜单（D-TP03）：改颜色 / 重命名 / 删除，双端共用；
+  /// 单击 chip 的操作菜单（D-TP03）：重命名 / 删除，双端共用；
   /// 桌面右键走 [ContextMenuRegion] 等价菜单。
   Future<void> _showTagActions(
     BuildContext context,
@@ -237,11 +233,6 @@ class TagsPage extends ConsumerWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Card(
-              onPressed: () => Navigator.of(context).pop(_TagAction.color),
-              padding: EdgeInsets.zero,
-              child: ListRow(title: Text(l10n.tagsChangeColor)),
-            ),
             Card(
               onPressed: () => Navigator.of(context).pop(_TagAction.rename),
               padding: EdgeInsets.zero,
@@ -260,8 +251,6 @@ class TagsPage extends ConsumerWidget {
       return;
     }
     switch (action) {
-      case _TagAction.color:
-        await showTagColorDialog(context, item);
       case _TagAction.rename:
         await showRenameTagDialog(context, item);
       case _TagAction.delete:
@@ -270,4 +259,4 @@ class TagsPage extends ConsumerWidget {
   }
 }
 
-enum _TagAction { color, rename, delete }
+enum _TagAction { rename, delete }

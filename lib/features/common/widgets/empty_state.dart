@@ -2,7 +2,7 @@ import 'package:flutter/widgets.dart';
 import 'package:prism_ui/icons/icons.dart';
 import 'package:prism_ui/prism_ui.dart';
 
-/// 通用空状态：图形 + 标题 + 说明 + 可选主按钮。
+/// 通用空状态：图形 + 标题 + 说明 + 可选主按钮 + 可选次按钮。
 class EmptyState extends StatelessWidget {
   const EmptyState({
     super.key,
@@ -12,6 +12,8 @@ class EmptyState extends StatelessWidget {
     this.actionLabel,
     this.actionIcon,
     this.onAction,
+    this.secondaryActionLabel,
+    this.onSecondaryAction,
   });
 
   final Glyph icon;
@@ -20,12 +22,14 @@ class EmptyState extends StatelessWidget {
   final String? actionLabel;
   final Glyph? actionIcon;
   final VoidCallback? onAction;
+  final String? secondaryActionLabel;
+  final VoidCallback? onSecondaryAction;
 
   @override
   Widget build(BuildContext context) {
     final actionLabel = this.actionLabel;
     final onAction = this.onAction;
-    return NullStatus(
+    final status = NullStatus(
       label: title,
       description: message,
       illustration: _GlyphIllustration(icon),
@@ -36,6 +40,24 @@ class EmptyState extends StatelessWidget {
               icon: GlyphIcon(actionIcon ?? Glyphs.search),
               label: Text(actionLabel),
             ),
+    );
+    final secondaryActionLabel = this.secondaryActionLabel;
+    final onSecondaryAction = this.onSecondaryAction;
+    if (secondaryActionLabel == null || onSecondaryAction == null) {
+      return status;
+    }
+    // NullStatus 仅支持单 action，次按钮在主按钮下方外层组合
+    // （interaction-refine §2.1 空库空态线框）。
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        status,
+        const SizedBox(height: 8),
+        TextButton(
+          onPressed: onSecondaryAction,
+          child: Text(secondaryActionLabel),
+        ),
+      ],
     );
   }
 }

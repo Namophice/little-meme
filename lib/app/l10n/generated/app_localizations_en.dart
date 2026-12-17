@@ -713,6 +713,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get tagPanelStateIncluded => 'Included';
 
   @override
+  String get tagPanelPendingAdd => 'Pending add';
+
+  @override
+  String get tagPanelPendingRemove => 'Pending remove';
+
+  @override
   String get tagPanelRemoveMode => 'Remove selected tags';
 
   @override
@@ -732,9 +738,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get tagsNameDuplicate => 'A tag with this name already exists';
-
-  @override
-  String get tagsChangeColor => 'Change color';
 
   @override
   String tagsDeleteConfirmTitle(String name) {
@@ -763,39 +766,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get libraryRandomMeme => 'Random meme';
-
-  @override
-  String get tagColorNone => 'No color';
-
-  @override
-  String get tagColorOrange => 'Warm orange';
-
-  @override
-  String get tagColorPink => 'Sakura pink';
-
-  @override
-  String get tagColorBerry => 'Berry red';
-
-  @override
-  String get tagColorAmber => 'Amber';
-
-  @override
-  String get tagColorYellow => 'Bright yellow';
-
-  @override
-  String get tagColorGreen => 'Forest green';
-
-  @override
-  String get tagColorMint => 'Mint';
-
-  @override
-  String get tagColorCyan => 'Sky cyan';
-
-  @override
-  String get tagColorIris => 'Iris';
-
-  @override
-  String get tagColorGraphite => 'Graphite';
 
   @override
   String get trayMenuOpenMain => 'Open main window';

@@ -16,31 +16,25 @@ class TagChip extends StatefulWidget {
     /// 单击 chip 打开操作菜单（§2.3 / D-TP03）。
     final VoidCallback onPressed;
 
-    /// chip 填充（§2.2）：有颜色 = 固定色 14%（悬停 20%）叠加主题画布，
-    /// 无颜色 = 主题默认表面。独立静态方法供对比度单测直接调用。
-    static Color fillFor(ColorScheme scheme, int? argb, {bool hovered = false}) {
-        if (argb == null) {
-            return scheme.surfaceContainerLow;
-        }
+    /// chip 填充（§2.2）：标签色 14%（悬停 20%）叠加主题画布。
+    /// 独立静态方法供对比度单测直接调用。
+    static Color fillFor(ColorScheme scheme, int argb, {bool hovered = false}) {
         return Color.alphaBlend(
             Color(argb).withValues(alpha: hovered ? 0.20 : 0.14),
             scheme.surfaceContainerLowest,
         );
     }
 
-    /// chip 描边（§2.2）：有颜色 = 固定色 70%，无颜色 = 主题 outlineVariant；
-    /// 悬停一律主题 primary。
+    /// chip 描边（§2.2）：标签色 70%；悬停一律主题 primary。
     static Color outlineFor(
         ColorScheme scheme,
-        int? argb, {
+        int argb, {
         bool hovered = false,
     }) {
         if (hovered) {
             return scheme.primary;
         }
-        return argb == null
-            ? scheme.outlineVariant
-            : Color(argb).withValues(alpha: 0.7);
+        return Color(argb).withValues(alpha: 0.7);
     }
 
     @override
@@ -57,7 +51,8 @@ class _TagChipState extends State<TagChip> {
         final scheme = Theme.of(context).colorScheme;
         final l10n = AppLocalizations.of(context);
         final isMobile = ViewScope.isMobileOf(context);
-        final argb = widget.item.tag.color;
+        // 迁移后标签恒有颜色（interaction-refine §2.2），null 仅防御兜底。
+        final argb = widget.item.tag.color ?? scheme.primary.toARGB32();
 
         // 焦点环沿用现有规则（§2.2）：2 px primary 外环；围绕胶囊本体绘制，
         // 不随移动端热区 padding 外扩。
@@ -113,7 +108,7 @@ class _TagChipState extends State<TagChip> {
         BuildContext context,
         ColorScheme scheme,
         AppLocalizations l10n,
-        int? argb,
+        int argb,
         bool isMobile,
     ) {
         return AnimatedScale(
@@ -143,9 +138,7 @@ class _TagChipState extends State<TagChip> {
                             width: 8,
                             height: 8,
                             decoration: BoxDecoration(
-                                color: argb == null
-                                    ? scheme.outline
-                                    : Color(argb),
+                                color: Color(argb),
                                 shape: BoxShape.circle,
                             ),
                         ),

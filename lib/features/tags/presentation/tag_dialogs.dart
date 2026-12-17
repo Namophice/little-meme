@@ -10,7 +10,6 @@ import '../../../core/db/daos/tag_dao.dart';
 import '../../../core/db/database_providers.dart';
 import '../../common/widgets/banner_feedback.dart';
 import '../application/tag_management_controller.dart';
-import '../domain/tag_colors.dart';
 
 /// 标签名校验错误文案（新建 / 重命名共用）。
 String tagNameErrorText(AppLocalizations l10n, TagNameException error) {
@@ -21,21 +20,13 @@ String tagNameErrorText(AppLocalizations l10n, TagNameException error) {
     };
 }
 
-/// 新建标签对话框（§2.8）：名称 + 固定色板（默认无颜色），inline 校验。
-/// 返回是否创建成功。
+/// 新建标签对话框（§2.8）：名称输入与 inline 校验；创建时由程序
+/// 自动生成随机色（interaction-refine §2.2）。返回是否创建成功。
 Future<bool> showCreateTagDialog(BuildContext context) {
     return showFloatingDialog<bool>(
         context: context,
         child: const _CreateTagDialog(),
     ).then((created) => created ?? false);
-}
-
-/// 改色对话框（§2.8）：点击色板即保存，无二次确认。
-Future<bool> showTagColorDialog(BuildContext context, TagWithCount tag) {
-    return showFloatingDialog<bool>(
-        context: context,
-        child: _TagColorDialog(tag: tag),
-    ).then((saved) => saved ?? false);
 }
 
 /// 重命名对话框（§2.8）：输入新名；与自身同名无操作；新名被占用时确认后
@@ -157,67 +148,6 @@ Future<bool> showMergeTagsDialog(
     ).then((merged) => merged ?? false);
 }
 
-/// 固定色板（D-M3-07）：10 预设色 + 无颜色，点选即标记。
-class TagColorPalette extends StatelessWidget {
-    const TagColorPalette({
-        super.key,
-        required this.selected,
-        required this.onSelect,
-    });
-
-    final TagColorOption selected;
-
-    final ValueChanged<TagColorOption> onSelect;
-
-    @override
-    Widget build(BuildContext context) {
-        final l10n = AppLocalizations.of(context);
-        final scheme = Theme.of(context).colorScheme;
-        return Wrap(
-            spacing: 10,
-            runSpacing: 10,
-            children: [
-                for (final option in TagColorOption.values)
-                    Semantics(
-                        button: true,
-                        selected: option == selected,
-                        label: option.label(l10n),
-                        child: GestureDetector(
-                            onTap: () => onSelect(option),
-                            child: ExcludeSemantics(
-                                child: Container(
-                                    width: 28,
-                                    height: 28,
-                                    decoration: BoxDecoration(
-                                        color: option.argb == null
-                                            ? scheme.surfaceContainerHighest
-                                            : Color(option.argb!),
-                                        shape: BoxShape.circle,
-                                        border: Border.all(
-                                            color: option == selected
-                                                ? scheme.primary
-                                                : scheme.outlineVariant,
-                                            width: option == selected ? 2 : 1,
-                                        ),
-                                    ),
-                                    child: option == selected
-                                        ? GlyphIcon(
-                                            Glyphs.check,
-                                            size: 14,
-                                            color: option.argb == null
-                                                ? scheme.onSurface
-                                                : const Color(0xFFFFFFFF),
-                                        )
-                                        : null,
-                                ),
-                            ),
-                        ),
-                    ),
-            ],
-        );
-    }
-}
-
 class _CreateTagDialog extends ConsumerStatefulWidget {
     const _CreateTagDialog();
 
@@ -227,7 +157,6 @@ class _CreateTagDialog extends ConsumerStatefulWidget {
 
 class _CreateTagDialogState extends ConsumerState<_CreateTagDialog> {
     final TextEditingController _nameController = TextEditingController();
-    TagColorOption _color = TagColorOption.none;
     String? _error;
     bool _submitting = false;
 
@@ -253,9 +182,7 @@ class _CreateTagDialogState extends ConsumerState<_CreateTagDialog> {
         }
         setState(() => _submitting = true);
         try {
-            await ref
-                .read(tagManagementProvider)
-                .createTag(name, color: _color.argb);
+            await ref.read(tagManagementProvider).createTag(name);
             if (!mounted) {
                 return;
             }
@@ -320,64 +247,7 @@ class _CreateTagDialogState extends ConsumerState<_CreateTagDialog> {
                                 ),
                             ),
                         ),
-                    const SizedBox(height: 12),
-                    TagColorPalette(
-                        selected: _color,
-                        onSelect: (option) => setState(() => _color = option),
-                    ),
                 ],
-            ),
-        );
-    }
-}
-
-class _TagColorDialog extends ConsumerStatefulWidget {
-    const _TagColorDialog({required this.tag});
-
-    final TagWithCount tag;
-
-    @override
-    ConsumerState<_TagColorDialog> createState() => _TagColorDialogState();
-}
-
-class _TagColorDialogState extends ConsumerState<_TagColorDialog> {
-    bool _saving = false;
-
-    Future<void> _save(TagColorOption option) async {
-        if (_saving) {
-            return;
-        }
-        setState(() => _saving = true);
-        try {
-            // 点击即保存（§2.8），无二次确认。
-            await ref
-                .read(tagManagementProvider)
-                .setTagColor(widget.tag.tag.id, option.argb);
-            if (!mounted) {
-                return;
-            }
-            Navigator.of(context).pop(true);
-        } catch (_) {
-            if (!mounted) {
-                return;
-            }
-            setState(() => _saving = false);
-            showAppBanner(
-                context,
-                AppLocalizations.of(context).commonErrorMessage,
-                BannerLevel.error,
-            );
-        }
-    }
-
-    @override
-    Widget build(BuildContext context) {
-        final l10n = AppLocalizations.of(context);
-        return AlertDialog(
-            title: l10n.tagsChangeColor,
-            child: TagColorPalette(
-                selected: TagColorOption.fromArgb(widget.tag.tag.color),
-                onSelect: (option) => unawaited(_save(option)),
             ),
         );
     }

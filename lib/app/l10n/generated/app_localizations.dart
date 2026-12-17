@@ -1379,6 +1379,18 @@ abstract class AppLocalizations {
   /// **'已含'**
   String get tagPanelStateIncluded;
 
+  /// No description provided for @tagPanelPendingAdd.
+  ///
+  /// In zh, this message translates to:
+  /// **'待追加'**
+  String get tagPanelPendingAdd;
+
+  /// No description provided for @tagPanelPendingRemove.
+  ///
+  /// In zh, this message translates to:
+  /// **'待移除'**
+  String get tagPanelPendingRemove;
+
   /// No description provided for @tagPanelRemoveMode.
   ///
   /// In zh, this message translates to:
@@ -1421,12 +1433,6 @@ abstract class AppLocalizations {
   /// **'已存在同名标签'**
   String get tagsNameDuplicate;
 
-  /// No description provided for @tagsChangeColor.
-  ///
-  /// In zh, this message translates to:
-  /// **'改颜色'**
-  String get tagsChangeColor;
-
   /// No description provided for @tagsDeleteConfirmTitle.
   ///
   /// In zh, this message translates to:
@@ -1468,72 +1474,6 @@ abstract class AppLocalizations {
   /// In zh, this message translates to:
   /// **'随机一张'**
   String get libraryRandomMeme;
-
-  /// No description provided for @tagColorNone.
-  ///
-  /// In zh, this message translates to:
-  /// **'无颜色'**
-  String get tagColorNone;
-
-  /// No description provided for @tagColorOrange.
-  ///
-  /// In zh, this message translates to:
-  /// **'暖橙'**
-  String get tagColorOrange;
-
-  /// No description provided for @tagColorPink.
-  ///
-  /// In zh, this message translates to:
-  /// **'樱粉'**
-  String get tagColorPink;
-
-  /// No description provided for @tagColorBerry.
-  ///
-  /// In zh, this message translates to:
-  /// **'莓红'**
-  String get tagColorBerry;
-
-  /// No description provided for @tagColorAmber.
-  ///
-  /// In zh, this message translates to:
-  /// **'琥珀'**
-  String get tagColorAmber;
-
-  /// No description provided for @tagColorYellow.
-  ///
-  /// In zh, this message translates to:
-  /// **'明黄'**
-  String get tagColorYellow;
-
-  /// No description provided for @tagColorGreen.
-  ///
-  /// In zh, this message translates to:
-  /// **'森绿'**
-  String get tagColorGreen;
-
-  /// No description provided for @tagColorMint.
-  ///
-  /// In zh, this message translates to:
-  /// **'薄荷'**
-  String get tagColorMint;
-
-  /// No description provided for @tagColorCyan.
-  ///
-  /// In zh, this message translates to:
-  /// **'天青'**
-  String get tagColorCyan;
-
-  /// No description provided for @tagColorIris.
-  ///
-  /// In zh, this message translates to:
-  /// **'鸢尾'**
-  String get tagColorIris;
-
-  /// No description provided for @tagColorGraphite.
-  ///
-  /// In zh, this message translates to:
-  /// **'石墨'**
-  String get tagColorGraphite;
 
   /// No description provided for @trayMenuOpenMain.
   ///

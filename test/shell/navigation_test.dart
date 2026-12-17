@@ -109,35 +109,32 @@ void main() {
     expect(offsetAfter, offsetBefore);
   });
 
-  testWidgets('import action opens the sheet without changing the section', (
-    tester,
-  ) async {
-    // 测试默认平台是 Android（目录项被隐藏）；覆盖为 Windows 以验证目录项。
+  testWidgets('import action opens the file picker directly', (tester) async {
+    // 覆盖为 Windows：来源弹层已下线，桌面点击导入也直连多选文件选择器，
+    // 目录入口仅空库空态 / 首启引导（AC-IR01 / D-IR01）。
     debugDefaultTargetPlatformOverride = TargetPlatform.windows;
     addTearDown(() => debugDefaultTargetPlatformOverride = null);
-    // 假选择器：避免 widget 测试中的真实文件 I/O。
+    // 记录调用的假选择器（用户取消返回空），避免 widget 测试中的真实 I/O。
+    final picker = _RecordingPicker();
     await pumpPrismApp(
       tester,
       viewSize: narrow,
       extraOverrides: [
-        filePickerServiceProvider.overrideWithValue(_NullPicker()),
+        filePickerServiceProvider.overrideWithValue(picker),
       ],
     );
 
     await tester.tap(dockItem('导入表情'));
     await tester.pumpAndSettle();
 
-    // 导入 sheet 出现，库页保持在原位（未切换段）。
-    expect(find.text('从目录导入'), findsOneWidget);
-    expect(find.text('选择文件导入'), findsOneWidget);
-    expect(find.text('还没有表情'), findsOneWidget);
-
-    // 点顶部遮罩关闭 sheet；选中段不变，不弹向导。
-    await tester.tapAt(const Offset(200, 100));
-    await tester.pumpAndSettle();
-    expect(find.text('从目录导入'), findsNothing);
+    // 直连系统多选文件选择器：无来源弹层、不打开向导（取消无副作用）。
+    expect(picker.fileCalls, 1);
+    expect(picker.directoryCalls, 0);
+    expect(find.text('选择文件导入'), findsNothing);
     expect(find.byType(ImportWizardView), findsNothing);
+    // 库页段不变（空态仍在）；桌面空态另有「从目录导入」次按钮。
     expect(find.text('还没有表情'), findsOneWidget);
+    expect(find.text('从目录导入'), findsOneWidget);
   });
 
   testWidgets('sidebar tag group collapse persists across restarts', (
@@ -181,11 +178,21 @@ void main() {
   });
 }
 
-/// 返回 null（用户取消）的选择器，避免 widget 测试中的真实文件 I/O。
-class _NullPicker implements FilePickerService {
-  @override
-  Future<String?> pickDirectory() async => null;
+/// 记录调用次数的选择器假件（用户取消返回空），避免 widget 测试中的
+/// 真实文件 I/O。
+class _RecordingPicker implements FilePickerService {
+  int fileCalls = 0;
+  int directoryCalls = 0;
 
   @override
-  Future<List<String>> pickFiles() async => const [];
+  Future<String?> pickDirectory() async {
+    directoryCalls++;
+    return null;
+  }
+
+  @override
+  Future<List<String>> pickFiles() async {
+    fileCalls++;
+    return const [];
+  }
 }

@@ -11,6 +11,7 @@ import '../../../core/db/daos/tag_dao.dart';
 import '../../../core/db/database_providers.dart';
 import '../../library/application/meme_actions.dart';
 import '../../tags/application/tag_management_controller.dart';
+import '../../tags/presentation/tag_chip.dart';
 import 'banner_feedback.dart';
 
 /// 批量标签面板入口（T-M3-05 / §2.4）：对 [memeIds] 追加 / 移除标签，
@@ -274,12 +275,21 @@ class _TagPickerPanelState extends ConsumerState<_TagPickerPanel> {
                                 padding: const EdgeInsets.all(16),
                                 child: Text(l10n.tagPanelNoTags),
                               )
-                            : ListView(
-                                shrinkWrap: true,
-                                children: [
-                                    for (final item in visible)
-                                        _buildTagRow(context, l10n, item),
-                                ],
+                            : SingleChildScrollView(
+                                // 胶囊流式换行（interaction-refine §2.3）：
+                                // 仅标签区内滚动，底部开关与按钮固定。
+                                child: Wrap(
+                                    spacing: 10,
+                                    // 移动端胶囊上下 4 px 热区 padding 抵消
+                                    // runSpacing，行间视觉 8 px。
+                                    runSpacing: ViewScope.isMobileOf(context)
+                                        ? 0
+                                        : 8,
+                                    children: [
+                                        for (final item in visible)
+                                            _buildTagPill(item),
+                                    ],
+                                ),
                               ),
                     ),
                     const SizedBox(height: 8),
@@ -319,68 +329,21 @@ class _TagPickerPanelState extends ConsumerState<_TagPickerPanel> {
         );
     }
 
-    Widget _buildTagRow(
-        BuildContext context,
-        AppLocalizations l10n,
-        TagWithCount item,
-    ) {
-        final scheme = Theme.of(context).colorScheme;
+    Widget _buildTagPill(TagWithCount item) {
         final tagId = item.tag.id;
         final coverage = _coverageOf(tagId);
-        final pendingAdd = _pendingAdd.contains(tagId);
-        final pendingRemove = _pendingRemove.contains(tagId);
         // 「已含」在追加模式、「未包含」在移除模式不可操作（§2.4）。
         final enabled = _removeMode
             ? coverage != _TagCoverage.none
             : coverage != _TagCoverage.included;
-        final stateLabel = switch (coverage) {
-            _TagCoverage.none => l10n.tagPanelStateNone,
-            _TagCoverage.partial => l10n.tagPanelStatePartial,
-            _TagCoverage.included => l10n.tagPanelStateIncluded,
-        };
-
-        return Semantics(
-            container: true,
-            label: stateLabel,
-            child: Card(
-                onPressed: enabled ? () => _toggleTag(tagId) : null,
-                padding: EdgeInsets.zero,
-                child: ListRow(
-                    leading: Container(
-                        width: 10,
-                        height: 10,
-                        decoration: BoxDecoration(
-                            color: item.tag.color == null
-                                ? scheme.outline
-                                : Color(item.tag.color!),
-                            shape: BoxShape.circle,
-                        ),
-                    ),
-                    title: Text(item.tag.name),
-                    trailing: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                            Text(l10n.tagsCount(item.count)),
-                            if (pendingAdd) ...[
-                                const SizedBox(width: 6),
-                                GlyphIcon(
-                                    Glyphs.check,
-                                    size: 16,
-                                    color: scheme.primary,
-                                ),
-                            ],
-                            if (pendingRemove) ...[
-                                const SizedBox(width: 6),
-                                GlyphIcon(
-                                    Glyphs.close,
-                                    size: 16,
-                                    color: scheme.error,
-                                ),
-                            ],
-                        ],
-                    ),
-                ),
-            ),
+        return _TagPill(
+            key: ValueKey('tag_pill_$tagId'),
+            item: item,
+            coverage: coverage,
+            pendingAdd: _pendingAdd.contains(tagId),
+            pendingRemove: _pendingRemove.contains(tagId),
+            enabled: enabled,
+            onTap: () => _toggleTag(tagId),
         );
     }
 
@@ -398,6 +361,235 @@ class _TagPickerPanelState extends ConsumerState<_TagPickerPanel> {
             }
         }
         return null;
+    }
+}
+
+/// 面板标签胶囊（interaction-refine §2.3）：几何与配色与标签管理 chip
+/// 一致（[TagChip.fillFor] / [TagChip.outlineFor]），但语义为「单击切换
+/// 标记」，不带 tooltip 与操作菜单（A-IR07），故不复用 [TagChip] 本体。
+class _TagPill extends StatefulWidget {
+    const _TagPill({
+        super.key,
+        required this.item,
+        required this.coverage,
+        required this.pendingAdd,
+        required this.pendingRemove,
+        required this.enabled,
+        required this.onTap,
+    });
+
+    final TagWithCount item;
+    final _TagCoverage coverage;
+    final bool pendingAdd;
+    final bool pendingRemove;
+
+    /// 当前模式是否可操作；不可操作时整体降透明度且不响应点击。
+    final bool enabled;
+    final VoidCallback onTap;
+
+    @override
+    State<_TagPill> createState() => _TagPillState();
+}
+
+class _TagPillState extends State<_TagPill> {
+    bool _hovered = false;
+    bool _focused = false;
+    bool _pressed = false;
+
+    @override
+    Widget build(BuildContext context) {
+        final scheme = Theme.of(context).colorScheme;
+        final l10n = AppLocalizations.of(context);
+        final isMobile = ViewScope.isMobileOf(context);
+        final item = widget.item;
+        // 迁移后标签恒有颜色（interaction-refine §2.2），null 仅防御兜底。
+        final argb = item.tag.color ?? scheme.primary.toARGB32();
+
+        // 焦点环沿用 chip 口径（§2.3）：2 px primary 外环围绕胶囊本体。
+        final ringed = DecoratedBox(
+            position: DecorationPosition.foreground,
+            decoration: ShapeDecoration(
+                shape: AppShape.full.copyWith(
+                    side: _focused
+                        ? focusRingSide(scheme, standsOff: true)
+                        : BorderSide.none,
+                ),
+            ),
+            child: _capsule(context, scheme, l10n, argb, isMobile),
+        );
+
+        // 移动端上下各 4 px 透明 padding 把触控热区扩到 ≥ 44 px（§2.3）。
+        final target = isMobile
+            ? Padding(
+                padding: const EdgeInsets.symmetric(vertical: 4),
+                child: ringed,
+            )
+            : ringed;
+
+        final pressRegion = PressRegion(
+            onTap: widget.onTap,
+            onHover: (hovered) => setState(() => _hovered = hovered),
+            onPressedChanged: (pressed) => setState(() => _pressed = pressed),
+            onFocusChange: (focused) => setState(() => _focused = focused),
+            excludeFromSemantics: true,
+            // 不可操作胶囊不触发悬停 / 按下 / 点击（§2.3 状态矩阵）。
+            child: IgnorePointer(ignoring: !widget.enabled, child: target),
+        );
+
+        // 读屏播报：标签名 + 覆盖态 + 待操作态，关联数量作 value（§2.3）。
+        final stateLabel = switch (widget.coverage) {
+            _TagCoverage.none => l10n.tagPanelStateNone,
+            _TagCoverage.partial => l10n.tagPanelStatePartial,
+            _TagCoverage.included => l10n.tagPanelStateIncluded,
+        };
+        final pendingLabel = widget.pendingRemove
+            ? l10n.tagPanelPendingRemove
+            : widget.pendingAdd
+            ? l10n.tagPanelPendingAdd
+            : null;
+        return Semantics(
+            container: true,
+            button: true,
+            enabled: widget.enabled,
+            excludeSemantics: true,
+            label: pendingLabel == null
+                ? '${item.tag.name} $stateLabel'
+                : '${item.tag.name} $stateLabel $pendingLabel',
+            value: l10n.tagsCount(item.count),
+            onTap: widget.enabled ? widget.onTap : null,
+            child: Opacity(
+                opacity: widget.enabled ? 1 : 0.45,
+                child: pressRegion,
+            ),
+        );
+    }
+
+    /// 胶囊本体（§2.3）：与标签管理 chip 同几何——可视高度桌面 32 /
+    /// 移动 36，色点 + 名称 + 状态标记 + 计数徽标。
+    Widget _capsule(
+        BuildContext context,
+        ColorScheme scheme,
+        AppLocalizations l10n,
+        int argb,
+        bool isMobile,
+    ) {
+        // 待操作态描边强调覆盖基础描边（§2.3 状态矩阵）。
+        final side = widget.pendingRemove
+            ? BorderSide(color: scheme.error, width: 1)
+            : widget.pendingAdd
+            ? BorderSide(color: scheme.primary, width: 1)
+            : BorderSide(
+                color: TagChip.outlineFor(scheme, argb, hovered: _hovered),
+                width: 1,
+            );
+        return AnimatedScale(
+            // 按下缩放 0.97（§2.3 沿用 chip 口径）。
+            scale: _pressed ? 0.97 : 1,
+            duration: const Duration(milliseconds: 100),
+            child: Container(
+                height: isMobile ? 36 : 32,
+                padding: const EdgeInsets.symmetric(horizontal: 12),
+                decoration: ShapeDecoration(
+                    color: TagChip.fillFor(
+                        scheme,
+                        argb,
+                        hovered: _hovered,
+                    ),
+                    shape: AppShape.full.copyWith(side: side),
+                ),
+                child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                        Container(
+                            width: 8,
+                            height: 8,
+                            decoration: BoxDecoration(
+                                color: Color(argb),
+                                shape: BoxShape.circle,
+                            ),
+                        ),
+                        const SizedBox(width: 6),
+                        ConstrainedBox(
+                            // 防止超长标签名独占整行（§2.3）。
+                            constraints: const BoxConstraints(maxWidth: 220),
+                            child: Text(
+                                widget.item.tag.name,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                // 文字恒用主题前景（§2.2）。
+                                style: AppTextStyle.subheadline.of(context)
+                                    .copyWith(
+                                        fontWeight: FontWeight.w500,
+                                        color: scheme.onSurface,
+                                    ),
+                            ),
+                        ),
+                        if (_stateMark(scheme) case final mark?) ...[
+                            const SizedBox(width: 6),
+                            mark,
+                        ],
+                        const SizedBox(width: 6),
+                        _countBadge(context, l10n, scheme),
+                    ],
+                ),
+            ),
+        );
+    }
+
+    /// 名称与计数之间的状态标记（§2.3）：待操作态覆盖三态标记。
+    Widget? _stateMark(ColorScheme scheme) {
+        if (widget.pendingRemove) {
+            return GlyphIcon(Glyphs.close, size: 16, color: scheme.error);
+        }
+        if (widget.pendingAdd) {
+            return GlyphIcon(Glyphs.check, size: 16, color: scheme.primary);
+        }
+        return switch (widget.coverage) {
+            _TagCoverage.none => null,
+            // 「部分已含」：主色半实心小圆点（约 10 px）。
+            _TagCoverage.partial => Container(
+                width: 10,
+                height: 10,
+                clipBehavior: Clip.antiAlias,
+                decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    border: Border.all(color: scheme.primary, width: 1),
+                ),
+                child: Row(
+                    children: [
+                        Expanded(child: ColoredBox(color: scheme.primary)),
+                        const Expanded(child: SizedBox()),
+                    ],
+                ),
+            ),
+            _TagCoverage.included =>
+                GlyphIcon(Glyphs.check, size: 16, color: scheme.primary),
+        };
+    }
+
+    /// 计数徽标（§2.3）：与标签管理 chip 同款——高 18 胶囊、高一档表面底、
+    /// 11 px Medium 等宽数字 + 「张」。
+    Widget _countBadge(
+        BuildContext context,
+        AppLocalizations l10n,
+        ColorScheme scheme,
+    ) {
+        return Container(
+            height: 18,
+            padding: const EdgeInsets.symmetric(horizontal: 6),
+            alignment: Alignment.center,
+            decoration: BoxDecoration(
+                color: SurfaceLevel.inset.colorOf(scheme),
+                borderRadius: AppRadius.full,
+            ),
+            child: Text(
+                l10n.tagsCount(widget.item.count),
+                style: AppTextStyle.caption2.of(context).copyWith(
+                    fontWeight: FontWeight.w500,
+                    color: scheme.onSurfaceVariant,
+                ).toTabular,
+            ),
+        );
     }
 }
 

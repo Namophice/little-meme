@@ -52,6 +52,13 @@ class TagDao extends DatabaseAccessor<AppDatabase> with _$TagDaoMixin {
     );
   }
 
+  /// 全部标签现有颜色（ARGB，不含 NULL），供随机色生成避让。
+  Future<List<int>> allColors() async {
+    final rows = await (select(tags)..where((table) => table.color.isNotNull()))
+        .get();
+    return [for (final row in rows) row.color!];
+  }
+
   Future<void> attachToMemes({
     required Iterable<int> memeIds,
     required int tagId,
@@ -102,7 +109,8 @@ class TagDao extends DatabaseAccessor<AppDatabase> with _$TagDaoMixin {
     );
   }
 
-  /// 设置标签颜色；NULL = 无颜色（D-M3-07）。
+  /// 直接写入标签颜色（测试 / 数据维护用；用户改色入口已取消，
+  /// interaction-refine §2.2）。
   Future<void> setTagColor(int id, int? color) async {
     await (update(tags)..where((table) => table.id.equals(id))).write(
       TagsCompanion(color: Value(color)),

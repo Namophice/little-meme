@@ -277,4 +277,20 @@ flowchart TD
 
 ## 11. 实施记录
 
-（待实施后补写。）
+**2026-12-17 实施完成（T-IR01–T-IR05）**。验证：`flutter analyze` 干净；`flutter test` 335 过 / 3 挂（均为 `tmp_golden_test` 缺 golden 基线的历史问题，与本次无关）；`flutter build linux --debug` 通过。
+
+| 项 | 落地情况 |
+| ---- | ---- |
+| T-IR01 导入入口 | `pickSourceAndShowWizard` 直连 `chooseFiles()`；`import_options_sheet.dart` 及其测试删除；新增 `pickFolderAndShowWizard` 供空库 / 引导目录入口；`EmptyState` 增次按钮（prism `NullStatus` 仅支持单 action，外层 Column 组合）；库页空态桌面「从目录导入」次按钮（Android 隐藏）；引导第 3 步桌面双按钮 / 移动单按钮 |
+| T-IR02 随机色 | 新增 `lib/core/tags/tag_colors.dart`（纯 Dart）：`generateTagColor`（H 0–359° 均匀 / S 60–85% / L 48–64%、色相避让 ≥ 24°、最多重试 8 次）+ `tagColorToHsl`；`TagDao.allColors()`；`TagManagement.createTag(name)` 创建时自动赋色 |
+| T-IR02 存量重随机 | `schemaVersion` 1 → 2，`onUpgrade` 内逐标签生成避让随机色写回（单事务；失败版本不推进，下次打开自动重试补齐）；版本号即「完成标记」，未新增偏好键；`tags.color` 保持可空列，非空由迁移 + 新建路径保证 |
+| T-IR03 去自定义颜色 | 色板 / `showTagColorDialog` / `_TagColorDialog` 整体删除；标签管理菜单仅「重命名 / 删除」；`TagManagement.setTagColor` 移除（DAO 保留供测试 / 维护）；`TagChip.fillFor` / `outlineFor` 非空化；ARB 删 `tagsChangeColor` + 11 个 `tagColor*` |
+| T-IR04 面板胶囊 | 标签区改 `SingleChildScrollView` + `Wrap`（spacing 10 / runSpacing 桌面 8 / 移动 0），底部开关与按钮固定；私有 `_TagPill` 复用 `TagChip` 配色静态方法与几何（不复用本体：其语义绑 tooltip / 菜单）；三态标记（部分已含 = 半实心点、已含 = ✓）+ 待追加（主色描边 ✓）/ 待移除（错误色描边 ×）覆盖态；不可操作 opacity 0.45 + 禁用语义；语义合并名称 / 覆盖态 / 待操作态 + 计数；`ValueKey('tag_pill_<id>')` |
+| T-IR05 测试 | 改写 5 个测试文件（导航直连选择器、空态桌面 / 移动次按钮、菜单两项、对比度固定色集、面板胶囊 key）；新增 `test/tags/tag_color_generator_test.dart`、`test/tags/tag_color_migration_test.dart`、`test/onboarding_import_test.dart`；`test/import/import_options_sheet_test.dart` 删除 |
+
+**实施偏差 / 备注**：
+
+1. **生成器位置**：计划原定 `lib/features/tags/domain/tag_colors.dart`；因 `architecture.md`「core 不依赖 features」，`core/db` 的迁移无法引用 features 层，生成器改放 `lib/core/tags/tag_colors.dart`（纯 Dart），旧 features 文件随 `TagColorOption` 一并删除。行为与设计一致。
+2. **引导页「查看库」**：引导第 3 步导入完成选择「查看库」时结束引导进入主界面；其余情况不改变引导翻页流程（仍可点「下一步」）。
+3. **一次性保证**：以 `schemaVersion` 版本号作为「已完成」标记（drift 迁移天然一次性、可续跑），遵 §10 非范围未新增偏好键。
+4. **待人工目检**：AC-IR10 双端浅 / 深目检、R-IR03 对比度阈值目检微调。
