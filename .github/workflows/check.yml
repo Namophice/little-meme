@@ -1,0 +1,29 @@
+# 基线 CI：push / PR 触发，执行静态分析与全量测试（T-CL06 / 计划阶段 C）。
+# Flutter 版本与 release.yml 保持一致（锁定 3.50.3）。
+name: check
+
+on:
+  push:
+    branches: ['**']
+  pull_request:
+
+jobs:
+  analyze-and-test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.50.3'
+          channel: stable
+          cache: true
+
+      - name: Install dependencies
+        run: flutter pub get
+
+      - name: Analyze
+        run: flutter analyze
+
+      - name: Test
+        run: flutter test
