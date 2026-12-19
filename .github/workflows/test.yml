@@ -1,0 +1,40 @@
+# 可复用测试工作流：静态分析 + 全量测试。
+# 仅供 check.yml（master push）与 release.yml（tag 发布前门禁）调用，不自行触发。
+# Flutter 版本与 release.yml 的 env.FLUTTER_VERSION 保持一致（锁定 3.50.3）。
+name: test
+
+on:
+  workflow_call:
+
+env:
+  FLUTTER_VERSION: '3.50.3'
+
+jobs:
+  analyze-and-test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: ${{ env.FLUTTER_VERSION }}
+          channel: stable
+          cache: true
+
+      # cnativeapi（桌面集成依赖的 native assets 钩子）在 Linux 上需要
+      # pkg-config 找到 gtk+-3.0 / x11 / xi 的开发包，ubuntu-latest 默认未内置。
+      - name: Install Linux desktop build dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y \
+            clang cmake ninja-build pkg-config liblzma-dev \
+            libgtk-3-dev libx11-dev libxi-dev
+
+      - name: Install dependencies
+        run: flutter pub get
+
+      - name: Analyze
+        run: flutter analyze
+
+      - name: Test
+        run: flutter test

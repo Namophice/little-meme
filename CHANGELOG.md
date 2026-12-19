@@ -19,7 +19,7 @@ All notable changes to LittleMeme are documented here. Format based on [Keep a C
 - **语言与自定义字体**（M5 提前）：首启语言 / 字体选择、开发者字体加载与缺字回退、设置页切换
 - **深色模式与主题色**：浅色 / 深色 / 跟随系统，8 套预设主题色即点即用
 - **设置页「检查新版本」**：打开 GitHub Releases 页面，失败轻提示
-- **GitHub Actions**：push / PR 基线检查（`flutter analyze` + `flutter test`）；推 tag 自动构建 APK 与 Windows 包并挂到 Releases
+- **GitHub Actions**：仅 master push 检查（`flutter analyze` + `flutter test`）；推 tag 先测试再自动构建 APK 与 Windows 包并挂到 Releases
 
 - *M1 skeleton*: Flutter project, theme with 8 preset accent colors, drift data layer, zh/en localization, page scaffolds
 - *M2 import pipeline*: folder/file import, content-hash de-duplication, thumbnails
@@ -28,7 +28,7 @@ All notable changes to LittleMeme are documented here. Format based on [Keep a C
 - *Language & custom fonts* (pulled into M5 early): first-run language/font picker, bundled font loading with fallback, settings switcher
 - *Dark mode & accent colors*: light / dark / follow system; 8 preset accent colors
 - *Settings “Check for updates”*: opens the GitHub Releases page, with a light failure notice
-- *GitHub Actions*: baseline checks on push/PR (`flutter analyze` + `flutter test`); tag push builds the APK and Windows package and attaches them to the Release
+- *GitHub Actions*: checks on master push only (`flutter analyze` + `flutter test`); tag push runs tests first, then builds the APK and Windows package and attaches them to the Release
 
 ### 移除 · Removed
 

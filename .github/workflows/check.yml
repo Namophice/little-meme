@@ -1,38 +1,10 @@
-# 基线 CI：push / PR 触发，执行静态分析与全量测试（T-CL06 / 计划阶段 C）。
-# Flutter 版本与 release.yml 保持一致（锁定 3.50.3）。
+# 基线 CI：仅 master push 触发，调用可复用测试工作流执行静态分析与全量测试（T-CL06）。
 name: check
 
 on:
   push:
-    branches: ['**']
-  pull_request:
+    branches: [master]
 
 jobs:
   analyze-and-test:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-
-      - uses: subosito/flutter-action@v2
-        with:
-          flutter-version: '3.50.3'
-          channel: stable
-          cache: true
-
-      # cnativeapi（桌面集成依赖的 native assets 钩子）在 Linux 上需要
-      # pkg-config 找到 gtk+-3.0 / x11 / xi 的开发包，ubuntu-latest 默认未内置。
-      - name: Install Linux desktop build dependencies
-        run: |
-          sudo apt-get update
-          sudo apt-get install -y \
-            clang cmake ninja-build pkg-config liblzma-dev \
-            libgtk-3-dev libx11-dev libxi-dev
-
-      - name: Install dependencies
-        run: flutter pub get
-
-      - name: Analyze
-        run: flutter analyze
-
-      - name: Test
-        run: flutter test
+    uses: ./.github/workflows/test.yml

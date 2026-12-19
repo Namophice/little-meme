@@ -58,7 +58,7 @@
 | T-CL03 | 设置页移除「打开目录」行，删除 ARB 键 `settingsOpenDirectory` / `settingsOpenDirectoryComingSoon` 并重生成 l10n | `settings_page.dart`、`app_zh.arb` / `app_en.arb`、相关测试（如有） |
 | T-CL04 | 「检查新版本」：新增 `url_launcher` 依赖；设置页关于分组新增一行；点击打开 GitHub Releases；失败轻提示；中英 ARB 成对 | `pubspec.yaml`、`settings_page.dart`、`AppInfo`、ARB、测试（fake 注入或平台服务） |
 | T-CL05 | 删除 `test/tmp_*.dart`（`tmp_brand_preview_test`、`tmp_golden_test`、`tmp_panel_seed_test`、`tmp_probe_test`、`tmp_semantics_probe_test` 共 5 个） | `test/` |
-| T-CL06 | 新增 GitHub Actions CI：`.github/workflows/ci.yml`，触发 push / PR，执行 `flutter pub get`、`flutter analyze`、`flutter test` | `.github/workflows/` |
+| T-CL06 | 新增 GitHub Actions CI：`.github/workflows/test.yml`（可复用测试工作流），`check.yml` 仅 master push 触发调用；`release.yml` 打 tag 时先测后打包 | `.github/workflows/` |
 | T-CL07 | 验收：`flutter analyze` 干净、`flutter test` 全绿、设置页目检（浅 / 深）；文档无「待实施」残留 | — |
 
 优先级：T-CL02 / T-CL03 / T-CL05 / T-CL06 可并行 → T-CL04 → T-CL07。
@@ -71,7 +71,7 @@
 | AC-CL02 | 打开设置页数据分组 | 仅展示数据目录路径，无「打开目录」按钮；ARB 中英两侧均已删除对应键且无未引用键 |
 | AC-CL03 | 点击关于分组「检查新版本」 | 系统浏览器打开 GitHub Releases；失败时有轻提示；浅 / 深与中 / 英文案正常 |
 | AC-CL04 | 运行 `flutter test` | 全绿（删除 5 个 tmp 测试后无 3 挂） |
-| AC-CL05 | GitHub Actions | push / PR 触发 analyze + test 并通过 |
+| AC-CL05 | GitHub Actions | master push 触发 analyze + test 并通过；tag 发布时测试通过后才执行构建与 Release |
 | AC-CL06 | 运行 `flutter analyze` | 干净 |
 
 ## 7. 手工验收结果与遗留（Q88）
