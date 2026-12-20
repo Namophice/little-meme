@@ -10,7 +10,7 @@ class AppLocalizationsZh extends AppLocalizations {
   AppLocalizationsZh([String locale = 'zh']) : super(locale);
 
   @override
-  String get appName => 'LittleMeme';
+  String get appName => 'Little Meme';
 
   @override
   String get appTagline => '本地优先的开源表情包管理器';
@@ -32,6 +32,9 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get libraryUntagged => '未打标签';
+
+  @override
+  String get libraryTagGroup => '标签';
 
   @override
   String get librarySearchHint => '搜索标签';
@@ -106,13 +109,141 @@ class AppLocalizationsZh extends AppLocalizations {
   String get importStart => '开始导入';
 
   @override
-  String get importComingSoon => '导入流水线将在 M2 实现';
+  String get importScanning => '正在扫描…';
+
+  @override
+  String get importScanFailedTitle => '扫描失败';
+
+  @override
+  String get importNoImagesTitle => '未找到支持的图片';
+
+  @override
+  String get importNoImagesBody => '所选位置没有 PNG / JPG / WebP / GIF / APNG 图片。';
+
+  @override
+  String get importReselect => '重新选择';
+
+  @override
+  String importConfirmPath(String path) {
+    return '来源：$path';
+  }
+
+  @override
+  String importFileCount(int count) {
+    return '共 $count 个文件';
+  }
+
+  @override
+  String importTotalSize(String size) {
+    return '总计 $size';
+  }
+
+  @override
+  String importScanWarnings(int count) {
+    return '有 $count 个目录无法读取，将跳过';
+  }
+
+  @override
+  String get importProgressTitle => '正在导入';
+
+  @override
+  String importProgressCount(int processed, int total) {
+    return '$processed / $total';
+  }
+
+  @override
+  String importProgressDetail(int succeeded, int skipped, int failed) {
+    return '成功 $succeeded · 跳过 $skipped · 失败 $failed';
+  }
+
+  @override
+  String get importCancel => '取消导入';
+
+  @override
+  String get importCancelConfirmTitle => '取消导入？';
+
+  @override
+  String get importCancelConfirmBody => '已导入的文件会保留，剩余文件将不再导入。';
+
+  @override
+  String get importBackground => '后台继续';
+
+  @override
+  String get importResultTitle => '导入完成';
+
+  @override
+  String importResultSummary(int succeeded, int skipped) {
+    return '成功 $succeeded · 跳过 $skipped';
+  }
+
+  @override
+  String importResultFailedCount(int count) {
+    return '失败 $count 个';
+  }
+
+  @override
+  String get importResultCanceled => '已取消，已完成项已保留。';
+
+  @override
+  String get importResultAborted => '已中止：磁盘空间不足或数据库写入失败，已完成项已保留。';
+
+  @override
+  String get importFailedDetails => '失败详情';
+
+  @override
+  String importMoreFailures(int count) {
+    return '还有 $count 个失败未展示';
+  }
+
+  @override
+  String importRetryFailed(int count) {
+    return '重试失败项（$count）';
+  }
+
+  @override
+  String get importViewLibrary => '查看表情库';
+
+  @override
+  String get importDone => '完成';
+
+  @override
+  String get importErrorUnsupportedFormat => '不支持的格式';
+
+  @override
+  String get importErrorCorruptedFile => '文件损坏或无法解码';
+
+  @override
+  String get importErrorTooLarge => '图片过大，已跳过';
+
+  @override
+  String get importErrorPermissionDenied => '没有读取权限';
+
+  @override
+  String get importErrorNotFound => '源文件不存在或已被移动';
+
+  @override
+  String get importErrorSourceChanged => '文件在导入过程中发生变化';
+
+  @override
+  String get importErrorDiskFull => '磁盘空间不足';
+
+  @override
+  String get importErrorDbError => '写入数据库失败';
+
+  @override
+  String get importErrorUnknown => '未知错误';
 
   @override
   String get tagsTitle => '标签管理';
 
   @override
   String get tagsMerge => '合并标签';
+
+  @override
+  String get tagsCreate => '新建标签';
+
+  @override
+  String get tagsActionsTooltip => '标签操作';
 
   @override
   String get tagsEmptyTitle => '还没有标签';
@@ -132,12 +263,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get tagsDelete => '删除';
 
   @override
-  String get tagsColor => '颜色';
-
-  @override
-  String get tagsComingSoon => '标签操作将在 M3 实现';
-
-  @override
   String get settingsTitle => '设置';
 
   @override
@@ -145,6 +270,33 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get settingsTheme => '主题';
+
+  @override
+  String get settingsThemeColor => '主题色';
+
+  @override
+  String get themeColorWarmOrange => '暖橙';
+
+  @override
+  String get themeColorSakura => '樱粉';
+
+  @override
+  String get themeColorBerry => '莓红';
+
+  @override
+  String get themeColorAmber => '琥珀';
+
+  @override
+  String get themeColorMint => '薄荷';
+
+  @override
+  String get themeColorSky => '天青';
+
+  @override
+  String get themeColorIris => '鸢尾';
+
+  @override
+  String get themeColorGraphite => '石墨';
 
   @override
   String get themeSystem => '跟随系统';
@@ -180,19 +332,46 @@ class AppLocalizationsZh extends AppLocalizations {
   String get settingsShortcutCurrent => '唤起快捷面板';
 
   @override
-  String get settingsShortcutHint => '默认 Ctrl + Shift + M，录制式修改将在 M4 实现';
+  String get settingsShortcutHint => '默认 Ctrl + Shift + M，可录制修改';
+
+  @override
+  String get settingsHotkeyRecorderTitle => '录制快捷键';
+
+  @override
+  String get settingsHotkeyRecording => '请按下快捷键组合（修饰键 + 主键）：';
+
+  @override
+  String get settingsHotkeyRecorderWaiting => '等待按键…';
+
+  @override
+  String get settingsHotkeyNeedModifier => '请搭配 Ctrl / Alt / Shift 修饰键';
+
+  @override
+  String get settingsHotkeyRecord => '录制';
+
+  @override
+  String get settingsHotkeyRestoreDefault => '恢复默认';
+
+  @override
+  String get settingsHotkeyApplied => '快捷键已更新';
+
+  @override
+  String get settingsHotkeyRestored => '已恢复默认快捷键';
+
+  @override
+  String get settingsHotkeyConflict => '快捷键被占用，请更换';
+
+  @override
+  String get settingsCloseToTray => '关闭窗口时最小化到托盘';
+
+  @override
+  String get settingsCloseToTrayHint => '关闭后仍在托盘运行，可从托盘菜单退出';
 
   @override
   String get settingsData => '数据';
 
   @override
   String get settingsDataDirectory => '数据目录';
-
-  @override
-  String get settingsOpenDirectory => '打开目录';
-
-  @override
-  String get settingsOpenDirectoryComingSoon => '打开目录将在 M5 实现';
 
   @override
   String get settingsHelp => '帮助';
@@ -305,6 +484,12 @@ class AppLocalizationsZh extends AppLocalizations {
   String get settingsSourceCode => '源代码';
 
   @override
+  String get settingsCheckForUpdates => '检查新版本';
+
+  @override
+  String get settingsCheckForUpdatesFailed => '无法打开 Releases 页面';
+
+  @override
   String get settingsLicense => '开源许可证';
 
   @override
@@ -323,7 +508,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get onboardingTitle1 => '表情存在你自己的设备里';
 
   @override
-  String get onboardingBody1 => 'LittleMeme 本地优先，不联网也能用；导入的图片统一保存在应用数据目录。';
+  String get onboardingBody1 => 'Little Meme 本地优先，不联网也能用；导入的图片统一保存在应用数据目录。';
 
   @override
   String get onboardingTitle2 => '一次导入，自动去重';
@@ -359,5 +544,225 @@ class AppLocalizationsZh extends AppLocalizations {
   String get commonRetry => '重试';
 
   @override
+  String get copySuccess => '已复制';
+
+  @override
+  String get copyFailed => '复制失败';
+
+  @override
+  String get copyFileUnreadable => '复制失败：文件不可读';
+
+  @override
+  String get copyUnsupported => '此平台暂不支持复制';
+
+  @override
+  String get copySemanticsHint => '点击复制到剪贴板';
+
+  @override
   String get gridComingSoon => '网格墙将在 M3 里程碑接入';
+
+  @override
+  String get uiBack => '返回';
+
+  @override
+  String get uiCancel => '取消';
+
+  @override
+  String get uiClearSearch => '清除搜索';
+
+  @override
+  String get uiClose => '关闭';
+
+  @override
+  String get uiCopy => '复制';
+
+  @override
+  String get uiCut => '剪切';
+
+  @override
+  String get uiDialog => '对话框';
+
+  @override
+  String get uiHidePassword => '隐藏密码';
+
+  @override
+  String get uiMore => '更多';
+
+  @override
+  String get uiNoSearchResults => '无搜索结果';
+
+  @override
+  String get uiPaste => '粘贴';
+
+  @override
+  String get uiReset => '重置';
+
+  @override
+  String get uiSelect => '选择';
+
+  @override
+  String get uiSearch => '搜索';
+
+  @override
+  String get uiSelectAll => '全选';
+
+  @override
+  String get uiShowLess => '收起';
+
+  @override
+  String get uiShowMore => '展开';
+
+  @override
+  String get uiShowPassword => '显示密码';
+
+  @override
+  String get uiSort => '排序';
+
+  @override
+  String get uiSubmit => '提交';
+
+  @override
+  String multiSelectCount(int count) {
+    return '已选 $count 张';
+  }
+
+  @override
+  String get multiSelectTag => '标签';
+
+  @override
+  String get memeActionCopy => '复制';
+
+  @override
+  String get memeActionFavorite => '收藏';
+
+  @override
+  String get memeActionUnfavorite => '取消收藏';
+
+  @override
+  String get memeActionTag => '设标签';
+
+  @override
+  String get memeActionDelete => '删除';
+
+  @override
+  String get memeSelectedSemantics => '已选中';
+
+  @override
+  String get memeBadgeAnimated => '动图';
+
+  @override
+  String get memeBadgeFavorite => '已收藏';
+
+  @override
+  String deleteConfirmTitle(int count) {
+    return '删除 $count 张表情？';
+  }
+
+  @override
+  String get deleteConfirmBody => '将同时删除本地文件，不可恢复。';
+
+  @override
+  String get deleteConfirmAction => '删除';
+
+  @override
+  String tagPanelTitle(int count) {
+    return '为 $count 张表情添加标签';
+  }
+
+  @override
+  String get tagPanelSearchHint => '搜索或输入新标签名';
+
+  @override
+  String tagPanelCreateItem(String name) {
+    return '创建标签「$name」';
+  }
+
+  @override
+  String tagPanelCreateConfirm(String name) {
+    return '创建标签「$name」？';
+  }
+
+  @override
+  String get tagPanelStateNone => '未包含';
+
+  @override
+  String get tagPanelStatePartial => '部分已含';
+
+  @override
+  String get tagPanelStateIncluded => '已含';
+
+  @override
+  String get tagPanelPendingAdd => '待追加';
+
+  @override
+  String get tagPanelPendingRemove => '待移除';
+
+  @override
+  String get tagPanelRemoveMode => '移除选中标签';
+
+  @override
+  String get tagPanelSuccess => '已更新标签';
+
+  @override
+  String get tagPanelNoTags => '还没有标签';
+
+  @override
+  String get tagsNameHint => '标签名称';
+
+  @override
+  String get tagsNameEmpty => '名称不能为空';
+
+  @override
+  String get tagsNameTooLong => '名称不能超过 64 个字符';
+
+  @override
+  String get tagsNameDuplicate => '已存在同名标签';
+
+  @override
+  String tagsDeleteConfirmTitle(String name) {
+    return '删除标签「$name」？';
+  }
+
+  @override
+  String get tagsDeleteConfirmBody => '仅移除标签，表情不会被删除。';
+
+  @override
+  String tagsRenameMergeConfirm(String target) {
+    return '将合并到「$target」，源标签会被删除';
+  }
+
+  @override
+  String get tagsMergeSourceLabel => '源标签';
+
+  @override
+  String get tagsMergeTargetLabel => '目标标签';
+
+  @override
+  String tagsMergeConfirm(int count, String target) {
+    return '将把 $count 张表情合并到「$target」，源标签会被删除';
+  }
+
+  @override
+  String get libraryRandomMeme => '随机一张';
+
+  @override
+  String get trayMenuOpenMain => '打开主窗口';
+
+  @override
+  String get trayMenuExit => '退出';
+
+  @override
+  String get panelEmpty => '没有匹配的表情';
+
+  @override
+  String get memeActionShare => '分享';
+
+  @override
+  String get shareUnsupported => '当前平台不支持系统分享';
+
+  @override
+  String get shareFileUnreadable => '文件不可读，无法分享';
+
+  @override
+  String get shareFailed => '分享失败，请重试';
 }

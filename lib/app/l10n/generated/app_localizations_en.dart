@@ -10,7 +10,7 @@ class AppLocalizationsEn extends AppLocalizations {
   AppLocalizationsEn([String locale = 'en']) : super(locale);
 
   @override
-  String get appName => 'LittleMeme';
+  String get appName => 'Little Meme';
 
   @override
   String get appTagline => 'A local-first, open-source meme manager';
@@ -32,6 +32,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get libraryUntagged => 'Untagged';
+
+  @override
+  String get libraryTagGroup => 'Tags';
 
   @override
   String get librarySearchHint => 'Search tags';
@@ -109,13 +112,145 @@ class AppLocalizationsEn extends AppLocalizations {
   String get importStart => 'Start import';
 
   @override
-  String get importComingSoon => 'The import pipeline lands in M2';
+  String get importScanning => 'Scanning…';
+
+  @override
+  String get importScanFailedTitle => 'Scan failed';
+
+  @override
+  String get importNoImagesTitle => 'No supported images found';
+
+  @override
+  String get importNoImagesBody =>
+      'The selected location contains no PNG / JPG / WebP / GIF / APNG images.';
+
+  @override
+  String get importReselect => 'Choose again';
+
+  @override
+  String importConfirmPath(String path) {
+    return 'Source: $path';
+  }
+
+  @override
+  String importFileCount(int count) {
+    return '$count files';
+  }
+
+  @override
+  String importTotalSize(String size) {
+    return '$size in total';
+  }
+
+  @override
+  String importScanWarnings(int count) {
+    return '$count folders could not be read and will be skipped';
+  }
+
+  @override
+  String get importProgressTitle => 'Importing';
+
+  @override
+  String importProgressCount(int processed, int total) {
+    return '$processed / $total';
+  }
+
+  @override
+  String importProgressDetail(int succeeded, int skipped, int failed) {
+    return '$succeeded imported · $skipped skipped · $failed failed';
+  }
+
+  @override
+  String get importCancel => 'Cancel import';
+
+  @override
+  String get importCancelConfirmTitle => 'Cancel import?';
+
+  @override
+  String get importCancelConfirmBody =>
+      'Imported files are kept; remaining files will not be imported.';
+
+  @override
+  String get importBackground => 'Continue in background';
+
+  @override
+  String get importResultTitle => 'Import finished';
+
+  @override
+  String importResultSummary(int succeeded, int skipped) {
+    return '$succeeded imported · $skipped skipped';
+  }
+
+  @override
+  String importResultFailedCount(int count) {
+    return '$count failed';
+  }
+
+  @override
+  String get importResultCanceled => 'Canceled; completed items are kept.';
+
+  @override
+  String get importResultAborted =>
+      'Aborted: disk full or database write failure; completed items are kept.';
+
+  @override
+  String get importFailedDetails => 'Failed details';
+
+  @override
+  String importMoreFailures(int count) {
+    return 'and $count more failures not shown';
+  }
+
+  @override
+  String importRetryFailed(int count) {
+    return 'Retry failed ($count)';
+  }
+
+  @override
+  String get importViewLibrary => 'View library';
+
+  @override
+  String get importDone => 'Done';
+
+  @override
+  String get importErrorUnsupportedFormat => 'Unsupported format';
+
+  @override
+  String get importErrorCorruptedFile =>
+      'File is corrupted or cannot be decoded';
+
+  @override
+  String get importErrorTooLarge => 'Image too large, skipped';
+
+  @override
+  String get importErrorPermissionDenied => 'No read permission';
+
+  @override
+  String get importErrorNotFound => 'Source file is missing or has been moved';
+
+  @override
+  String get importErrorSourceChanged => 'File changed during import';
+
+  @override
+  String get importErrorDiskFull => 'Not enough disk space';
+
+  @override
+  String get importErrorDbError => 'Failed to write to database';
+
+  @override
+  String get importErrorUnknown => 'Unknown error';
 
   @override
   String get tagsTitle => 'Tags';
 
   @override
   String get tagsMerge => 'Merge tags';
+
+  @override
+  String get tagsCreate => 'Create tag';
+
+  @override
+  String get tagsActionsTooltip => 'Tag actions';
 
   @override
   String get tagsEmptyTitle => 'No tags yet';
@@ -135,12 +270,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get tagsDelete => 'Delete';
 
   @override
-  String get tagsColor => 'Color';
-
-  @override
-  String get tagsComingSoon => 'Tag actions land in M3';
-
-  @override
   String get settingsTitle => 'Settings';
 
   @override
@@ -148,6 +277,33 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get settingsTheme => 'Theme';
+
+  @override
+  String get settingsThemeColor => 'Accent color';
+
+  @override
+  String get themeColorWarmOrange => 'Warm orange';
+
+  @override
+  String get themeColorSakura => 'Sakura pink';
+
+  @override
+  String get themeColorBerry => 'Berry red';
+
+  @override
+  String get themeColorAmber => 'Amber';
+
+  @override
+  String get themeColorMint => 'Mint';
+
+  @override
+  String get themeColorSky => 'Sky blue';
+
+  @override
+  String get themeColorIris => 'Iris';
+
+  @override
+  String get themeColorGraphite => 'Graphite';
 
   @override
   String get themeSystem => 'System';
@@ -184,20 +340,48 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get settingsShortcutHint =>
-      'Default Ctrl + Shift + M; custom recording lands in M4';
+      'Default Ctrl + Shift + M; press Record to change';
+
+  @override
+  String get settingsHotkeyRecorderTitle => 'Record hotkey';
+
+  @override
+  String get settingsHotkeyRecording =>
+      'Press a key combination (modifier + key):';
+
+  @override
+  String get settingsHotkeyRecorderWaiting => 'Waiting for keys…';
+
+  @override
+  String get settingsHotkeyNeedModifier => 'Combine with Ctrl / Alt / Shift';
+
+  @override
+  String get settingsHotkeyRecord => 'Record';
+
+  @override
+  String get settingsHotkeyRestoreDefault => 'Restore default';
+
+  @override
+  String get settingsHotkeyApplied => 'Hotkey updated';
+
+  @override
+  String get settingsHotkeyRestored => 'Default hotkey restored';
+
+  @override
+  String get settingsHotkeyConflict => 'Hotkey is in use, choose another';
+
+  @override
+  String get settingsCloseToTray => 'Minimize to tray when closing';
+
+  @override
+  String get settingsCloseToTrayHint =>
+      'Keeps running in the tray; quit from the tray menu';
 
   @override
   String get settingsData => 'Data';
 
   @override
   String get settingsDataDirectory => 'Data directory';
-
-  @override
-  String get settingsOpenDirectory => 'Open directory';
-
-  @override
-  String get settingsOpenDirectoryComingSoon =>
-      'Opening the directory lands in M5';
 
   @override
   String get settingsHelp => 'Help';
@@ -315,6 +499,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settingsSourceCode => 'Source code';
 
   @override
+  String get settingsCheckForUpdates => 'Check for updates';
+
+  @override
+  String get settingsCheckForUpdatesFailed =>
+      'Couldn\'t open the releases page';
+
+  @override
   String get settingsLicense => 'License';
 
   @override
@@ -334,7 +525,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get onboardingBody1 =>
-      'LittleMeme is local-first and works offline; imported images live in the app data directory.';
+      'Little Meme is local-first and works offline; imported images live in the app data directory.';
 
   @override
   String get onboardingTitle2 => 'Import once, dedupe automatically';
@@ -373,5 +564,228 @@ class AppLocalizationsEn extends AppLocalizations {
   String get commonRetry => 'Retry';
 
   @override
+  String get copySuccess => 'Copied';
+
+  @override
+  String get copyFailed => 'Copy failed';
+
+  @override
+  String get copyFileUnreadable => 'Copy failed: file unreadable';
+
+  @override
+  String get copyUnsupported => 'Copying isn\'t supported on this platform';
+
+  @override
+  String get copySemanticsHint => 'Click to copy to clipboard';
+
+  @override
   String get gridComingSoon => 'The grid wall lands in M3';
+
+  @override
+  String get uiBack => 'Back';
+
+  @override
+  String get uiCancel => 'Cancel';
+
+  @override
+  String get uiClearSearch => 'Clear search';
+
+  @override
+  String get uiClose => 'Close';
+
+  @override
+  String get uiCopy => 'Copy';
+
+  @override
+  String get uiCut => 'Cut';
+
+  @override
+  String get uiDialog => 'Dialog';
+
+  @override
+  String get uiHidePassword => 'Hide password';
+
+  @override
+  String get uiMore => 'More';
+
+  @override
+  String get uiNoSearchResults => 'No search results';
+
+  @override
+  String get uiPaste => 'Paste';
+
+  @override
+  String get uiReset => 'Reset';
+
+  @override
+  String get uiSelect => 'Select';
+
+  @override
+  String get uiSearch => 'Search';
+
+  @override
+  String get uiSelectAll => 'Select all';
+
+  @override
+  String get uiShowLess => 'Show less';
+
+  @override
+  String get uiShowMore => 'Show more';
+
+  @override
+  String get uiShowPassword => 'Show password';
+
+  @override
+  String get uiSort => 'Sort';
+
+  @override
+  String get uiSubmit => 'Submit';
+
+  @override
+  String multiSelectCount(int count) {
+    return '$count selected';
+  }
+
+  @override
+  String get multiSelectTag => 'Tags';
+
+  @override
+  String get memeActionCopy => 'Copy';
+
+  @override
+  String get memeActionFavorite => 'Favorite';
+
+  @override
+  String get memeActionUnfavorite => 'Unfavorite';
+
+  @override
+  String get memeActionTag => 'Tag';
+
+  @override
+  String get memeActionDelete => 'Delete';
+
+  @override
+  String get memeSelectedSemantics => 'Selected';
+
+  @override
+  String get memeBadgeAnimated => 'Animated';
+
+  @override
+  String get memeBadgeFavorite => 'Favorited';
+
+  @override
+  String deleteConfirmTitle(int count) {
+    return 'Delete $count memes?';
+  }
+
+  @override
+  String get deleteConfirmBody =>
+      'The local files will also be deleted. This can\'t be undone.';
+
+  @override
+  String get deleteConfirmAction => 'Delete';
+
+  @override
+  String tagPanelTitle(int count) {
+    return 'Add tags to $count memes';
+  }
+
+  @override
+  String get tagPanelSearchHint => 'Search or type a new tag name';
+
+  @override
+  String tagPanelCreateItem(String name) {
+    return 'Create tag \"$name\"';
+  }
+
+  @override
+  String tagPanelCreateConfirm(String name) {
+    return 'Create tag \"$name\"?';
+  }
+
+  @override
+  String get tagPanelStateNone => 'Not included';
+
+  @override
+  String get tagPanelStatePartial => 'Partially included';
+
+  @override
+  String get tagPanelStateIncluded => 'Included';
+
+  @override
+  String get tagPanelPendingAdd => 'Pending add';
+
+  @override
+  String get tagPanelPendingRemove => 'Pending remove';
+
+  @override
+  String get tagPanelRemoveMode => 'Remove selected tags';
+
+  @override
+  String get tagPanelSuccess => 'Tags updated';
+
+  @override
+  String get tagPanelNoTags => 'No tags yet';
+
+  @override
+  String get tagsNameHint => 'Tag name';
+
+  @override
+  String get tagsNameEmpty => 'Name can\'t be empty';
+
+  @override
+  String get tagsNameTooLong => 'Name can\'t exceed 64 characters';
+
+  @override
+  String get tagsNameDuplicate => 'A tag with this name already exists';
+
+  @override
+  String tagsDeleteConfirmTitle(String name) {
+    return 'Delete tag \"$name\"?';
+  }
+
+  @override
+  String get tagsDeleteConfirmBody =>
+      'Only the tag is removed. Memes will not be deleted.';
+
+  @override
+  String tagsRenameMergeConfirm(String target) {
+    return 'This will merge into \"$target\". The source tag will be deleted.';
+  }
+
+  @override
+  String get tagsMergeSourceLabel => 'Source tag';
+
+  @override
+  String get tagsMergeTargetLabel => 'Target tag';
+
+  @override
+  String tagsMergeConfirm(int count, String target) {
+    return '$count memes will be merged into \"$target\". The source tag will be deleted.';
+  }
+
+  @override
+  String get libraryRandomMeme => 'Random meme';
+
+  @override
+  String get trayMenuOpenMain => 'Open main window';
+
+  @override
+  String get trayMenuExit => 'Exit';
+
+  @override
+  String get panelEmpty => 'No matching memes';
+
+  @override
+  String get memeActionShare => 'Share';
+
+  @override
+  String get shareUnsupported =>
+      'System share is not supported on this platform';
+
+  @override
+  String get shareFileUnreadable => 'File is unreadable and cannot be shared';
+
+  @override
+  String get shareFailed => 'Share failed, please retry';
 }

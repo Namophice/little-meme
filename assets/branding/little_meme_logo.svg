@@ -2,13 +2,46 @@
   <title id="title">LittleMeme logo</title>
   <defs>
     <linearGradient id="brand" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0" stop-color="#FF7A45"/>
-      <stop offset="1" stop-color="#FF9F6B"/>
+      <stop offset="0" stop-color="#4C9EEB"/>
+      <stop offset="1" stop-color="#A8DDFF"/>
     </linearGradient>
+    <radialGradient id="highlight" cx="0" cy="0" r="0.8">
+      <stop offset="0" stop-color="#FFFFFF" stop-opacity="0.12"/>
+      <stop offset="1" stop-color="#FFFFFF" stop-opacity="0"/>
+    </radialGradient>
+    <clipPath id="faceClip">
+      <circle cx="512" cy="573" r="317"/>
+    </clipPath>
   </defs>
   <rect width="1024" height="1024" rx="225" fill="url(#brand)"/>
-  <g fill="none" stroke="#FFFFFF" stroke-linecap="round" stroke-linejoin="round">
-    <path d="M362 268v356c0 48 38 86 86 86h214" stroke-width="120"/>
-    <path d="M438 742c44 46 104 70 170 70s126-24 170-70" stroke-width="96"/>
+  <rect width="1024" height="1024" rx="225" fill="url(#highlight)"/>
+  <circle cx="512" cy="573" r="317" fill="#FFFFFF"/>
+  <path d="M205 343Q512 445 819 343L819 0L205 0Z" fill="#4C9EEB" clip-path="url(#faceClip)"/>
+  <g fill="#4C9EEB">
+    <path d="M251 77L215 430L481 276Z"/>
+    <path d="M773 77L809 430L543 276Z"/>
   </g>
+  <g fill="#A8DDFF">
+    <path d="M282 159L251 364L425 271Z"/>
+    <path d="M742 159L773 364L599 271Z"/>
+  </g>
+  <g fill="#1E4FA3">
+    <circle cx="366" cy="512" r="56"/>
+    <circle cx="658" cy="512" r="56"/>
+  </g>
+  <g fill="#FFFFFF">
+    <circle cx="386" cy="492" r="20"/>
+    <circle cx="678" cy="492" r="20"/>
+    <circle cx="348" cy="534" r="10"/>
+    <circle cx="640" cy="534" r="10"/>
+  </g>
+  <g fill="none" stroke="#1E4FA3" stroke-width="22" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M466 635C425 676 445 727 486 696Q512 666 512 655"/>
+    <path d="M558 635C599 676 579 727 538 696Q512 666 512 655"/>
+  </g>
+  <g fill="#A8DDFF" opacity="0.6">
+    <ellipse cx="333" cy="676" rx="53" ry="37"/>
+    <ellipse cx="690" cy="676" rx="53" ry="37"/>
+  </g>
+  <path d="M512 266C527 138 629 159 650 87C671 36 753 56 732 128" fill="none" stroke="#FFFFFF" stroke-width="43" stroke-linecap="round" stroke-linejoin="round"/>
 </svg>

@@ -3,6 +3,8 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../../core/db/sort.dart';
 import '../../../core/fonts/font_preference.dart';
+import '../../../core/logging/app_logger.dart';
+import '../../../platform/hotkey_service.dart';
 import '../domain/app_settings.dart';
 
 /// 使用 `shared_preferences` 持久化轻量偏好。
@@ -14,15 +16,19 @@ class SettingsRepository {
   final SharedPreferences _preferences;
 
   static const _themeModeKey = 'settings.theme_mode';
+  static const _themeColorKey = 'settings.theme_color';
   static const _defaultSortKey = 'settings.default_sort';
   static const _animationPolicyKey = 'settings.animation_policy';
   static const _onboardingCompletedKey = 'onboarding.completed';
+  static const _sidebarTagsCollapsedKey = 'settings.sidebar_tags_collapsed';
   static const _localeKey = 'settings.locale';
   static const _fontSourceKey = 'settings.font_source';
   static const _fontFamilyKey = 'settings.font_family';
   static const _fontLanguageKey = 'settings.font_language';
   static const _fontSelectedAtKey = 'settings.font_selected_at';
   static const _typographyCompletedKey = 'onboarding.typography_completed';
+  static const _hotkeyComboKey = 'settings.hotkey_combo';
+  static const _closeToTrayKey = 'settings.close_to_tray';
 
   /// [systemLanguageCode] 供测试注入；默认读取当前系统语言。
   AppSettings load({String? systemLanguageCode}) {
@@ -35,6 +41,7 @@ class SettingsRepository {
         AppThemeMode.values,
         AppThemeMode.system,
       ),
+      themeColorId: _readThemeColorId(),
       defaultSort: _readEnum(_defaultSortKey, MemeSort.values, MemeSort.newest),
       animationPolicy: _readEnum(
         _animationPolicyKey,
@@ -43,6 +50,7 @@ class SettingsRepository {
       ),
       onboardingCompleted:
           _preferences.getBool(_onboardingCompletedKey) ?? false,
+      sidebarTagsCollapsed: _readSidebarTagsCollapsed(),
       locale: resolveLocaleCode(
         saved: _preferences.getString(_localeKey),
         systemLanguageCode: system,
@@ -53,11 +61,20 @@ class SettingsRepository {
       fontSelectedAt: _preferences.getInt(_fontSelectedAtKey),
       typographyCompleted:
           _preferences.getBool(_typographyCompletedKey) ?? false,
+      hotkeyCombo: _readHotkeyCombo(),
+      closeToTray: _readCloseToTray(),
     );
   }
 
   Future<void> saveThemeMode(AppThemeMode value) async {
     await _preferences.setString(_themeModeKey, value.name);
+  }
+
+  Future<void> saveThemeColor(String id) async {
+    if (!AppSettings.supportedThemeColorIds.contains(id)) {
+      throw ArgumentError.value(id, 'id', '参数 - 未知主题色预设 ID');
+    }
+    await _preferences.setString(_themeColorKey, id);
   }
 
   Future<void> saveDefaultSort(MemeSort value) async {
@@ -70,6 +87,10 @@ class SettingsRepository {
 
   Future<void> saveOnboardingCompleted(bool value) async {
     await _preferences.setBool(_onboardingCompletedKey, value);
+  }
+
+  Future<void> saveSidebarTagsCollapsed(bool value) async {
+    await _preferences.setBool(_sidebarTagsCollapsedKey, value);
   }
 
   Future<void> saveLocale(String value) async {
@@ -104,6 +125,41 @@ class SettingsRepository {
     await _preferences.setBool(_typographyCompletedKey, value);
   }
 
+  Future<void> saveHotkeyCombo(HotkeyCombo value) async {
+    await _preferences.setString(_hotkeyComboKey, value.serialized);
+  }
+
+  Future<void> saveCloseToTray(bool value) async {
+    await _preferences.setBool(_closeToTrayKey, value);
+  }
+
+  /// 缺键回退默认快捷键（Q39：不写入覆盖）；损坏值记日志后回退。
+  HotkeyCombo _readHotkeyCombo() {
+    final raw = _preferences.getString(_hotkeyComboKey);
+    if (raw == null) {
+      return AppSettings.defaultHotkeyCombo;
+    }
+    final combo = HotkeyCombo.tryParse(raw);
+    if (combo == null) {
+      AppLogger.warning('快捷键组合 $raw 不合法，回退到默认 Ctrl+Shift+M。');
+      return AppSettings.defaultHotkeyCombo;
+    }
+    return combo;
+  }
+
+  /// 缺键回退默认开启（Q39）；类型损坏记日志后回退。
+  bool _readCloseToTray() {
+    final raw = _preferences.get(_closeToTrayKey);
+    if (raw == null) {
+      return true;
+    }
+    if (raw is bool) {
+      return raw;
+    }
+    AppLogger.warning('托盘驻留偏好类型损坏，回退为开启状态。');
+    return true;
+  }
+
   T _readEnum<T extends Enum>(String key, List<T> values, T fallback) {
     final raw = _preferences.getString(key);
     if (raw == null) {
@@ -115,6 +171,30 @@ class SettingsRepository {
       }
     }
     return fallback;
+  }
+
+  String _readThemeColorId() {
+    final raw = _preferences.getString(_themeColorKey);
+    if (raw == null) {
+      return AppSettings.defaultThemeColorId;
+    }
+    if (AppSettings.supportedThemeColorIds.contains(raw)) {
+      return raw;
+    }
+    AppLogger.warning('主题色预设 $raw 不受支持，回退到默认天青。');
+    return AppSettings.defaultThemeColorId;
+  }
+
+  bool _readSidebarTagsCollapsed() {
+    final raw = _preferences.get(_sidebarTagsCollapsedKey);
+    if (raw == null) {
+      return false;
+    }
+    if (raw is bool) {
+      return raw;
+    }
+    AppLogger.warning('侧栏折叠偏好类型损坏，回退为展开状态。');
+    return false;
   }
 
   T? _readEnumOrNull<T extends Enum>(String key, List<T> values) {

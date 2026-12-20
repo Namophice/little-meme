@@ -1,5 +1,9 @@
+import 'dart:async';
+
+import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:material_ui/material_ui.dart';
+import 'package:prism_ui/icons/icons.dart';
+import 'package:prism_ui/prism_ui.dart';
 
 import '../../../app/app_info.dart';
 import '../../../app/fonts/font_app_providers.dart';
@@ -7,10 +11,14 @@ import '../../../app/l10n/generated/app_localizations.dart';
 import '../../../core/db/sort.dart';
 import '../../../core/fonts/font_family_info.dart';
 import '../../../core/storage/storage_providers.dart';
+import '../../../platform/url_launcher_service.dart';
 import '../../common/widgets/font_picker_dialog.dart';
 import '../../common/widgets/font_ui_helpers.dart';
+import '../../takeout/application/hotkey_controller.dart';
 import '../application/settings_controller.dart';
 import '../domain/app_settings.dart';
+import 'hotkey_recorder_dialog.dart';
+import 'theme_color_picker.dart';
 
 class SettingsPage extends ConsumerWidget {
   const SettingsPage({super.key});
@@ -18,207 +26,203 @@ class SettingsPage extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
-    final theme = Theme.of(context);
     final settings = ref.watch(settingsControllerProvider);
     final controller = ref.read(settingsControllerProvider.notifier);
     final paths = ref.watch(appPathsProvider);
 
-    return ListView(
-      padding: const EdgeInsets.all(24),
+    return PrismScaffold(
+      bar: ScaffoldBar(
+        isCompact: ViewScope.isMobileOf(context),
+        listenable: kAlwaysDismissedAnimation,
+        loading: const AlwaysStoppedAnimation<bool>(false),
+        builder: (context) => AppBar(title: Text(l10n.settingsTitle)),
+      ),
+      body: ListView(
+        padding: const EdgeInsets.fromLTRB(24, 8, 24, 32),
+        children: [
+          Text(
+            l10n.appTagline,
+            style: AppTextStyle.footnote.of(context),
+          ),
+          const SizedBox(height: 24),
+          _SettingsSection(
+            title: l10n.settingsAppearance,
+            children: [
+              _SettingsChoice(
+                title: l10n.settingsTheme,
+                child: SegmentedControl<AppThemeMode>(
+                  segments: [
+                    (AppThemeMode.system, l10n.themeSystem),
+                    (AppThemeMode.light, l10n.themeLight),
+                    (AppThemeMode.dark, l10n.themeDark),
+                  ],
+                  value: settings.themeMode,
+                  onChanged: controller.setThemeMode,
+                ),
+              ),
+              _SettingsChoice(
+                title: l10n.settingsThemeColor,
+                child: const ThemeColorPicker(),
+              ),
+            ],
+          ),
+          _SettingsSection(
+            title: l10n.settingsLanguageFonts,
+            children: [
+              _SettingsRow(
+                title: l10n.settingsLanguage,
+                trailing: Text(localeDisplayName(context, settings.locale)),
+                onTap: () => _showLanguageDialog(context, ref),
+              ),
+              _SettingsRow(
+                title: l10n.settingsFont,
+                subtitle: _currentFontLabel(context, ref),
+                trailing: Text(
+                  'Aa 永',
+                  style: TextStyle(
+                    fontFamily: ref
+                        .watch(activeFontControllerProvider)
+                        .preference
+                        .family,
+                    fontSize: 18,
+                  ),
+                ),
+                onTap: () => _showFontPicker(context, ref),
+              ),
+              _SettingsRow(
+                title: l10n.settingsRestoreDefaultFont,
+                onTap: () {
+                  controller.setFontPreference(null);
+                  _showBanner(context, l10n.settingsRestoreDefaultFontDone);
+                },
+              ),
+            ],
+          ),
+          _SettingsSection(
+            title: l10n.settingsGeneral,
+            children: [
+              _SettingsChoice(
+                title: l10n.settingsDefaultSort,
+                child: SegmentedControl<MemeSort>(
+                  segments: [
+                    (MemeSort.newest, l10n.sortNewest),
+                    (MemeSort.oldest, l10n.sortOldest),
+                    (MemeSort.random, l10n.sortRandom),
+                  ],
+                  value: settings.defaultSort,
+                  onChanged: controller.setDefaultSort,
+                ),
+              ),
+              _SettingsChoice(
+                title: l10n.settingsAnimationPolicy,
+                child: SegmentedControl<AnimationPolicy>(
+                  segments: [
+                    (AnimationPolicy.autoplay, l10n.animationAutoplay),
+                    (AnimationPolicy.hover, l10n.animationHover),
+                    (AnimationPolicy.staticOnly, l10n.animationStatic),
+                  ],
+                  value: settings.animationPolicy,
+                  onChanged: controller.setAnimationPolicy,
+                ),
+              ),
+              _SettingsRow(
+                title: l10n.settingsCloseToTray,
+                subtitle: l10n.settingsCloseToTrayHint,
+                trailing: Switch(
+                  value: settings.closeToTray,
+                  onChanged: controller.setCloseToTray,
+                ),
+              ),
+            ],
+          ),
+          _SettingsSection(
+            title: l10n.settingsShortcut,
+            children: [
+              _SettingsChoice(
+                title: l10n.settingsShortcutCurrent,
+                child: _buildHotkeyChoice(context, ref),
+              ),
+            ],
+          ),
+          _SettingsSection(
+            title: l10n.settingsData,
+            children: [
+              _SettingsRow(
+                title: l10n.settingsDataDirectory,
+                subtitle: paths.root.path,
+              ),
+            ],
+          ),
+          _SettingsSection(
+            title: l10n.settingsHelp,
+            children: [
+              _SettingsRow(
+                title: l10n.settingsReplayOnboarding,
+                trailing: const GlyphIcon(Glyphs.chevronForward),
+                onTap: () => controller.setOnboardingCompleted(false),
+              ),
+            ],
+          ),
+          _SettingsSection(
+            title: l10n.settingsAbout,
+            children: [
+              _SettingsRow(
+                title: l10n.settingsVersion(AppInfo.version),
+                subtitle: AppInfo.sourceUrl,
+              ),
+              _SettingsRow(
+                title: l10n.settingsCheckForUpdates,
+                onTap: () => unawaited(_openReleasesPage(context, ref)),
+              ),
+              _SettingsRow(
+                title: l10n.settingsLicense,
+                subtitle: l10n.settingsLicenseValue,
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+
+  /// 快捷键分区（FR-M4-02）：实时组合 + 录制 / 恢复默认 + 冲突红字提示。
+  Widget _buildHotkeyChoice(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context);
+    final scheme = Theme.of(context).colorScheme;
+    final hotkeyState = ref.watch(hotkeyControllerProvider);
+    final settings = ref.watch(settingsControllerProvider);
+    final active = hotkeyState.registeredCombo ?? settings.hotkeyCombo;
+    final hasConflict = hotkeyState.conflictCombo != null;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         Text(
-          l10n.settingsTitle,
-          style: theme.textTheme.headlineSmall?.copyWith(
-            fontWeight: FontWeight.w700,
-          ),
+          active.displayLabel,
+          style: AppTextStyle.subheadline.of(context, emphasized: true),
         ),
-        const SizedBox(height: 4),
+        const SizedBox(height: 6),
         Text(
-          l10n.appTagline,
-          style: theme.textTheme.bodySmall?.copyWith(
-            color: theme.colorScheme.onSurfaceVariant,
+          l10n.settingsShortcutHint,
+          style: AppTextStyle.footnote.of(context),
+        ),
+        if (hasConflict) ...[
+          const SizedBox(height: 6),
+          Text(
+            l10n.settingsHotkeyConflict,
+            style: TextStyle(color: scheme.error),
           ),
-        ),
-        const SizedBox(height: 24),
-        _SettingsSection(
-          title: l10n.settingsAppearance,
+        ],
+        const SizedBox(height: 10),
+        Row(
           children: [
-            _SettingsChoice(
-              title: l10n.settingsTheme,
-              child: SegmentedButton<AppThemeMode>(
-                showSelectedIcon: false,
-                segments: [
-                  ButtonSegment(
-                    value: AppThemeMode.system,
-                    label: Text(l10n.themeSystem),
-                  ),
-                  ButtonSegment(
-                    value: AppThemeMode.light,
-                    label: Text(l10n.themeLight),
-                  ),
-                  ButtonSegment(
-                    value: AppThemeMode.dark,
-                    label: Text(l10n.themeDark),
-                  ),
-                ],
-                selected: {settings.themeMode},
-                onSelectionChanged: (selection) =>
-                    controller.setThemeMode(selection.first),
-              ),
+            TextButton(
+              onPressed: () => unawaited(_recordHotkey(context, ref)),
+              child: Text(l10n.settingsHotkeyRecord),
             ),
-          ],
-        ),
-        _SettingsSection(
-          title: l10n.settingsLanguageFonts,
-          children: [
-            ListTile(
-              leading: const Icon(Icons.language_outlined),
-              title: Text(l10n.settingsLanguage),
-              trailing: Text(localeDisplayName(context, settings.locale)),
-              onTap: () => _showLanguageDialog(context, ref),
-            ),
-            ListTile(
-              leading: const Icon(Icons.text_fields_outlined),
-              title: Text(l10n.settingsFont),
-              subtitle: Text(_currentFontLabel(context, ref)),
-              trailing: Text(
-                'Aa 永',
-                style: TextStyle(
-                  fontFamily: ref
-                      .watch(activeFontControllerProvider)
-                      .preference
-                      .family,
-                  fontSize: 18,
-                ),
-              ),
-              onTap: () => _showFontPicker(context, ref),
-            ),
-            ListTile(
-              leading: const Icon(Icons.restore_outlined),
-              title: Text(l10n.settingsRestoreDefaultFont),
-              onTap: () {
-                controller.setFontPreference(null);
-                _showSnackBar(context, l10n.settingsRestoreDefaultFontDone);
-              },
-            ),
-          ],
-        ),
-        _SettingsSection(
-          title: l10n.settingsGeneral,
-          children: [
-            _SettingsChoice(
-              title: l10n.settingsDefaultSort,
-              child: SegmentedButton<MemeSort>(
-                showSelectedIcon: false,
-                segments: [
-                  ButtonSegment(
-                    value: MemeSort.newest,
-                    label: Text(l10n.sortNewest),
-                  ),
-                  ButtonSegment(
-                    value: MemeSort.oldest,
-                    label: Text(l10n.sortOldest),
-                  ),
-                  ButtonSegment(
-                    value: MemeSort.random,
-                    label: Text(l10n.sortRandom),
-                  ),
-                ],
-                selected: {settings.defaultSort},
-                onSelectionChanged: (selection) =>
-                    controller.setDefaultSort(selection.first),
-              ),
-            ),
-            _SettingsChoice(
-              title: l10n.settingsAnimationPolicy,
-              child: SegmentedButton<AnimationPolicy>(
-                showSelectedIcon: false,
-                segments: [
-                  ButtonSegment(
-                    value: AnimationPolicy.autoplay,
-                    label: Text(l10n.animationAutoplay),
-                  ),
-                  ButtonSegment(
-                    value: AnimationPolicy.hover,
-                    label: Text(l10n.animationHover),
-                  ),
-                  ButtonSegment(
-                    value: AnimationPolicy.staticOnly,
-                    label: Text(l10n.animationStatic),
-                  ),
-                ],
-                selected: {settings.animationPolicy},
-                onSelectionChanged: (selection) =>
-                    controller.setAnimationPolicy(selection.first),
-              ),
-            ),
-          ],
-        ),
-        _SettingsSection(
-          title: l10n.settingsShortcut,
-          children: [
-            ListTile(
-              leading: const Icon(Icons.keyboard_outlined),
-              title: Text(l10n.settingsShortcutCurrent),
-              subtitle: Text(l10n.settingsShortcutHint),
-              trailing: Text(
-                'Ctrl + Shift + M',
-                style: theme.textTheme.labelMedium,
-              ),
-            ),
-          ],
-        ),
-        _SettingsSection(
-          title: l10n.settingsData,
-          children: [
-            ListTile(
-              leading: const Icon(Icons.folder_outlined),
-              title: Text(l10n.settingsDataDirectory),
-              subtitle: Text(
-                paths.root.path,
-                maxLines: 2,
-                overflow: TextOverflow.ellipsis,
-              ),
-            ),
-            Padding(
-              padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
-              child: Align(
-                alignment: Alignment.centerLeft,
-                child: OutlinedButton.icon(
-                  onPressed: () => _showSnackBar(
-                    context,
-                    l10n.settingsOpenDirectoryComingSoon,
-                  ),
-                  icon: const Icon(Icons.open_in_new, size: 18),
-                  label: Text(l10n.settingsOpenDirectory),
-                ),
-              ),
-            ),
-          ],
-        ),
-        _SettingsSection(
-          title: l10n.settingsHelp,
-          children: [
-            ListTile(
-              leading: const Icon(Icons.auto_stories_outlined),
-              title: Text(l10n.settingsReplayOnboarding),
-              trailing: const Icon(Icons.chevron_right),
-              onTap: () => controller.setOnboardingCompleted(false),
-            ),
-          ],
-        ),
-        _SettingsSection(
-          title: l10n.settingsAbout,
-          children: [
-            ListTile(
-              leading: const Icon(Icons.info_outline),
-              title: Text(l10n.settingsVersion(AppInfo.version)),
-              subtitle: Text(AppInfo.sourceUrl),
-            ),
-            ListTile(
-              leading: const Icon(Icons.article_outlined),
-              title: Text(l10n.settingsLicense),
-              subtitle: Text(l10n.settingsLicenseValue),
+            const SizedBox(width: 8),
+            TextButton(
+              onPressed: () => unawaited(_restoreHotkeyDefault(context, ref)),
+              child: Text(l10n.settingsHotkeyRestoreDefault),
             ),
           ],
         ),
@@ -226,9 +230,65 @@ class SettingsPage extends ConsumerWidget {
     );
   }
 
-  void _showSnackBar(BuildContext context, String message) {
-    ScaffoldMessenger.of(context)
-        .showSnackBar(SnackBar(content: Text(message)));
+  Future<void> _recordHotkey(BuildContext context, WidgetRef ref) async {
+    final combo = await showHotkeyRecorderDialog(context);
+    if (combo == null) {
+      return;
+    }
+    final ok = await ref
+        .read(hotkeyControllerProvider.notifier)
+        .applyCombo(combo);
+    if (!context.mounted) {
+      return;
+    }
+    final l10n = AppLocalizations.of(context);
+    _showBanner(
+      context,
+      ok ? l10n.settingsHotkeyApplied : l10n.settingsHotkeyConflict,
+      level: ok ? null : BannerLevel.error,
+    );
+  }
+
+  Future<void> _restoreHotkeyDefault(
+    BuildContext context,
+    WidgetRef ref,
+  ) async {
+    final ok = await ref
+        .read(hotkeyControllerProvider.notifier)
+        .restoreDefault();
+    if (!context.mounted) {
+      return;
+    }
+    final l10n = AppLocalizations.of(context);
+    _showBanner(
+      context,
+      ok ? l10n.settingsHotkeyRestored : l10n.settingsHotkeyConflict,
+      level: ok ? null : BannerLevel.error,
+    );
+  }
+
+  void _showBanner(
+    BuildContext context,
+    String message, {
+    BannerLevel? level,
+  }) {
+    BannerHost.maybeOf(context)?.show(message, level: level ?? BannerLevel.info);
+  }
+
+  /// 检查新版本（T-CL04）：打开 GitHub Releases 页；打不开时轻提示，
+  /// 不联网查询版本号、不做应用内更新。
+  Future<void> _openReleasesPage(BuildContext context, WidgetRef ref) async {
+    final opened = await ref
+        .read(urlLauncherServiceProvider)
+        .openExternal(Uri.parse(AppInfo.releasesUrl));
+    if (!context.mounted || opened) {
+      return;
+    }
+    _showBanner(
+      context,
+      AppLocalizations.of(context).settingsCheckForUpdatesFailed,
+      level: BannerLevel.error,
+    );
   }
 
   String _currentFontLabel(BuildContext context, WidgetRef ref) {
@@ -246,33 +306,37 @@ class SettingsPage extends ConsumerWidget {
     final scheme = Theme.of(context).colorScheme;
     final settings = ref.read(settingsControllerProvider);
     final controller = ref.read(settingsControllerProvider.notifier);
-    final selected = await showDialog<String>(
+    final selected = await showFloatingDialog<String>(
       context: context,
-      builder: (dialogContext) => AlertDialog(
-        title: Text(l10n.settingsLanguage),
-        contentPadding: EdgeInsets.zero,
-        content: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            for (final locale in AppLocalizations.supportedLocales)
-              ListTile(
-                title: Text(
-                  localeDisplayName(dialogContext, locale.languageCode),
-                ),
-                trailing: locale.languageCode == settings.locale
-                    ? Icon(Icons.check, color: scheme.primary)
-                    : null,
-                onTap: () =>
-                    Navigator.of(dialogContext).pop(locale.languageCode),
-              ),
+      child: Builder(
+        builder: (dialogContext) => AlertDialog(
+          title: l10n.settingsLanguage,
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.of(dialogContext).pop(),
+              child: Text(l10n.commonCancel),
+            ),
           ],
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.of(dialogContext).pop(),
-            child: Text(l10n.commonCancel),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              for (final locale in AppLocalizations.supportedLocales)
+                Card(
+                  onPressed: () =>
+                      Navigator.of(dialogContext).pop(locale.languageCode),
+                  padding: EdgeInsets.zero,
+                  child: ListRow(
+                    title: Text(
+                      localeDisplayName(dialogContext, locale.languageCode),
+                    ),
+                    trailing: locale.languageCode == settings.locale
+                        ? GlyphIcon(Glyphs.check, color: scheme.primary)
+                        : null,
+                  ),
+                ),
+            ],
           ),
-        ],
+        ),
       ),
     );
     if (selected != null && selected != settings.locale) {
@@ -281,9 +345,9 @@ class SettingsPage extends ConsumerWidget {
   }
 
   Future<void> _showFontPicker(BuildContext context, WidgetRef ref) async {
-    final selected = await showDialog<FontFamilyInfo>(
+    final selected = await showFloatingDialog<FontFamilyInfo>(
       context: context,
-      builder: (dialogContext) => const FontPickerDialog(),
+      child: const FontPickerDialog(),
     );
     if (selected != null) {
       await ref.read(activeFontControllerProvider.notifier).applyFont(selected);
@@ -299,8 +363,6 @@ class _SettingsSection extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-
     return Padding(
       padding: const EdgeInsets.only(bottom: 24),
       child: Column(
@@ -310,21 +372,47 @@ class _SettingsSection extends StatelessWidget {
             padding: const EdgeInsets.only(left: 4, bottom: 8),
             child: Text(
               title,
-              style: theme.textTheme.titleSmall?.copyWith(
-                color: theme.colorScheme.primary,
-                fontWeight: FontWeight.w600,
-              ),
+              style: AppTextStyle.subheadline
+                  .of(context, emphasized: true)
+                  .copyWith(color: Theme.of(context).colorScheme.primary),
             ),
           ),
           Card(
-            margin: EdgeInsets.zero,
-            clipBehavior: Clip.antiAlias,
+            inert: true,
+            padding: EdgeInsets.zero,
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: children,
             ),
           ),
         ],
+      ),
+    );
+  }
+}
+
+class _SettingsRow extends StatelessWidget {
+  const _SettingsRow({
+    required this.title,
+    this.subtitle,
+    this.trailing,
+    this.onTap,
+  });
+
+  final String title;
+  final String? subtitle;
+  final Widget? trailing;
+  final VoidCallback? onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return PressRegion(
+      onTap: onTap,
+      overlay: PressRegion.pressOverlay,
+      child: ListRow(
+        title: Text(title),
+        subtitle: subtitle == null ? null : Text(subtitle!),
+        trailing: trailing,
       ),
     );
   }
@@ -338,19 +426,12 @@ class _SettingsChoice extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-
     return Padding(
-      padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
+      padding: const EdgeInsets.all(16),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(
-            title,
-            style: theme.textTheme.bodyMedium?.copyWith(
-              fontWeight: FontWeight.w500,
-            ),
-          ),
+          Text(title, style: AppTextStyle.subheadline.of(context)),
           const SizedBox(height: 10),
           child,
         ],

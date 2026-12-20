@@ -178,26 +178,45 @@ WHERE NOT EXISTS (SELECT 1 FROM meme_tags mt WHERE mt.tag_id = tags.id);
 
 合并操作必须在一个事务内完成，避免中途失败产生"关联已搬、源标签未删"的中间态。
 
+### 4.6 组合筛选、分页与收藏（M3，2026-12-14）
+
+> 详细交互与实现契约见 [library-organize.md](./library-organize.md) §2.15。
+
+- **筛选条件组合**：「全部 / 仅收藏 / 未打标签 / 多选标签」为互斥快捷入口（沿用 `LibraryFilterController`）；搜索词 `query` 以 AND 叠加在其上（Q-M3-06）：
+  - 选中标签：按 §4.1 并集展示 + 交集优先，打平后按当前排序；
+  - 搜索：`EXISTS (SELECT 1 FROM meme_tags mt JOIN tags t ON t.id = mt.tag_id WHERE mt.meme_id = memes.id AND t.name LIKE '%' || :query || '%')`；
+  - 仅收藏：`favorited_at IS NOT NULL`；未打标签：见 §4.2。
+- **分页**：每页 120 条，`LIMIT :limit OFFSET :offset`；应用层滚动累加；筛选 / 搜索 / 排序变化重置分页。
+- **随机排序**：使用会话内固定种子与确定性伪随机表达式（如 `((id * 1103515245 + :seed) & 2147483647)`）排序，保证分页不重复 / 不遗漏；种子不持久化。
+- **随机抽一张**：同筛选条件 `ORDER BY RANDOM() LIMIT 1`，跨完整结果集（不限于已加载页）。
+- **收藏写入**：收藏 `UPDATE memes SET favorited_at = COALESCE(favorited_at, :now) WHERE id IN (...)`（保留首次收藏时间）；取消 `SET favorited_at = NULL`；常规排序不按收藏置顶（Q-M3-04）。
+- **删除表情**：事务内 `DELETE FROM memes WHERE id IN (...)`（`meme_tags` 级联）→ 清理空标签；事务提交后尽力删除原图与缩略图文件。
+- **标签颜色**（2026-12-17 修订，见 [interaction-refine.md](./interaction-refine.md) §2.2 / §10）：`tags.color` 语义改为每个标签必有一个程序按色相随机生成的 ARGB 颜色，不再限制固定 10 色预设、不再存在 `NULL`（无颜色）；不随主题变化。创建时生成并持久化；存量标签升级后一次性全量重随机并记录完成标记。**迁移方案已落地（2026-12-17 实施）**：`schemaVersion` 1 → 2，`onUpgrade` 内逐标签生成避让随机色写回（单事务、失败版本不推进下次打开自动重试补齐，版本号即完成标记，未新增偏好键）；`tags.color` 保持可空列，非空由迁移 + 新建路径保证（`lib/core/db/app_database.dart`）。
+- **标签重名判定**：去首尾空白后按 schema v1 `UNIQUE` 精确匹配（不新增 `COLLATE NOCASE` 迁移）；重命名遇到已存在名称走合并（见 §4.5）。
+
 ## 5. 缩略图规格
 
 | 项目 | 规则 |
 | ---- | ---- |
 | 尺寸 | 最长边 320 px，等比缩放，不裁剪 |
-| 格式 | WebP（质量 80）；解码端不支持时回退 JPEG |
+| 格式 | WebP（质量 80）；编码失败回退 JPEG（质量 85） |
 | 动图 | 只取第一帧，避免缩略图自身动起来 |
-| 生成时机 | 导入完成后异步生成；失败不阻塞入库，`thumb_name` 置 NULL，UI 回退加载原图 |
+| 生成时机 | 导入期间异步生成、导入结束不等待；失败不阻塞入库，`thumb_name` 置 NULL，UI 回退加载原图（D-I05，见 `import.md` §7.3） |
 | 网格加载 | 仍按瓦片实际像素设置 `cacheWidth/cacheHeight`，控制解码内存 |
 
 ## 6. 导入与一致性
 
+> 实现级模块、错误码与验收见 [import.md](./import.md)；本节只约定持久化顺序与一致性。
+
 单张图片的导入顺序：
 
-1. 复制到 `tmp/`（同名冲突时生成临时随机名）。
-2. 流式计算 `SHA-256`，同时读取尺寸与动图标记。
+1. 流式读取源文件写入 `tmp/`，同时计算 `SHA-256` 并保留首 64 字节（单遍）。
+2. 魔数嗅探格式；不支持则删除临时文件并计入失败。
 3. 查 `content_hash`：命中则**删除临时文件并计入"跳过重复"**。
-4. 生成随机编码，移动到 `memes/<shard>/<code>.<ext>`。
-5. 插入 `memes` 记录（与文件移动不构成事务，靠启动自检兜底）。
-6. 入队生成缩略图。
+4. 解码探测尺寸 / 首帧 / 可解码性（isolate）；失败或超限不入库。
+5. 生成随机编码，移动到 `memes/<shard>/<code>.<ext>`。
+6. 插入 `memes` 记录（与文件移动不构成事务，靠启动自检兜底）。
+7. 入队生成缩略图。
 
 **启动自检**：扫描 `memes/` 与数据库比对，删除无记录的孤儿文件；数据库中记录存在但文件缺失的条目标记为异常并在 UI 提示。`tmp/` 目录启动时清空。
 

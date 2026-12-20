@@ -1,0 +1,78 @@
+name: 🐛 Bug 报告 / Bug report
+description: 报告 Little Meme 运行中的错误或异常行为 / Report a defect or unexpected behaviour
+title: "[Bug]: "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        感谢反馈！提交前请先搜索 [已有 Issues](https://github.com/namophice/little-meme/issues) 是否重复。
+        使用问题（怎么用、安装、导入）请走 [Discussions](https://github.com/namophice/little-meme/discussions)；安全漏洞请勿公开提交，见 [SECURITY.md](https://github.com/namophice/little-meme/blob/master/SECURITY.md)。
+
+        Thanks! Please search [existing issues](https://github.com/namophice/little-meme/issues) first. Usage questions belong in [Discussions](https://github.com/namophice/little-meme/discussions); security vulnerabilities must not be reported publicly — see [SECURITY.md](https://github.com/namophice/little-meme/blob/master/SECURITY.md).
+
+  - type: dropdown
+    id: platform
+    attributes:
+      label: 平台 / Platform
+      description: 在哪个平台上遇到问题 / On which platform did you hit the problem?
+      options:
+        - Windows 10/11 (x64)
+        - Android (arm64-v8a)
+        - 其他 / Other
+    validations:
+      required: true
+
+  - type: input
+    id: version
+    attributes:
+      label: 应用版本 / App version
+      description: 设置 → 关于中的版本号（如 v0.1.0）/ Version shown in Settings → About (e.g. v0.1.0)
+      placeholder: v0.1.0
+    validations:
+      required: true
+
+  - type: textarea
+    id: description
+    attributes:
+      label: 问题描述 / What happened
+      description: 发生了什么？尽量具体 / What exactly happened? Be specific.
+      placeholder: 导入某个目录后，缩略图一直停在加载中……
+    validations:
+      required: true
+
+  - type: textarea
+    id: reproduce
+    attributes:
+      label: 复现步骤 / Steps to reproduce
+      description: 最小复现路径 / Minimal steps that reproduce the problem.
+      placeholder: |
+        1. 打开应用
+        2. 导入目录 …
+        3. 观察 …
+    validations:
+      required: true
+
+  - type: textarea
+    id: expected
+    attributes:
+      label: 期望行为 / Expected behaviour
+      description: 你认为应该发生什么 / What did you expect to happen instead?
+
+  - type: textarea
+    id: logs
+    attributes:
+      label: 日志与截图 / Logs & screenshots
+      description: |
+        日志位置：Windows `%APPDATA%\LittleMeme\`；Android 应用私有目录（可用 adb logcat 抓取）。
+        Logs: Windows `%APPDATA%\LittleMeme\`; Android app-private storage (adb logcat).
+
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: 提交前确认 / Before submitting
+      options:
+        - label: 我已搜索过已有 issue，确认不是重复 / I searched existing issues and this is not a duplicate
+          required: true
+        - label: 我使用的是最新版本 / I am using the latest release
+          required: true

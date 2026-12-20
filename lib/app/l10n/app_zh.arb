@@ -1,6 +1,6 @@
 {
   "@@locale": "zh",
-  "appName": "LittleMeme",
+  "appName": "Little Meme",
   "appTagline": "本地优先的开源表情包管理器",
   "navLibrary": "表情库",
   "navTags": "标签管理",
@@ -8,6 +8,7 @@
   "libraryAll": "全部",
   "libraryFavorites": "收藏",
   "libraryUntagged": "未打标签",
+  "libraryTagGroup": "标签",
   "librarySearchHint": "搜索标签",
   "librarySortLabel": "排序",
   "sortNewest": "最新导入",
@@ -51,9 +52,127 @@
   "importFromFilesHint": "支持 PNG / JPG / WebP / GIF / APNG",
   "importIncludeSubfolders": "包含子目录",
   "importStart": "开始导入",
-  "importComingSoon": "导入流水线将在 M2 实现",
+  "importScanning": "正在扫描…",
+  "importScanFailedTitle": "扫描失败",
+  "importNoImagesTitle": "未找到支持的图片",
+  "importNoImagesBody": "所选位置没有 PNG / JPG / WebP / GIF / APNG 图片。",
+  "importReselect": "重新选择",
+  "importConfirmPath": "来源：{path}",
+  "@importConfirmPath": {
+    "placeholders": {
+      "path": {
+        "type": "String"
+      }
+    }
+  },
+  "importFileCount": "共 {count} 个文件",
+  "@importFileCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "importTotalSize": "总计 {size}",
+  "@importTotalSize": {
+    "placeholders": {
+      "size": {
+        "type": "String"
+      }
+    }
+  },
+  "importScanWarnings": "有 {count} 个目录无法读取，将跳过",
+  "@importScanWarnings": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "importProgressTitle": "正在导入",
+  "importProgressCount": "{processed} / {total}",
+  "@importProgressCount": {
+    "placeholders": {
+      "processed": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "importProgressDetail": "成功 {succeeded} · 跳过 {skipped} · 失败 {failed}",
+  "@importProgressDetail": {
+    "placeholders": {
+      "succeeded": {
+        "type": "int"
+      },
+      "skipped": {
+        "type": "int"
+      },
+      "failed": {
+        "type": "int"
+      }
+    }
+  },
+  "importCancel": "取消导入",
+  "importCancelConfirmTitle": "取消导入？",
+  "importCancelConfirmBody": "已导入的文件会保留，剩余文件将不再导入。",
+  "importBackground": "后台继续",
+  "importResultTitle": "导入完成",
+  "importResultSummary": "成功 {succeeded} · 跳过 {skipped}",
+  "@importResultSummary": {
+    "placeholders": {
+      "succeeded": {
+        "type": "int"
+      },
+      "skipped": {
+        "type": "int"
+      }
+    }
+  },
+  "importResultFailedCount": "失败 {count} 个",
+  "@importResultFailedCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "importResultCanceled": "已取消，已完成项已保留。",
+  "importResultAborted": "已中止：磁盘空间不足或数据库写入失败，已完成项已保留。",
+  "importFailedDetails": "失败详情",
+  "importMoreFailures": "还有 {count} 个失败未展示",
+  "@importMoreFailures": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "importRetryFailed": "重试失败项（{count}）",
+  "@importRetryFailed": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "importViewLibrary": "查看表情库",
+  "importDone": "完成",
+  "importErrorUnsupportedFormat": "不支持的格式",
+  "importErrorCorruptedFile": "文件损坏或无法解码",
+  "importErrorTooLarge": "图片过大，已跳过",
+  "importErrorPermissionDenied": "没有读取权限",
+  "importErrorNotFound": "源文件不存在或已被移动",
+  "importErrorSourceChanged": "文件在导入过程中发生变化",
+  "importErrorDiskFull": "磁盘空间不足",
+  "importErrorDbError": "写入数据库失败",
+  "importErrorUnknown": "未知错误",
   "tagsTitle": "标签管理",
   "tagsMerge": "合并标签",
+  "tagsCreate": "新建标签",
+  "tagsActionsTooltip": "标签操作",
   "tagsEmptyTitle": "还没有标签",
   "tagsEmptyBody": "选中表情后批量打标签，标签会显示在这里。",
   "tagsCount": "{count} 张",
@@ -66,11 +185,18 @@
   },
   "tagsRename": "重命名",
   "tagsDelete": "删除",
-  "tagsColor": "颜色",
-  "tagsComingSoon": "标签操作将在 M3 实现",
   "settingsTitle": "设置",
   "settingsAppearance": "外观",
   "settingsTheme": "主题",
+  "settingsThemeColor": "主题色",
+  "themeColorWarmOrange": "暖橙",
+  "themeColorSakura": "樱粉",
+  "themeColorBerry": "莓红",
+  "themeColorAmber": "琥珀",
+  "themeColorMint": "薄荷",
+  "themeColorSky": "天青",
+  "themeColorIris": "鸢尾",
+  "themeColorGraphite": "石墨",
   "themeSystem": "跟随系统",
   "themeLight": "浅色",
   "themeDark": "深色",
@@ -82,11 +208,20 @@
   "animationStatic": "仅静态",
   "settingsShortcut": "快捷键",
   "settingsShortcutCurrent": "唤起快捷面板",
-  "settingsShortcutHint": "默认 Ctrl + Shift + M，录制式修改将在 M4 实现",
+  "settingsShortcutHint": "默认 Ctrl + Shift + M，可录制修改",
+  "settingsHotkeyRecorderTitle": "录制快捷键",
+  "settingsHotkeyRecording": "请按下快捷键组合（修饰键 + 主键）：",
+  "settingsHotkeyRecorderWaiting": "等待按键…",
+  "settingsHotkeyNeedModifier": "请搭配 Ctrl / Alt / Shift 修饰键",
+  "settingsHotkeyRecord": "录制",
+  "settingsHotkeyRestoreDefault": "恢复默认",
+  "settingsHotkeyApplied": "快捷键已更新",
+  "settingsHotkeyRestored": "已恢复默认快捷键",
+  "settingsHotkeyConflict": "快捷键被占用，请更换",
+  "settingsCloseToTray": "关闭窗口时最小化到托盘",
+  "settingsCloseToTrayHint": "关闭后仍在托盘运行，可从托盘菜单退出",
   "settingsData": "数据",
   "settingsDataDirectory": "数据目录",
-  "settingsOpenDirectory": "打开目录",
-  "settingsOpenDirectoryComingSoon": "打开目录将在 M5 实现",
   "settingsHelp": "帮助",
   "settingsReplayOnboarding": "重新查看引导",
   "settingsLanguageFonts": "语言与字体",
@@ -130,13 +265,15 @@
     }
   },
   "settingsSourceCode": "源代码",
+  "settingsCheckForUpdates": "检查新版本",
+  "settingsCheckForUpdatesFailed": "无法打开 Releases 页面",
   "settingsLicense": "开源许可证",
   "settingsLicenseValue": "GNU General Public License v3.0",
   "onboardingSkip": "跳过",
   "onboardingNext": "下一步",
   "onboardingStart": "开始使用",
   "onboardingTitle1": "表情存在你自己的设备里",
-  "onboardingBody1": "LittleMeme 本地优先，不联网也能用；导入的图片统一保存在应用数据目录。",
+  "onboardingBody1": "Little Meme 本地优先，不联网也能用；导入的图片统一保存在应用数据目录。",
   "onboardingTitle2": "一次导入，自动去重",
   "onboardingBody2": "从目录或文件导入，按内容哈希跳过重复图片，原文件删除不影响库内表情。",
   "onboardingTitle3": "用标签快速找图",
@@ -148,5 +285,132 @@
   "commonLoadError": "数据加载失败",
   "commonErrorMessage": "请重试；若持续失败，请查看日志目录。",
   "commonRetry": "重试",
-  "gridComingSoon": "网格墙将在 M3 里程碑接入"
+  "copySuccess": "已复制",
+  "copyFailed": "复制失败",
+  "copyFileUnreadable": "复制失败：文件不可读",
+  "copyUnsupported": "此平台暂不支持复制",
+  "copySemanticsHint": "点击复制到剪贴板",
+  "gridComingSoon": "网格墙将在 M3 里程碑接入",
+  "uiBack": "返回",
+  "uiCancel": "取消",
+  "uiClearSearch": "清除搜索",
+  "uiClose": "关闭",
+  "uiCopy": "复制",
+  "uiCut": "剪切",
+  "uiDialog": "对话框",
+  "uiHidePassword": "隐藏密码",
+  "uiMore": "更多",
+  "uiNoSearchResults": "无搜索结果",
+  "uiPaste": "粘贴",
+  "uiReset": "重置",
+  "uiSelect": "选择",
+  "uiSearch": "搜索",
+  "uiSelectAll": "全选",
+  "uiShowLess": "收起",
+  "uiShowMore": "展开",
+  "uiShowPassword": "显示密码",
+  "uiSort": "排序",
+  "uiSubmit": "提交",
+  "multiSelectCount": "已选 {count} 张",
+  "@multiSelectCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "multiSelectTag": "标签",
+  "memeActionCopy": "复制",
+  "memeActionFavorite": "收藏",
+  "memeActionUnfavorite": "取消收藏",
+  "memeActionTag": "设标签",
+  "memeActionDelete": "删除",
+  "memeSelectedSemantics": "已选中",
+  "memeBadgeAnimated": "动图",
+  "memeBadgeFavorite": "已收藏",
+  "deleteConfirmTitle": "删除 {count} 张表情？",
+  "@deleteConfirmTitle": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "deleteConfirmBody": "将同时删除本地文件，不可恢复。",
+  "deleteConfirmAction": "删除",
+  "tagPanelTitle": "为 {count} 张表情添加标签",
+  "@tagPanelTitle": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "tagPanelSearchHint": "搜索或输入新标签名",
+  "tagPanelCreateItem": "创建标签「{name}」",
+  "@tagPanelCreateItem": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "tagPanelCreateConfirm": "创建标签「{name}」？",
+  "@tagPanelCreateConfirm": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "tagPanelStateNone": "未包含",
+  "tagPanelStatePartial": "部分已含",
+  "tagPanelStateIncluded": "已含",
+  "tagPanelPendingAdd": "待追加",
+  "tagPanelPendingRemove": "待移除",
+  "tagPanelRemoveMode": "移除选中标签",
+  "tagPanelSuccess": "已更新标签",
+  "tagPanelNoTags": "还没有标签",
+  "tagsNameHint": "标签名称",
+  "tagsNameEmpty": "名称不能为空",
+  "tagsNameTooLong": "名称不能超过 64 个字符",
+  "tagsNameDuplicate": "已存在同名标签",
+  "tagsDeleteConfirmTitle": "删除标签「{name}」？",
+  "@tagsDeleteConfirmTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "tagsDeleteConfirmBody": "仅移除标签，表情不会被删除。",
+  "tagsRenameMergeConfirm": "将合并到「{target}」，源标签会被删除",
+  "@tagsRenameMergeConfirm": {
+    "placeholders": {
+      "target": {
+        "type": "String"
+      }
+    }
+  },
+  "tagsMergeSourceLabel": "源标签",
+  "tagsMergeTargetLabel": "目标标签",
+  "tagsMergeConfirm": "将把 {count} 张表情合并到「{target}」，源标签会被删除",
+  "@tagsMergeConfirm": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "target": {
+        "type": "String"
+      }
+    }
+  },
+  "libraryRandomMeme": "随机一张",
+  "trayMenuOpenMain": "打开主窗口",
+  "trayMenuExit": "退出",
+  "panelEmpty": "没有匹配的表情",
+  "memeActionShare": "分享",
+  "shareUnsupported": "当前平台不支持系统分享",
+  "shareFileUnreadable": "文件不可读，无法分享",
+  "shareFailed": "分享失败，请重试"
 }

@@ -1,0 +1,47 @@
+name: ✨ 功能请求 / Feature request
+description: 提出新功能或对现有功能的改进建议 / Suggest a new feature or an improvement
+title: "[Feature]: "
+labels: ["enhancement"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        欢迎提需求！请先搜索 [已有 Issues](https://github.com/namophice/little-meme/issues) 与 [Roadmap](https://github.com/namophice/little-meme#roadmap)，避免重复。
+        Ideas welcome! Please search [existing issues](https://github.com/namophice/little-meme/issues) and the roadmap first.
+
+  - type: textarea
+    id: scenario
+    attributes:
+      label: 场景与问题 / Scenario & problem
+      description: 在什么场景下、想解决什么问题？/ In what situation, and what problem would this solve?
+      placeholder: 整理大量表情时，我想按来源批量打标签……
+    validations:
+      required: true
+
+  - type: textarea
+    id: proposal
+    attributes:
+      label: 期望方案 / Expected solution
+      description: 你希望产品怎么表现？/ How should Little Meme behave?
+    validations:
+      required: true
+
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: 替代方案 / Alternatives considered
+      description: 你考虑过哪些替代做法？/ What alternatives have you considered?
+
+  - type: textarea
+    id: context
+    attributes:
+      label: 附加上下文 / Additional context
+      description: 截图、竞品做法、相关 issue 链接等 / Screenshots, how other apps do it, related issues, etc.
+
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: 提交前确认 / Before submitting
+      options:
+        - label: 我已搜索过已有 issue 与路线图，确认不是重复 / I searched existing issues and the roadmap; this is not a duplicate
+          required: true

@@ -1,93 +1,78 @@
-import 'package:material_ui/material_ui.dart';
+import 'package:flutter/widgets.dart' show Brightness, Color;
+import 'package:prism_ui/prism_ui.dart';
 
+import '../../core/logging/app_logger.dart';
 import '../../features/settings/domain/app_settings.dart';
+import 'app_tokens.dart';
+import 'theme_preset.dart';
 
 /// 视觉规范见 `docs/design/ui-design.md` §2。
-abstract final class AppColors {
-  static const brand = Color(0xFFFF7A45);
-  static const brandSoft = Color(0xFFFF9F6B);
-
-  static const lightBackground = Color(0xFFF7F7F8);
-  static const lightSurface = Color(0xFFFFFFFF);
-  static const lightDivider = Color(0xFFE8E8EC);
-  static const lightText = Color(0xFF1F1F24);
-  static const lightTextSecondary = Color(0xFF6B6B76);
-
-  static const darkBackground = Color(0xFF141416);
-  static const darkSurface = Color(0xFF1E1E22);
-  static const darkDivider = Color(0xFF2C2C33);
-}
-
 abstract final class AppTheme {
   /// [fontFamily] 为用户选择的字体族；[fontFamilyFallback] 为缺字回退链。
   static ThemeData light({
+    required ThemePreset preset,
     String? fontFamily,
     List<String> fontFamilyFallback = const [],
   }) => _build(
+    preset,
     Brightness.light,
     fontFamily: fontFamily,
     fontFamilyFallback: fontFamilyFallback,
   );
 
   static ThemeData dark({
+    required ThemePreset preset,
     String? fontFamily,
     List<String> fontFamilyFallback = const [],
   }) => _build(
+    preset,
     Brightness.dark,
     fontFamily: fontFamily,
     fontFamilyFallback: fontFamilyFallback,
   );
 
   static ThemeData _build(
+    ThemePreset preset,
     Brightness brightness, {
     String? fontFamily,
     List<String> fontFamilyFallback = const [],
   }) {
-    final isDark = brightness == Brightness.dark;
-    final scheme =
-        ColorScheme.fromSeed(
-          seedColor: AppColors.brand,
-          brightness: brightness,
-        ).copyWith(
-          primary: isDark ? const Color(0xFFFF8F62) : AppColors.brand,
-          surface: isDark ? AppColors.darkSurface : AppColors.lightSurface,
-          outlineVariant: isDark
-              ? AppColors.darkDivider
-              : AppColors.lightDivider,
-        );
+    final seededScheme = ColorScheme.fromSeed(
+      seedColor: preset.seedColor,
+      brightness: brightness,
+      style: ColorStyle.vivid,
+    );
+    // vivid 对浅色主色固定使用白色前景，部分预设无法达到 4.5:1；
+    // prism 的明暗估算采用固定阈值，不能直接保证黑白前景的对比度最优。
+    final primaryLuminance = seededScheme.primary.computeLuminance();
+    final whiteContrast = 1.05 / (primaryLuminance + 0.05);
+    final blackContrast = (primaryLuminance + 0.05) / 0.05;
+    final primaryForeground = whiteContrast >= blackContrast
+        ? const Color(0xFFFFFFFF)
+        : const Color(0xFF000000);
+    final scheme = seededScheme.copyWith(onPrimary: primaryForeground);
+
+    // 视觉令牌兜底只在主题构建期记录一次，避免每帧日志（library-polish §2.6）。
+    if (AppTokens.of(scheme).usedFallback) {
+      AppLogger.warning(
+        '视觉令牌对比度不足，已混入兜底档：${preset.id}/${brightness.name}',
+      );
+    }
 
     return ThemeData(
-      useMaterial3: true,
       colorScheme: scheme,
-      // 字体注入：全局唯一字体（D-F15），不覆盖 Material Icons。
+      // 字体注入只读取当前选择，不写回偏好，避免主题切换覆盖字体。
       fontFamily: fontFamily,
       fontFamilyFallback: fontFamilyFallback,
-      scaffoldBackgroundColor: isDark
-          ? AppColors.darkBackground
-          : AppColors.lightBackground,
-      visualDensity: VisualDensity.adaptivePlatformDensity,
-      appBarTheme: AppBarTheme(
-        backgroundColor: Colors.transparent,
-        surfaceTintColor: Colors.transparent,
-        elevation: 0,
-        centerTitle: false,
-        titleTextStyle: TextStyle(
-          fontSize: 18,
-          fontWeight: FontWeight.w600,
-          color: scheme.onSurface,
-        ),
-      ),
-      dividerTheme: DividerThemeData(
-        color: isDark ? AppColors.darkDivider : AppColors.lightDivider,
-        space: 1,
-        thickness: 1,
-      ),
+      visualDensity: VisualDensity.standard,
+      tapTargetSize: TapTargetSize.padded,
+      scaffoldBackgroundColor: scheme.surfaceContainerLowest,
     );
   }
 }
 
 extension AppThemeModeX on AppThemeMode {
-  ThemeMode get materialThemeMode => switch (this) {
+  ThemeMode get prismThemeMode => switch (this) {
     AppThemeMode.system => ThemeMode.system,
     AppThemeMode.light => ThemeMode.light,
     AppThemeMode.dark => ThemeMode.dark,

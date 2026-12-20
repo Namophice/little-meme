@@ -1,6 +1,6 @@
 {
   "@@locale": "en",
-  "appName": "LittleMeme",
+  "appName": "Little Meme",
   "appTagline": "A local-first, open-source meme manager",
   "navLibrary": "Library",
   "navTags": "Tags",
@@ -8,6 +8,7 @@
   "libraryAll": "All",
   "libraryFavorites": "Favorites",
   "libraryUntagged": "Untagged",
+  "libraryTagGroup": "Tags",
   "librarySearchHint": "Search tags",
   "librarySortLabel": "Sort",
   "sortNewest": "Newest first",
@@ -51,9 +52,127 @@
   "importFromFilesHint": "PNG / JPG / WebP / GIF / APNG supported",
   "importIncludeSubfolders": "Include subfolders",
   "importStart": "Start import",
-  "importComingSoon": "The import pipeline lands in M2",
+  "importScanning": "Scanning…",
+  "importScanFailedTitle": "Scan failed",
+  "importNoImagesTitle": "No supported images found",
+  "importNoImagesBody": "The selected location contains no PNG / JPG / WebP / GIF / APNG images.",
+  "importReselect": "Choose again",
+  "importConfirmPath": "Source: {path}",
+  "@importConfirmPath": {
+    "placeholders": {
+      "path": {
+        "type": "String"
+      }
+    }
+  },
+  "importFileCount": "{count} files",
+  "@importFileCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "importTotalSize": "{size} in total",
+  "@importTotalSize": {
+    "placeholders": {
+      "size": {
+        "type": "String"
+      }
+    }
+  },
+  "importScanWarnings": "{count} folders could not be read and will be skipped",
+  "@importScanWarnings": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "importProgressTitle": "Importing",
+  "importProgressCount": "{processed} / {total}",
+  "@importProgressCount": {
+    "placeholders": {
+      "processed": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "importProgressDetail": "{succeeded} imported · {skipped} skipped · {failed} failed",
+  "@importProgressDetail": {
+    "placeholders": {
+      "succeeded": {
+        "type": "int"
+      },
+      "skipped": {
+        "type": "int"
+      },
+      "failed": {
+        "type": "int"
+      }
+    }
+  },
+  "importCancel": "Cancel import",
+  "importCancelConfirmTitle": "Cancel import?",
+  "importCancelConfirmBody": "Imported files are kept; remaining files will not be imported.",
+  "importBackground": "Continue in background",
+  "importResultTitle": "Import finished",
+  "importResultSummary": "{succeeded} imported · {skipped} skipped",
+  "@importResultSummary": {
+    "placeholders": {
+      "succeeded": {
+        "type": "int"
+      },
+      "skipped": {
+        "type": "int"
+      }
+    }
+  },
+  "importResultFailedCount": "{count} failed",
+  "@importResultFailedCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "importResultCanceled": "Canceled; completed items are kept.",
+  "importResultAborted": "Aborted: disk full or database write failure; completed items are kept.",
+  "importFailedDetails": "Failed details",
+  "importMoreFailures": "and {count} more failures not shown",
+  "@importMoreFailures": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "importRetryFailed": "Retry failed ({count})",
+  "@importRetryFailed": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "importViewLibrary": "View library",
+  "importDone": "Done",
+  "importErrorUnsupportedFormat": "Unsupported format",
+  "importErrorCorruptedFile": "File is corrupted or cannot be decoded",
+  "importErrorTooLarge": "Image too large, skipped",
+  "importErrorPermissionDenied": "No read permission",
+  "importErrorNotFound": "Source file is missing or has been moved",
+  "importErrorSourceChanged": "File changed during import",
+  "importErrorDiskFull": "Not enough disk space",
+  "importErrorDbError": "Failed to write to database",
+  "importErrorUnknown": "Unknown error",
   "tagsTitle": "Tags",
   "tagsMerge": "Merge tags",
+  "tagsCreate": "Create tag",
+  "tagsActionsTooltip": "Tag actions",
   "tagsEmptyTitle": "No tags yet",
   "tagsEmptyBody": "Tag memes in bulk and they will show up here.",
   "tagsCount": "{count} items",
@@ -66,11 +185,18 @@
   },
   "tagsRename": "Rename",
   "tagsDelete": "Delete",
-  "tagsColor": "Color",
-  "tagsComingSoon": "Tag actions land in M3",
   "settingsTitle": "Settings",
   "settingsAppearance": "Appearance",
   "settingsTheme": "Theme",
+  "settingsThemeColor": "Accent color",
+  "themeColorWarmOrange": "Warm orange",
+  "themeColorSakura": "Sakura pink",
+  "themeColorBerry": "Berry red",
+  "themeColorAmber": "Amber",
+  "themeColorMint": "Mint",
+  "themeColorSky": "Sky blue",
+  "themeColorIris": "Iris",
+  "themeColorGraphite": "Graphite",
   "themeSystem": "System",
   "themeLight": "Light",
   "themeDark": "Dark",
@@ -82,11 +208,20 @@
   "animationStatic": "Static only",
   "settingsShortcut": "Shortcut",
   "settingsShortcutCurrent": "Quick panel hotkey",
-  "settingsShortcutHint": "Default Ctrl + Shift + M; custom recording lands in M4",
+  "settingsShortcutHint": "Default Ctrl + Shift + M; press Record to change",
+  "settingsHotkeyRecorderTitle": "Record hotkey",
+  "settingsHotkeyRecording": "Press a key combination (modifier + key):",
+  "settingsHotkeyRecorderWaiting": "Waiting for keys…",
+  "settingsHotkeyNeedModifier": "Combine with Ctrl / Alt / Shift",
+  "settingsHotkeyRecord": "Record",
+  "settingsHotkeyRestoreDefault": "Restore default",
+  "settingsHotkeyApplied": "Hotkey updated",
+  "settingsHotkeyRestored": "Default hotkey restored",
+  "settingsHotkeyConflict": "Hotkey is in use, choose another",
+  "settingsCloseToTray": "Minimize to tray when closing",
+  "settingsCloseToTrayHint": "Keeps running in the tray; quit from the tray menu",
   "settingsData": "Data",
   "settingsDataDirectory": "Data directory",
-  "settingsOpenDirectory": "Open directory",
-  "settingsOpenDirectoryComingSoon": "Opening the directory lands in M5",
   "settingsHelp": "Help",
   "settingsReplayOnboarding": "Replay onboarding",
   "settingsLanguageFonts": "Language & font",
@@ -130,13 +265,15 @@
     }
   },
   "settingsSourceCode": "Source code",
+  "settingsCheckForUpdates": "Check for updates",
+  "settingsCheckForUpdatesFailed": "Couldn't open the releases page",
   "settingsLicense": "License",
   "settingsLicenseValue": "GNU General Public License v3.0",
   "onboardingSkip": "Skip",
   "onboardingNext": "Next",
   "onboardingStart": "Get started",
   "onboardingTitle1": "Memes stay on your device",
-  "onboardingBody1": "LittleMeme is local-first and works offline; imported images live in the app data directory.",
+  "onboardingBody1": "Little Meme is local-first and works offline; imported images live in the app data directory.",
   "onboardingTitle2": "Import once, dedupe automatically",
   "onboardingBody2": "Import from folders or files; duplicates are skipped by content hash, and deleting the originals won't affect your library.",
   "onboardingTitle3": "Find memes fast with tags",
@@ -148,5 +285,132 @@
   "commonLoadError": "Failed to load data",
   "commonErrorMessage": "Please retry; check the log directory if this persists.",
   "commonRetry": "Retry",
-  "gridComingSoon": "The grid wall lands in M3"
+  "copySuccess": "Copied",
+  "copyFailed": "Copy failed",
+  "copyFileUnreadable": "Copy failed: file unreadable",
+  "copyUnsupported": "Copying isn't supported on this platform",
+  "copySemanticsHint": "Click to copy to clipboard",
+  "gridComingSoon": "The grid wall lands in M3",
+  "uiBack": "Back",
+  "uiCancel": "Cancel",
+  "uiClearSearch": "Clear search",
+  "uiClose": "Close",
+  "uiCopy": "Copy",
+  "uiCut": "Cut",
+  "uiDialog": "Dialog",
+  "uiHidePassword": "Hide password",
+  "uiMore": "More",
+  "uiNoSearchResults": "No search results",
+  "uiPaste": "Paste",
+  "uiReset": "Reset",
+  "uiSelect": "Select",
+  "uiSearch": "Search",
+  "uiSelectAll": "Select all",
+  "uiShowLess": "Show less",
+  "uiShowMore": "Show more",
+  "uiShowPassword": "Show password",
+  "uiSort": "Sort",
+  "uiSubmit": "Submit",
+  "multiSelectCount": "{count} selected",
+  "@multiSelectCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "multiSelectTag": "Tags",
+  "memeActionCopy": "Copy",
+  "memeActionFavorite": "Favorite",
+  "memeActionUnfavorite": "Unfavorite",
+  "memeActionTag": "Tag",
+  "memeActionDelete": "Delete",
+  "memeSelectedSemantics": "Selected",
+  "memeBadgeAnimated": "Animated",
+  "memeBadgeFavorite": "Favorited",
+  "deleteConfirmTitle": "Delete {count} memes?",
+  "@deleteConfirmTitle": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "deleteConfirmBody": "The local files will also be deleted. This can't be undone.",
+  "deleteConfirmAction": "Delete",
+  "tagPanelTitle": "Add tags to {count} memes",
+  "@tagPanelTitle": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "tagPanelSearchHint": "Search or type a new tag name",
+  "tagPanelCreateItem": "Create tag \"{name}\"",
+  "@tagPanelCreateItem": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "tagPanelCreateConfirm": "Create tag \"{name}\"?",
+  "@tagPanelCreateConfirm": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "tagPanelStateNone": "Not included",
+  "tagPanelStatePartial": "Partially included",
+  "tagPanelStateIncluded": "Included",
+  "tagPanelPendingAdd": "Pending add",
+  "tagPanelPendingRemove": "Pending remove",
+  "tagPanelRemoveMode": "Remove selected tags",
+  "tagPanelSuccess": "Tags updated",
+  "tagPanelNoTags": "No tags yet",
+  "tagsNameHint": "Tag name",
+  "tagsNameEmpty": "Name can't be empty",
+  "tagsNameTooLong": "Name can't exceed 64 characters",
+  "tagsNameDuplicate": "A tag with this name already exists",
+  "tagsDeleteConfirmTitle": "Delete tag \"{name}\"?",
+  "@tagsDeleteConfirmTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "tagsDeleteConfirmBody": "Only the tag is removed. Memes will not be deleted.",
+  "tagsRenameMergeConfirm": "This will merge into \"{target}\". The source tag will be deleted.",
+  "@tagsRenameMergeConfirm": {
+    "placeholders": {
+      "target": {
+        "type": "String"
+      }
+    }
+  },
+  "tagsMergeSourceLabel": "Source tag",
+  "tagsMergeTargetLabel": "Target tag",
+  "tagsMergeConfirm": "{count} memes will be merged into \"{target}\". The source tag will be deleted.",
+  "@tagsMergeConfirm": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "target": {
+        "type": "String"
+      }
+    }
+  },
+  "libraryRandomMeme": "Random meme",
+  "trayMenuOpenMain": "Open main window",
+  "trayMenuExit": "Exit",
+  "panelEmpty": "No matching memes",
+  "memeActionShare": "Share",
+  "shareUnsupported": "System share is not supported on this platform",
+  "shareFileUnreadable": "File is unreadable and cannot be shared",
+  "shareFailed": "Share failed, please retry"
 }

@@ -98,7 +98,7 @@ abstract class AppLocalizations {
   /// No description provided for @appName.
   ///
   /// In zh, this message translates to:
-  /// **'LittleMeme'**
+  /// **'Little Meme'**
   String get appName;
 
   /// No description provided for @appTagline.
@@ -142,6 +142,12 @@ abstract class AppLocalizations {
   /// In zh, this message translates to:
   /// **'未打标签'**
   String get libraryUntagged;
+
+  /// No description provided for @libraryTagGroup.
+  ///
+  /// In zh, this message translates to:
+  /// **'标签'**
+  String get libraryTagGroup;
 
   /// No description provided for @librarySearchHint.
   ///
@@ -275,11 +281,215 @@ abstract class AppLocalizations {
   /// **'开始导入'**
   String get importStart;
 
-  /// No description provided for @importComingSoon.
+  /// No description provided for @importScanning.
   ///
   /// In zh, this message translates to:
-  /// **'导入流水线将在 M2 实现'**
-  String get importComingSoon;
+  /// **'正在扫描…'**
+  String get importScanning;
+
+  /// No description provided for @importScanFailedTitle.
+  ///
+  /// In zh, this message translates to:
+  /// **'扫描失败'**
+  String get importScanFailedTitle;
+
+  /// No description provided for @importNoImagesTitle.
+  ///
+  /// In zh, this message translates to:
+  /// **'未找到支持的图片'**
+  String get importNoImagesTitle;
+
+  /// No description provided for @importNoImagesBody.
+  ///
+  /// In zh, this message translates to:
+  /// **'所选位置没有 PNG / JPG / WebP / GIF / APNG 图片。'**
+  String get importNoImagesBody;
+
+  /// No description provided for @importReselect.
+  ///
+  /// In zh, this message translates to:
+  /// **'重新选择'**
+  String get importReselect;
+
+  /// No description provided for @importConfirmPath.
+  ///
+  /// In zh, this message translates to:
+  /// **'来源：{path}'**
+  String importConfirmPath(String path);
+
+  /// No description provided for @importFileCount.
+  ///
+  /// In zh, this message translates to:
+  /// **'共 {count} 个文件'**
+  String importFileCount(int count);
+
+  /// No description provided for @importTotalSize.
+  ///
+  /// In zh, this message translates to:
+  /// **'总计 {size}'**
+  String importTotalSize(String size);
+
+  /// No description provided for @importScanWarnings.
+  ///
+  /// In zh, this message translates to:
+  /// **'有 {count} 个目录无法读取，将跳过'**
+  String importScanWarnings(int count);
+
+  /// No description provided for @importProgressTitle.
+  ///
+  /// In zh, this message translates to:
+  /// **'正在导入'**
+  String get importProgressTitle;
+
+  /// No description provided for @importProgressCount.
+  ///
+  /// In zh, this message translates to:
+  /// **'{processed} / {total}'**
+  String importProgressCount(int processed, int total);
+
+  /// No description provided for @importProgressDetail.
+  ///
+  /// In zh, this message translates to:
+  /// **'成功 {succeeded} · 跳过 {skipped} · 失败 {failed}'**
+  String importProgressDetail(int succeeded, int skipped, int failed);
+
+  /// No description provided for @importCancel.
+  ///
+  /// In zh, this message translates to:
+  /// **'取消导入'**
+  String get importCancel;
+
+  /// No description provided for @importCancelConfirmTitle.
+  ///
+  /// In zh, this message translates to:
+  /// **'取消导入？'**
+  String get importCancelConfirmTitle;
+
+  /// No description provided for @importCancelConfirmBody.
+  ///
+  /// In zh, this message translates to:
+  /// **'已导入的文件会保留，剩余文件将不再导入。'**
+  String get importCancelConfirmBody;
+
+  /// No description provided for @importBackground.
+  ///
+  /// In zh, this message translates to:
+  /// **'后台继续'**
+  String get importBackground;
+
+  /// No description provided for @importResultTitle.
+  ///
+  /// In zh, this message translates to:
+  /// **'导入完成'**
+  String get importResultTitle;
+
+  /// No description provided for @importResultSummary.
+  ///
+  /// In zh, this message translates to:
+  /// **'成功 {succeeded} · 跳过 {skipped}'**
+  String importResultSummary(int succeeded, int skipped);
+
+  /// No description provided for @importResultFailedCount.
+  ///
+  /// In zh, this message translates to:
+  /// **'失败 {count} 个'**
+  String importResultFailedCount(int count);
+
+  /// No description provided for @importResultCanceled.
+  ///
+  /// In zh, this message translates to:
+  /// **'已取消，已完成项已保留。'**
+  String get importResultCanceled;
+
+  /// No description provided for @importResultAborted.
+  ///
+  /// In zh, this message translates to:
+  /// **'已中止：磁盘空间不足或数据库写入失败，已完成项已保留。'**
+  String get importResultAborted;
+
+  /// No description provided for @importFailedDetails.
+  ///
+  /// In zh, this message translates to:
+  /// **'失败详情'**
+  String get importFailedDetails;
+
+  /// No description provided for @importMoreFailures.
+  ///
+  /// In zh, this message translates to:
+  /// **'还有 {count} 个失败未展示'**
+  String importMoreFailures(int count);
+
+  /// No description provided for @importRetryFailed.
+  ///
+  /// In zh, this message translates to:
+  /// **'重试失败项（{count}）'**
+  String importRetryFailed(int count);
+
+  /// No description provided for @importViewLibrary.
+  ///
+  /// In zh, this message translates to:
+  /// **'查看表情库'**
+  String get importViewLibrary;
+
+  /// No description provided for @importDone.
+  ///
+  /// In zh, this message translates to:
+  /// **'完成'**
+  String get importDone;
+
+  /// No description provided for @importErrorUnsupportedFormat.
+  ///
+  /// In zh, this message translates to:
+  /// **'不支持的格式'**
+  String get importErrorUnsupportedFormat;
+
+  /// No description provided for @importErrorCorruptedFile.
+  ///
+  /// In zh, this message translates to:
+  /// **'文件损坏或无法解码'**
+  String get importErrorCorruptedFile;
+
+  /// No description provided for @importErrorTooLarge.
+  ///
+  /// In zh, this message translates to:
+  /// **'图片过大，已跳过'**
+  String get importErrorTooLarge;
+
+  /// No description provided for @importErrorPermissionDenied.
+  ///
+  /// In zh, this message translates to:
+  /// **'没有读取权限'**
+  String get importErrorPermissionDenied;
+
+  /// No description provided for @importErrorNotFound.
+  ///
+  /// In zh, this message translates to:
+  /// **'源文件不存在或已被移动'**
+  String get importErrorNotFound;
+
+  /// No description provided for @importErrorSourceChanged.
+  ///
+  /// In zh, this message translates to:
+  /// **'文件在导入过程中发生变化'**
+  String get importErrorSourceChanged;
+
+  /// No description provided for @importErrorDiskFull.
+  ///
+  /// In zh, this message translates to:
+  /// **'磁盘空间不足'**
+  String get importErrorDiskFull;
+
+  /// No description provided for @importErrorDbError.
+  ///
+  /// In zh, this message translates to:
+  /// **'写入数据库失败'**
+  String get importErrorDbError;
+
+  /// No description provided for @importErrorUnknown.
+  ///
+  /// In zh, this message translates to:
+  /// **'未知错误'**
+  String get importErrorUnknown;
 
   /// No description provided for @tagsTitle.
   ///
@@ -292,6 +502,18 @@ abstract class AppLocalizations {
   /// In zh, this message translates to:
   /// **'合并标签'**
   String get tagsMerge;
+
+  /// No description provided for @tagsCreate.
+  ///
+  /// In zh, this message translates to:
+  /// **'新建标签'**
+  String get tagsCreate;
+
+  /// No description provided for @tagsActionsTooltip.
+  ///
+  /// In zh, this message translates to:
+  /// **'标签操作'**
+  String get tagsActionsTooltip;
 
   /// No description provided for @tagsEmptyTitle.
   ///
@@ -323,18 +545,6 @@ abstract class AppLocalizations {
   /// **'删除'**
   String get tagsDelete;
 
-  /// No description provided for @tagsColor.
-  ///
-  /// In zh, this message translates to:
-  /// **'颜色'**
-  String get tagsColor;
-
-  /// No description provided for @tagsComingSoon.
-  ///
-  /// In zh, this message translates to:
-  /// **'标签操作将在 M3 实现'**
-  String get tagsComingSoon;
-
   /// No description provided for @settingsTitle.
   ///
   /// In zh, this message translates to:
@@ -352,6 +562,60 @@ abstract class AppLocalizations {
   /// In zh, this message translates to:
   /// **'主题'**
   String get settingsTheme;
+
+  /// No description provided for @settingsThemeColor.
+  ///
+  /// In zh, this message translates to:
+  /// **'主题色'**
+  String get settingsThemeColor;
+
+  /// No description provided for @themeColorWarmOrange.
+  ///
+  /// In zh, this message translates to:
+  /// **'暖橙'**
+  String get themeColorWarmOrange;
+
+  /// No description provided for @themeColorSakura.
+  ///
+  /// In zh, this message translates to:
+  /// **'樱粉'**
+  String get themeColorSakura;
+
+  /// No description provided for @themeColorBerry.
+  ///
+  /// In zh, this message translates to:
+  /// **'莓红'**
+  String get themeColorBerry;
+
+  /// No description provided for @themeColorAmber.
+  ///
+  /// In zh, this message translates to:
+  /// **'琥珀'**
+  String get themeColorAmber;
+
+  /// No description provided for @themeColorMint.
+  ///
+  /// In zh, this message translates to:
+  /// **'薄荷'**
+  String get themeColorMint;
+
+  /// No description provided for @themeColorSky.
+  ///
+  /// In zh, this message translates to:
+  /// **'天青'**
+  String get themeColorSky;
+
+  /// No description provided for @themeColorIris.
+  ///
+  /// In zh, this message translates to:
+  /// **'鸢尾'**
+  String get themeColorIris;
+
+  /// No description provided for @themeColorGraphite.
+  ///
+  /// In zh, this message translates to:
+  /// **'石墨'**
+  String get themeColorGraphite;
 
   /// No description provided for @themeSystem.
   ///
@@ -422,8 +686,74 @@ abstract class AppLocalizations {
   /// No description provided for @settingsShortcutHint.
   ///
   /// In zh, this message translates to:
-  /// **'默认 Ctrl + Shift + M，录制式修改将在 M4 实现'**
+  /// **'默认 Ctrl + Shift + M，可录制修改'**
   String get settingsShortcutHint;
+
+  /// No description provided for @settingsHotkeyRecorderTitle.
+  ///
+  /// In zh, this message translates to:
+  /// **'录制快捷键'**
+  String get settingsHotkeyRecorderTitle;
+
+  /// No description provided for @settingsHotkeyRecording.
+  ///
+  /// In zh, this message translates to:
+  /// **'请按下快捷键组合（修饰键 + 主键）：'**
+  String get settingsHotkeyRecording;
+
+  /// No description provided for @settingsHotkeyRecorderWaiting.
+  ///
+  /// In zh, this message translates to:
+  /// **'等待按键…'**
+  String get settingsHotkeyRecorderWaiting;
+
+  /// No description provided for @settingsHotkeyNeedModifier.
+  ///
+  /// In zh, this message translates to:
+  /// **'请搭配 Ctrl / Alt / Shift 修饰键'**
+  String get settingsHotkeyNeedModifier;
+
+  /// No description provided for @settingsHotkeyRecord.
+  ///
+  /// In zh, this message translates to:
+  /// **'录制'**
+  String get settingsHotkeyRecord;
+
+  /// No description provided for @settingsHotkeyRestoreDefault.
+  ///
+  /// In zh, this message translates to:
+  /// **'恢复默认'**
+  String get settingsHotkeyRestoreDefault;
+
+  /// No description provided for @settingsHotkeyApplied.
+  ///
+  /// In zh, this message translates to:
+  /// **'快捷键已更新'**
+  String get settingsHotkeyApplied;
+
+  /// No description provided for @settingsHotkeyRestored.
+  ///
+  /// In zh, this message translates to:
+  /// **'已恢复默认快捷键'**
+  String get settingsHotkeyRestored;
+
+  /// No description provided for @settingsHotkeyConflict.
+  ///
+  /// In zh, this message translates to:
+  /// **'快捷键被占用，请更换'**
+  String get settingsHotkeyConflict;
+
+  /// No description provided for @settingsCloseToTray.
+  ///
+  /// In zh, this message translates to:
+  /// **'关闭窗口时最小化到托盘'**
+  String get settingsCloseToTray;
+
+  /// No description provided for @settingsCloseToTrayHint.
+  ///
+  /// In zh, this message translates to:
+  /// **'关闭后仍在托盘运行，可从托盘菜单退出'**
+  String get settingsCloseToTrayHint;
 
   /// No description provided for @settingsData.
   ///
@@ -436,18 +766,6 @@ abstract class AppLocalizations {
   /// In zh, this message translates to:
   /// **'数据目录'**
   String get settingsDataDirectory;
-
-  /// No description provided for @settingsOpenDirectory.
-  ///
-  /// In zh, this message translates to:
-  /// **'打开目录'**
-  String get settingsOpenDirectory;
-
-  /// No description provided for @settingsOpenDirectoryComingSoon.
-  ///
-  /// In zh, this message translates to:
-  /// **'打开目录将在 M5 实现'**
-  String get settingsOpenDirectoryComingSoon;
 
   /// No description provided for @settingsHelp.
   ///
@@ -665,6 +983,18 @@ abstract class AppLocalizations {
   /// **'源代码'**
   String get settingsSourceCode;
 
+  /// No description provided for @settingsCheckForUpdates.
+  ///
+  /// In zh, this message translates to:
+  /// **'检查新版本'**
+  String get settingsCheckForUpdates;
+
+  /// No description provided for @settingsCheckForUpdatesFailed.
+  ///
+  /// In zh, this message translates to:
+  /// **'无法打开 Releases 页面'**
+  String get settingsCheckForUpdatesFailed;
+
   /// No description provided for @settingsLicense.
   ///
   /// In zh, this message translates to:
@@ -704,7 +1034,7 @@ abstract class AppLocalizations {
   /// No description provided for @onboardingBody1.
   ///
   /// In zh, this message translates to:
-  /// **'LittleMeme 本地优先，不联网也能用；导入的图片统一保存在应用数据目录。'**
+  /// **'Little Meme 本地优先，不联网也能用；导入的图片统一保存在应用数据目录。'**
   String get onboardingBody1;
 
   /// No description provided for @onboardingTitle2.
@@ -773,11 +1103,419 @@ abstract class AppLocalizations {
   /// **'重试'**
   String get commonRetry;
 
+  /// No description provided for @copySuccess.
+  ///
+  /// In zh, this message translates to:
+  /// **'已复制'**
+  String get copySuccess;
+
+  /// No description provided for @copyFailed.
+  ///
+  /// In zh, this message translates to:
+  /// **'复制失败'**
+  String get copyFailed;
+
+  /// No description provided for @copyFileUnreadable.
+  ///
+  /// In zh, this message translates to:
+  /// **'复制失败：文件不可读'**
+  String get copyFileUnreadable;
+
+  /// No description provided for @copyUnsupported.
+  ///
+  /// In zh, this message translates to:
+  /// **'此平台暂不支持复制'**
+  String get copyUnsupported;
+
+  /// No description provided for @copySemanticsHint.
+  ///
+  /// In zh, this message translates to:
+  /// **'点击复制到剪贴板'**
+  String get copySemanticsHint;
+
   /// No description provided for @gridComingSoon.
   ///
   /// In zh, this message translates to:
   /// **'网格墙将在 M3 里程碑接入'**
   String get gridComingSoon;
+
+  /// No description provided for @uiBack.
+  ///
+  /// In zh, this message translates to:
+  /// **'返回'**
+  String get uiBack;
+
+  /// No description provided for @uiCancel.
+  ///
+  /// In zh, this message translates to:
+  /// **'取消'**
+  String get uiCancel;
+
+  /// No description provided for @uiClearSearch.
+  ///
+  /// In zh, this message translates to:
+  /// **'清除搜索'**
+  String get uiClearSearch;
+
+  /// No description provided for @uiClose.
+  ///
+  /// In zh, this message translates to:
+  /// **'关闭'**
+  String get uiClose;
+
+  /// No description provided for @uiCopy.
+  ///
+  /// In zh, this message translates to:
+  /// **'复制'**
+  String get uiCopy;
+
+  /// No description provided for @uiCut.
+  ///
+  /// In zh, this message translates to:
+  /// **'剪切'**
+  String get uiCut;
+
+  /// No description provided for @uiDialog.
+  ///
+  /// In zh, this message translates to:
+  /// **'对话框'**
+  String get uiDialog;
+
+  /// No description provided for @uiHidePassword.
+  ///
+  /// In zh, this message translates to:
+  /// **'隐藏密码'**
+  String get uiHidePassword;
+
+  /// No description provided for @uiMore.
+  ///
+  /// In zh, this message translates to:
+  /// **'更多'**
+  String get uiMore;
+
+  /// No description provided for @uiNoSearchResults.
+  ///
+  /// In zh, this message translates to:
+  /// **'无搜索结果'**
+  String get uiNoSearchResults;
+
+  /// No description provided for @uiPaste.
+  ///
+  /// In zh, this message translates to:
+  /// **'粘贴'**
+  String get uiPaste;
+
+  /// No description provided for @uiReset.
+  ///
+  /// In zh, this message translates to:
+  /// **'重置'**
+  String get uiReset;
+
+  /// No description provided for @uiSelect.
+  ///
+  /// In zh, this message translates to:
+  /// **'选择'**
+  String get uiSelect;
+
+  /// No description provided for @uiSearch.
+  ///
+  /// In zh, this message translates to:
+  /// **'搜索'**
+  String get uiSearch;
+
+  /// No description provided for @uiSelectAll.
+  ///
+  /// In zh, this message translates to:
+  /// **'全选'**
+  String get uiSelectAll;
+
+  /// No description provided for @uiShowLess.
+  ///
+  /// In zh, this message translates to:
+  /// **'收起'**
+  String get uiShowLess;
+
+  /// No description provided for @uiShowMore.
+  ///
+  /// In zh, this message translates to:
+  /// **'展开'**
+  String get uiShowMore;
+
+  /// No description provided for @uiShowPassword.
+  ///
+  /// In zh, this message translates to:
+  /// **'显示密码'**
+  String get uiShowPassword;
+
+  /// No description provided for @uiSort.
+  ///
+  /// In zh, this message translates to:
+  /// **'排序'**
+  String get uiSort;
+
+  /// No description provided for @uiSubmit.
+  ///
+  /// In zh, this message translates to:
+  /// **'提交'**
+  String get uiSubmit;
+
+  /// No description provided for @multiSelectCount.
+  ///
+  /// In zh, this message translates to:
+  /// **'已选 {count} 张'**
+  String multiSelectCount(int count);
+
+  /// No description provided for @multiSelectTag.
+  ///
+  /// In zh, this message translates to:
+  /// **'标签'**
+  String get multiSelectTag;
+
+  /// No description provided for @memeActionCopy.
+  ///
+  /// In zh, this message translates to:
+  /// **'复制'**
+  String get memeActionCopy;
+
+  /// No description provided for @memeActionFavorite.
+  ///
+  /// In zh, this message translates to:
+  /// **'收藏'**
+  String get memeActionFavorite;
+
+  /// No description provided for @memeActionUnfavorite.
+  ///
+  /// In zh, this message translates to:
+  /// **'取消收藏'**
+  String get memeActionUnfavorite;
+
+  /// No description provided for @memeActionTag.
+  ///
+  /// In zh, this message translates to:
+  /// **'设标签'**
+  String get memeActionTag;
+
+  /// No description provided for @memeActionDelete.
+  ///
+  /// In zh, this message translates to:
+  /// **'删除'**
+  String get memeActionDelete;
+
+  /// No description provided for @memeSelectedSemantics.
+  ///
+  /// In zh, this message translates to:
+  /// **'已选中'**
+  String get memeSelectedSemantics;
+
+  /// No description provided for @memeBadgeAnimated.
+  ///
+  /// In zh, this message translates to:
+  /// **'动图'**
+  String get memeBadgeAnimated;
+
+  /// No description provided for @memeBadgeFavorite.
+  ///
+  /// In zh, this message translates to:
+  /// **'已收藏'**
+  String get memeBadgeFavorite;
+
+  /// No description provided for @deleteConfirmTitle.
+  ///
+  /// In zh, this message translates to:
+  /// **'删除 {count} 张表情？'**
+  String deleteConfirmTitle(int count);
+
+  /// No description provided for @deleteConfirmBody.
+  ///
+  /// In zh, this message translates to:
+  /// **'将同时删除本地文件，不可恢复。'**
+  String get deleteConfirmBody;
+
+  /// No description provided for @deleteConfirmAction.
+  ///
+  /// In zh, this message translates to:
+  /// **'删除'**
+  String get deleteConfirmAction;
+
+  /// No description provided for @tagPanelTitle.
+  ///
+  /// In zh, this message translates to:
+  /// **'为 {count} 张表情添加标签'**
+  String tagPanelTitle(int count);
+
+  /// No description provided for @tagPanelSearchHint.
+  ///
+  /// In zh, this message translates to:
+  /// **'搜索或输入新标签名'**
+  String get tagPanelSearchHint;
+
+  /// No description provided for @tagPanelCreateItem.
+  ///
+  /// In zh, this message translates to:
+  /// **'创建标签「{name}」'**
+  String tagPanelCreateItem(String name);
+
+  /// No description provided for @tagPanelCreateConfirm.
+  ///
+  /// In zh, this message translates to:
+  /// **'创建标签「{name}」？'**
+  String tagPanelCreateConfirm(String name);
+
+  /// No description provided for @tagPanelStateNone.
+  ///
+  /// In zh, this message translates to:
+  /// **'未包含'**
+  String get tagPanelStateNone;
+
+  /// No description provided for @tagPanelStatePartial.
+  ///
+  /// In zh, this message translates to:
+  /// **'部分已含'**
+  String get tagPanelStatePartial;
+
+  /// No description provided for @tagPanelStateIncluded.
+  ///
+  /// In zh, this message translates to:
+  /// **'已含'**
+  String get tagPanelStateIncluded;
+
+  /// No description provided for @tagPanelPendingAdd.
+  ///
+  /// In zh, this message translates to:
+  /// **'待追加'**
+  String get tagPanelPendingAdd;
+
+  /// No description provided for @tagPanelPendingRemove.
+  ///
+  /// In zh, this message translates to:
+  /// **'待移除'**
+  String get tagPanelPendingRemove;
+
+  /// No description provided for @tagPanelRemoveMode.
+  ///
+  /// In zh, this message translates to:
+  /// **'移除选中标签'**
+  String get tagPanelRemoveMode;
+
+  /// No description provided for @tagPanelSuccess.
+  ///
+  /// In zh, this message translates to:
+  /// **'已更新标签'**
+  String get tagPanelSuccess;
+
+  /// No description provided for @tagPanelNoTags.
+  ///
+  /// In zh, this message translates to:
+  /// **'还没有标签'**
+  String get tagPanelNoTags;
+
+  /// No description provided for @tagsNameHint.
+  ///
+  /// In zh, this message translates to:
+  /// **'标签名称'**
+  String get tagsNameHint;
+
+  /// No description provided for @tagsNameEmpty.
+  ///
+  /// In zh, this message translates to:
+  /// **'名称不能为空'**
+  String get tagsNameEmpty;
+
+  /// No description provided for @tagsNameTooLong.
+  ///
+  /// In zh, this message translates to:
+  /// **'名称不能超过 64 个字符'**
+  String get tagsNameTooLong;
+
+  /// No description provided for @tagsNameDuplicate.
+  ///
+  /// In zh, this message translates to:
+  /// **'已存在同名标签'**
+  String get tagsNameDuplicate;
+
+  /// No description provided for @tagsDeleteConfirmTitle.
+  ///
+  /// In zh, this message translates to:
+  /// **'删除标签「{name}」？'**
+  String tagsDeleteConfirmTitle(String name);
+
+  /// No description provided for @tagsDeleteConfirmBody.
+  ///
+  /// In zh, this message translates to:
+  /// **'仅移除标签，表情不会被删除。'**
+  String get tagsDeleteConfirmBody;
+
+  /// No description provided for @tagsRenameMergeConfirm.
+  ///
+  /// In zh, this message translates to:
+  /// **'将合并到「{target}」，源标签会被删除'**
+  String tagsRenameMergeConfirm(String target);
+
+  /// No description provided for @tagsMergeSourceLabel.
+  ///
+  /// In zh, this message translates to:
+  /// **'源标签'**
+  String get tagsMergeSourceLabel;
+
+  /// No description provided for @tagsMergeTargetLabel.
+  ///
+  /// In zh, this message translates to:
+  /// **'目标标签'**
+  String get tagsMergeTargetLabel;
+
+  /// No description provided for @tagsMergeConfirm.
+  ///
+  /// In zh, this message translates to:
+  /// **'将把 {count} 张表情合并到「{target}」，源标签会被删除'**
+  String tagsMergeConfirm(int count, String target);
+
+  /// No description provided for @libraryRandomMeme.
+  ///
+  /// In zh, this message translates to:
+  /// **'随机一张'**
+  String get libraryRandomMeme;
+
+  /// No description provided for @trayMenuOpenMain.
+  ///
+  /// In zh, this message translates to:
+  /// **'打开主窗口'**
+  String get trayMenuOpenMain;
+
+  /// No description provided for @trayMenuExit.
+  ///
+  /// In zh, this message translates to:
+  /// **'退出'**
+  String get trayMenuExit;
+
+  /// No description provided for @panelEmpty.
+  ///
+  /// In zh, this message translates to:
+  /// **'没有匹配的表情'**
+  String get panelEmpty;
+
+  /// No description provided for @memeActionShare.
+  ///
+  /// In zh, this message translates to:
+  /// **'分享'**
+  String get memeActionShare;
+
+  /// No description provided for @shareUnsupported.
+  ///
+  /// In zh, this message translates to:
+  /// **'当前平台不支持系统分享'**
+  String get shareUnsupported;
+
+  /// No description provided for @shareFileUnreadable.
+  ///
+  /// In zh, this message translates to:
+  /// **'文件不可读，无法分享'**
+  String get shareFileUnreadable;
+
+  /// No description provided for @shareFailed.
+  ///
+  /// In zh, this message translates to:
+  /// **'分享失败，请重试'**
+  String get shareFailed;
 }
 
 class _AppLocalizationsDelegate

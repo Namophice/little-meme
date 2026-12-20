@@ -1,6 +1,6 @@
 # LittleMeme 技术架构设计
 
-> 状态：初稿 · 含字体/语言迭代
+> 状态：初稿 · 含字体/语言迭代 · 含视觉/主题重构（§14）
 > 最后更新：2026-12-12
 
 ## 1. 架构目标
@@ -15,11 +15,11 @@
 | 领域 | 选型 | 说明 |
 | ---- | ---- | ---- |
 | 框架 | Flutter (stable) | 单代码库覆盖 Windows / Android |
-| UI 库 | `material_ui` | Material 3；Flutter 3.50 起 Material 从 SDK 拆分为独立官方包 |
+| UI 库 | `prism_ui` 0.1.3（UI 基础）+ `material_ui`（迁移期过渡） | `prism_ui` 与 FlClash 预览版同源，提供连续圆角、玻璃、分组列表与弹性弹层；GPL-3.0 与项目协议兼容；精确锁版本（D-V03） |
 | 语言 | Dart 3.x | 使用 records / pattern matching / sealed class 表达状态 |
 | 数据库 | `drift` + `sqlite3` 3.x | 类型安全查询、内置迁移、跨平台统一；sqlite3 3.x 自带原生库，`sqlite3_flutter_libs` 已 EOL |
 | 状态管理 | `flutter_riverpod` | 编译期依赖清晰，便于把"过滤器 / 选择集 / 导入任务"拆成独立 provider |
-| 文件选择 | `file_picker` | Windows/Android 均可选目录与多文件 |
+| 文件选择 | `file_picker` | Windows 可选目录 / 多文件；Android 仅多选文件（不提供目录导入，2026-12-17 从设计移除，D-043） |
 | 哈希 | `crypto`（流式 SHA-256） | 大文件分块读取，避免一次性载入内存 |
 | 图片处理 | `image`（纯 Dart，跑在 isolate） | 生成缩略图、读取尺寸、取动图首帧；不引入原生编译依赖 |
 | 动图可见性 | `visibility_detector` | 判断瓦片是否在视口内，控制播放/暂停 |
@@ -30,7 +30,7 @@
 | 国际化 | `flutter_localizations` + ARB | 首版简体中文 + 英文，文案全部走资源文件 |
 | 字体加载 | Flutter `FontLoader` + `assets/fonts/` | 启动只加载默认字体 Noto Sans SC；其余字体懒加载；仅支持 TTF/OTF |
 | 字体元数据 | `tief_fonts`（候选）或自研 `name`/`cmap` 解析 | 读取族名、显示名与语言覆盖；解析失败以文件名降级 |
-| 偏好存储 | `shared_preferences` | 快捷键组合、默认排序、动图策略、语言与字体等轻量配置；与业务数据分离 |
+| 偏好存储 | `shared_preferences` | 快捷键组合、默认排序、动图策略、明暗模式与主题色、语言与字体等轻量配置；与业务数据分离 |
 | 日志 | `logging` + 自建文件 sink | 写入 `<root>/logs/`，按天滚动 |
 
 > 选择原则：优先纯 Dart 或成熟插件，减少自维护的原生代码；平台相关代码只允许出现在 `lib/platform/`。
@@ -41,9 +41,11 @@
 lib/
 ├── main.dart                     # 启动、依赖装配、单实例检查
 ├── app/
-│   ├── app.dart                  # MaterialApp、主题、路由
+│   ├── app.dart                  # PrismApp、主题、路由
 │   ├── app_config.dart           # 开发者配置：默认语言、默认字体
-│   ├── theme/                    # 颜色、间距、组件主题
+│   ├── theme/                    # 预设色、派生色板、设计令牌与字体注入
+│   ├── shell/                    # 响应式导航外壳：分组侧栏 / 底部 dock / 玻璃表面
+│   ├── ui/                       # Glyph 图标集与通用 surface/list 封装
 │   └── l10n/                     # ARB 与生成的本地化代码
 ├── core/
 │   ├── db/                       # drift 表定义、DAO、迁移
@@ -51,11 +53,12 @@ lib/
 │   ├── hashing/                  # 流式 SHA-256、格式嗅探
 │   ├── image/                    # 尺寸读取、首帧提取、缩略图生成
 │   ├── fonts/                    # 字体模型、配置、字体目录扫描、name/cmap 解析、懒加载
+│   ├── events/                   # 跨 feature 的数据变更信号（库页刷新）
 │   ├── logging/
 │   └── result.dart               # 统一错误模型
 ├── features/
 │   ├── library/                  # 网格墙、筛选、排序、多选、收藏
-│   ├── import_/                  # 导入向导、任务队列、进度与结果
+│   ├── import_/                  # 导入向导、扫描、任务队列、缩略图队列、进度与结果
 │   ├── tags/                     # 标签 CRUD、颜色、重命名合并
 │   ├── quick_panel/              # Windows 快捷面板
 │   ├── onboarding/               # 语言/字体第 1 步 + 功能介绍
@@ -63,6 +66,7 @@ lib/
 │   └── common/                   # 通用组件、空状态、确认弹窗
 └── platform/
     ├── platform.dart             # 抽象接口（快捷键、剪贴板、分享、窗口）
+    ├── file_picker_service.dart  # 目录 / 多文件选择抽象
     ├── font_service.dart         # 系统字体枚举抽象（后续阶段实现）
     ├── windows/
     └── android/
@@ -83,7 +87,7 @@ flowchart TD
     C1 --> C2[加载默认字体 Noto Sans SC]
     C2 --> D[打开 SQLite 并执行迁移]
     D --> E[清理 tmp 目录 + 孤儿文件自检]
-    E --> F[加载设置与语言/字体偏好]
+    E --> F[加载设置、主题与语言/字体偏好]
     F --> F1{首次启动且语言/字体步骤未完成?}
     F1 -- 是 --> F2[引导第 1 步：语言与字体]
     F1 -- 否 --> G
@@ -100,11 +104,13 @@ flowchart TD
 
 ## 5. 导入流水线
 
+> M2 详细设计（扫描规则、模块、接口、错误码、验收与实施拆分）见 [import.md](./import.md)（2026-12-13）。
+
 ```mermaid
 stateDiagram-v2
     [*] --> 扫描
     扫描 --> 处理中: 得到待导入文件列表
-    处理中 --> 处理中: 单文件: 复制→哈希→去重→入库→缩略图
+    处理中 --> 处理中: 单文件: 复制→哈希→去重→入库→缩略图入队
     处理中 --> 完成: 全部处理完毕
     处理中 --> 已取消: 用户取消
     扫描 --> 失败: 目录不可读
@@ -114,9 +120,9 @@ stateDiagram-v2
 
 关键设计：
 
-- **任务模型**：`ImportJob` 持有 `Stream<ImportProgress>` 与 `CancelToken`，UI 只订阅状态；取消后已完成的部分保留（符合"导入是增量操作"的直觉）。
+- **任务模型**：`ImportJob` 持有 `Stream<ImportEvent>` 与 `CancelToken`，UI 只订阅状态；取消后已完成的部分保留（符合"导入是增量操作"的直觉）。
 - **并发度**：文件复制与哈希串行或 2–3 并发即可；缩略图生成放到独立队列，导入结束不等待缩略图完成。
-- **进度语义**：进度 = 已处理文件数 / 扫描到的文件总数；扫描阶段显示不确定进度。
+- **进度语义**：进度 = 已处理文件数 / 扫描后确认的可导入候选数；扫描阶段显示不确定进度。
 - **结果报告**：成功 N 张 / 跳过重复 M 张 / 失败 K 张（附失败原因：格式不支持 / 损坏 / 无权限）。
 - **重复项**：直接跳过（D-012），不更新原记录（首版不提供"重新导入以更新"语义，因为文件内容相同则无需更新）。
 
@@ -166,8 +172,10 @@ Flutter 桌面多窗口尚不稳定，首版采用**单窗口模式切换**：
 
 ### 7.2 剪贴板
 
-- 统一写入 PNG 格式；Windows 同时写入 `PNG` 与 `DIB`/`BITMAP` 两种剪贴板格式以提高聊天软件兼容性（`super_clipboard` 不支持时用 `win32` 补写）。
-- 动图复制到剪贴板时，写入**首帧静态图**（大多数 IM 不支持粘贴动图），并在 UI 上以角标提示"已复制静态帧"。
+- **触发入口（2026-12-14，D-037）**：网格瓦片单击 / 点按即复制（`click-copy.md`）；快捷面板选中复制（M4）沿用同一 `PlatformServices.copyImage` 契约。
+- **实现**：`super_clipboard`（已在依赖）统一覆盖 Windows / Android / Linux；不走 MethodChannel。Windows 兼容预案不变：如遇问题用 `win32` 补写 DIB。
+- **格式**：主格式为**原文件字节**（动图保留动画，D-C02）；非 PNG 另附一帧 PNG 兜底（动图取首帧），保证只认 PNG/DIB 的应用至少能粘贴出图。Windows 的 `DIB`/`BITMAP` 由 `super_clipboard` 从 PNG 合成。
+- 动图复制到剪贴板时的 UI 提示：轻提示「已复制」（D-C03；原「角标提示已复制静态帧」由轻提示取代）。
 
 ### 7.3 Android 分享
 
@@ -176,7 +184,7 @@ Flutter 桌面多窗口尚不稳定，首版采用**单窗口模式切换**：
 
 ### 7.4 存储权限
 
-- Android 11+ 使用 SAF（`file_picker` 的目录选择）读取用户选择的目录，不申请全盘存储权限。
+- Android 11+ 使用 SAF 读取用户选择的文件（`file_picker` 多选），不申请全盘存储权限；不提供 SAF 目录树遍历（2026-12-17 从设计移除，D-043）。
 - 导入采用"边读边写"，避免一次性申请大块内存。
 
 ### 7.5 字体与语言
@@ -196,7 +204,7 @@ Flutter 桌面多窗口尚不稳定，首版采用**单窗口模式切换**：
 | 数据库打开失败/损坏 | 提示并提供"备份损坏库并重建"入口，不静默丢数据 |
 | 导入中断（崩溃/断电） | 启动自检清理 `tmp/` 与孤儿文件；数据库记录与文件不一致时以文件为准补齐缩略图 |
 | 图片解码失败 | 瓦片显示占位图 + 错误角标，不阻塞整屏渲染 |
-| 磁盘空间不足 | 导入前检查剩余空间（估算：待导文件总大小 × 1.2），不足则拒绝并提示 |
+| 磁盘空间不足 | 可探测时导入前检查剩余空间（估算：待导文件总大小 × 1.2），不足则拒绝；不可探测时运行中按 `diskFull` 处理 |
 | 快捷键冲突 | 明确报错，引导更换 |
 | 日志 | 默认 info 级；设置页可打开日志目录，便于用户反馈问题 |
 
@@ -208,12 +216,13 @@ Flutter 桌面多窗口尚不稳定，首版采用**单窗口模式切换**：
 | 首页首屏（60 条缩略图） | < 500 ms 完成占位与首批加载 |
 | 网格滚动 | 稳定 60 fps |
 | 标签筛选响应（1 万张） | < 100 ms |
-| 单张导入（含哈希 + 缩略图） | < 300 ms（1 MB 以内文件） |
+| 单张导入（复制 + 哈希 + 探测 + 入库） | < 300 ms（1 MB 以内文件，不含缩略图） |
+| 缩略图生成（后台） | 单张 ≤ 300 ms；1,000 张 ≤ 5 min（单并发） |
 | 常驻内存 | < 400 MB（1 万张库，浏览中） |
 
 ## 10. 构建与发布
 
-- **应用标识**：`icu.namophice.littlememe`（Android 包名、Windows 应用 ID 统一）；显示名 `LittleMeme`
+- **应用标识**：`icu.namophice.littlememe`（Android 包名、Windows 应用 ID 统一）；显示名 `Little Meme`（D-033）
 - **版本号**：`MAJOR.MINOR.PATCH+BUILD`，与 Git tag 对齐（如 `v0.1.0`）。
 - **Windows**：`flutter build windows --release`，产物为目录形态；打包为 zip 绿色版，后续再考虑安装器（Inno Setup / MSIX）。
 - **Android**：`flutter build apk --release --split-per-abi`，首版提供 `arm64-v8a`，必要时补 `armeabi-v7a`；使用自有签名密钥，密钥不入库。
@@ -225,6 +234,7 @@ Flutter 桌面多窗口尚不稳定，首版采用**单窗口模式切换**：
 | 风险 | 影响 | 对策 |
 | ---- | ---- | ---- |
 | APNG 在部分平台解码不支持 | 动图变静态 | 导入时用 `image` 校验可解码性；不支持则转存为 GIF 或标记为静态并提示 |
+| Android 不提供目录导入 | 移动端无法整目录导入 | 已接受：仅多选文件并明确提示（2026-12-17 移除 SAF 方案，D-043） |
 | Windows 剪贴板格式兼容性 | 部分 IM 粘贴失败 | 同时写 PNG + DIB；在 README 标注已知兼容问题 |
 | 单窗口切面板的体验割裂 | 面板切换有延迟/状态丢失 | 面板使用独立路由与轻量数据源，切换前保存窗口状态 |
 | 大图解码内存峰值 | 卡顿或 OOM | 网格只加载缩略图；详情页按屏幕尺寸解码，禁止原图直出 |
@@ -234,16 +244,21 @@ Flutter 桌面多窗口尚不稳定，首版采用**单窗口模式切换**：
 | 已选字体缺字/被移除 | 中文显示为方框或回退字体 | 默认按语言过滤；异常时自动切回 Noto Sans SC 并提示 |
 | 字体许可证不合规 | GPL 分发风险 | 默认字体附完整 OFL；开发者字体需登记来源与许可证；发布前审查 |
 | GPL 导致的生态限制 | 无法被闭源项目复用 | 已在需求阶段确认接受（D-017） |
+| `prism_ui` 处于 0.x，API 可能变动 | 升级或编译失败、观感回退 | 精确锁 0.1.3；主题与外壳封装在 `app/theme`、`app/shell`；升级前跑视觉与交互清单；必要时按 GPL 内联维护 |
+| UI 全量迁移导致功能回归 | 现有页面与测试大面积失败 | 分阶段迁移（主题→外壳→页面→组件/图标），`material_ui` 过渡共存，每阶段保持可运行 |
+| Android 实时模糊拖累低端机 | 网格滚动掉帧、发热 | Android 不做实时背景模糊；玻璃仅限外壳与浮层，限制层数与重绘边界（D-V06） |
+| 新旧品牌图标缓存 | 用户仍看到旧图标 | 同步更新 adaptive icon / `.ico` / README / 社交预览；发布说明提示 |
 
 ## 12. 里程碑建议
 
 | 阶段 | 内容 | 产出 |
 | ---- | ---- | ---- |
 | M1 骨架 | 项目初始化、数据层、目录与自检、基础主题 | 可启动空壳 |
-| M2 导入 | 目录/单文件导入、哈希去重、缩略图、进度与报告 | 能把图存进来 |
-| M3 浏览与整理 | 网格墙、标签 CRUD、批量打标签、筛选排序、收藏、删除 | 完整管理闭环 |
-| M4 取用 | 剪贴板复制、Android 分享、Win 快捷键面板 | 核心价值可用 |
-| M5 收尾 | 设置页、简中/英文 i18n、语言与字体选择、日志、打包发布、README/LICENSE | 可发布 v0.1.0 |
+| M1.5 视觉重构 | `prism_ui` 迁移、主题色、导航外壳（侧栏/dock）、品牌资产 | FlClash 预览版风格与可切换主题 |
+| M2 导入 | 目录（Windows）/ 文件导入、哈希去重、缩略图、进度与报告 | 已实施（2026-12-13，见 `import.md`） |
+| M3 浏览与整理 | 网格墙、标签 CRUD、批量打标签、筛选排序、收藏、删除 | 已实施（2026-12-15，见 `library-organize.md` §11） |
+| M4 取用 | 剪贴板复制、Android 分享、Win 快捷键面板 | 已实施（2026-12-15，见 `take-out.md` §11；剪贴板复制已随 click-copy 提前交付） |
+| M5 收尾 | 设置页、简中/英文 i18n、语言与字体选择、日志、打包发布、README/LICENSE | 待启动：先完成 `cleanup.md` 的 T-CL 清理项，可发布 v0.1.0 |
 
 ## 13. 字体与语言迭代（2026-12-12）
 
@@ -305,3 +320,110 @@ lib/features/
 | 系统字体全量枚举 | 接口预留，返回空列表 + 原因 | 同左 | T-F04 后续阶段 |
 | 开发者字体动态注册 | FontLoader | 同左 | T-F02 已实现 |
 | 缺字回退 | 支持 | 支持 | 已实现 |
+
+## 14. 视觉、主题与品牌重构（2026-12-12）
+
+> 需求、决策与验收见 [visual-refresh.md](./visual-refresh.md)（D-V01–D-V10）。**状态：✅ 已实施（T-V01–T-V09，86 测试全绿）。**
+
+### 14.1 依赖与许可
+
+- 新增 `prism_ui: 0.1.3`，**精确锁定**（不用 `^`）；GPL-3.0，与项目协议兼容。
+- 应用根组件由 `MaterialApp` 改为 `PrismApp`；主题、导航、弹层与反馈统一使用 `prism_ui`。
+- `material_ui` 仅作迁移期过渡，不再新增 Material 组件；迁移完成后评估移除。
+- “关于 / 许可证”列出 `prism_ui` 版本与 GPL-3.0 信息。
+
+### 14.2 分层与关键文件
+
+```text
+lib/app/
+  theme/
+    theme_preset.dart        # 8 套预设（ID、名称、种子色、默认标记）
+    theme_preference.dart    # ThemePreference：模式 + 预设 ID
+    app_theme.dart           # fromSeed + vivid + 字体注入 + 设计令牌
+    theme_providers.dart     # 主题控制器（读取/写入偏好）
+  shell/
+    app_shell.dart           # PrismScaffold + 响应式导航切换
+    navigation_sidebar.dart  # 桌面分组侧栏（导航 + 标签分组）
+    navigation_dock.dart     # 移动端底部 dock
+    glass_surface.dart       # 玻璃表面封装（按平台降级）
+  ui/
+    icons.dart               # Glyph 图标集（首批 24 个）
+    surfaces.dart            # 卡片/分组列表/浮层通用封装
+```
+
+依赖方向不变：`features → core`、`features → platform`；`core` 不依赖 UI 组件。
+
+### 14.3 主题状态与启动
+
+- 启动时在 `runApp` 前读取明暗模式与主题色预设 ID（设备本地偏好），避免首帧闪色；键名与类型由实施/数据建模角色确认。
+- 主题色预设 ID 仅存设备本地偏好，不进入数据库与未来同步（与 D-F18 一致）。
+- 未知预设 ID、色值解析失败 → 回退 `sky` 并记日志（迭代二 D-V12 起默认改天青）；不做运行时调色。
+- 主题构建只读取活动字体，不写入字体偏好；字体与主题互不覆盖。
+- 对比度由固定预设 + 单元测试拦截，不在运行时自动修正颜色。
+
+### 14.4 导航外壳与响应式
+
+| 宽度 | 布局 |
+| ---- | ---- |
+| ≥ 1080 px | 完整分组侧栏（264 px） |
+| 840–1080 px | 图标轨（88 px） |
+| < 840 px | 移动布局：底部 dock + 顶部 chips |
+
+- 桌面侧栏 = 主导航（库/导入/标签管理/设置）+ 可折叠标签分组；折叠状态持久化。
+- 移动 dock 4 项：库 / 标签 / 导入（居中强调）/ 设置。
+- 导航切换保持筛选、搜索、排序与滚动位置；冷启动重置为「全部」。
+- 返回键顺序：退出多选 → 关闭 sheet/详情 → 回到「库」→ 退出应用。
+
+### 14.5 玻璃与性能
+
+- 玻璃仅用于侧栏、工具栏、dock、sheet、弹层与多选条；图片网格不使用。
+- Windows 使用真实背景模糊；Android 使用半透明表面，不做实时模糊；Windows 在系统关闭透明效果或远程会话时退化为不透明表面。
+- 同屏玻璃层上限 3 层，每层 `RepaintBoundary`；玻璃不得进入网格瓦片重绘路径。
+- 滚动稳定性以 §9 的 60 fps 预算为准。
+
+### 14.6 迁移顺序与测试
+
+1. T-V01 主题预设 + 偏好 + 对比度测试；
+2. T-V02 根组件切换 `PrismApp`；
+3. T-V03 响应式外壳（侧栏/dock/玻璃）；
+4. T-V04–T-V06 页面、组件/图标、主题色设置；
+5. T-V07–T-V09 品牌资产、测试迁移与文档归档。
+
+现有 64 个测试的 `MaterialApp` 包装、`Scaffold`/`SnackBar`/Material 控件断言需同步迁移；新增主题切换、导航状态与对比度测试。详细映射见 [visual-refresh.md](./visual-refresh.md) §12。
+
+### 14.7 实施偏差（2026-12-12 落地记录）
+
+实施按计划 v2 完成，与本节设计存在以下偏差：
+
+| 项 | 设计 | 实施 | 说明 |
+| ---- | ---- | ---- | ---- |
+| D2 | 桌面分组侧栏考虑复用 `NavigationSidebar` | 自建 `shell/grouped_sidebar.dart`；`NavigationSidebar` 仅用于 840–1080 图标轨 | 侧栏需承载可折叠标签分组，`NavigationSidebar` 只有扁平日导航 |
+| D3 | 导入作为导航项 | 导入是动作项：调 `showImportOptionsSheet`，不切换页面段（2026-12-17 起改为直接打开系统选择器，来源弹层下线，见 `interaction-refine.md`） | 避免为空页面造路由 |
+| D-V09 | 侧栏折叠状态本期内存态 | 布尔键 `settings.sidebar_tags_collapsed` 持久化 | 用户确认持久化 |
+| D-V10 | 前景色用 `estimateBrightnessForColor` 判断 | 直接比较黑/白与主色对比度取高者 | 实测 estimate 固定阈值对暖橙误判白字（3.17:1）；直接比较保证较优者恒 ≥4.58:1 |
+| 文件结构 | §14.2 规划 `theme_preference.dart`、`theme_providers.dart`、`ui/icons.dart`、`surfaces.dart` | 主题色并入 `AppSettings`/`SettingsController`（D1）；图标集直接复用 `prism_ui` `Glyphs.*` + 自绘 4 个导航 Glyph | 无独立 ThemeController；避免重复造轮 |
+| 840–1080 档 | 图标轨 + 标签滑出面板 | 仅图标轨（`NavigationSidebar(expanded: false)`） | 滑出面板已于 2026-12-17 从设计中移除（D-043） |
+
+## 15. M3 浏览与整理（2026-12-14）
+
+> 需求、交互规格与查询契约见 [library-organize.md](./library-organize.md)（FR-M3-01–15 / D-M3-01–13）。**状态：已实施（2026-12-15）。**
+
+### 15.1 分层与职责
+
+- **数据层**（`lib/core/db/daos/`）：`MemeDao` 新增筛选计数 / 筛选分页 / 随机抽取 / 收藏 / 按 id 查询；`TagDao` 新增重命名 / 改色 / 合并事务（改色入口已由 `interaction-refine.md` 取消，颜色改程序随机生成）；删除表情由应用层事务包裹 `deleteByIds` + `purgeEmptyTags`。不依赖 features。
+- **应用层**（`lib/features/library/application/`）：`LibraryFilterController`（筛选与搜索状态、随机种子）、`LibrarySelectionController`（多选选中集与锚点）、`libraryGridProvider`（筛选 + 分页 provider）、`MemeActionsController`（收藏 / 取消收藏 / 批量标签 / 删除 / 随机抽取）。
+- **应用层**（`lib/features/tags/application/`）：`TagManagementController`（新建 / 改色 / 重命名合并 / 删除 / 显式合并，并与库页筛选选中集联动；改色入口已由 `interaction-refine.md` 取消，新建改为自动随机赋色）。
+- **表现层**：`library_page.dart`（工具条、计数、快捷键、返回键）、`meme_grid.dart`（多选、角标、悬停快捷条、右键菜单、动图播放、分页触发）、多选操作条、批量标签面板、`tags_page.dart`。
+- **平台能力**：随机抽一张与瓦片点击复用既有 `PlatformServices.copyImage`（不新增平台分支）。
+
+### 15.2 依赖与约束
+
+- 不新增依赖（`visibility_detector`、`super_clipboard` 已在 `pubspec.yaml`）；不改 schema v1、不改偏好键；不改导入流水线与复制内容契约。
+- `memeCountProvider` 改为按当前筛选条件（含搜索交集）计数；`importFiltersM3Hint` 提示键删除。
+- 依赖方向保持 `features → core`、`features → platform`；`core` 不依赖 features。
+- 性能：万级库下分页 120 条 / 页；筛选、搜索、计数查询按 `data-model.md` §4.1 / §4.6 的索引与 CTE 形状实现；动图同屏播放并发 ≤ 8 张。
+
+### 15.3 后续里程碑（不在 M3）
+
+- M4 快捷面板、全局快捷键注册与录制、Android 系统分享（已于 2026-12-15 实施，见 `take-out.md`）。
+- 详情预览、840–1080 px 标签滑出面板、Android SAF 目录导入已于 2026-12-17 从设计中移除（Q82 → D-043）。

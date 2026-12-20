@@ -12,16 +12,18 @@
 
 LittleMeme 帮你把散落在硬盘、下载目录和聊天记录里的表情包集中管理起来：一次导入，用标签整理，需要时随手复制或分享。
 
-当前项目处于**早期开发阶段**：M1 项目骨架（应用标识、主题、drift 数据层、本地化、页面框架）已完成，导入、标签与网格等核心功能仍在实现中，尚未发布可运行版本。需求与设计文档见 [`docs/design/`](./docs/design/)。
+M1–M4 已完成：导入、标签整理、网格浏览与取用（复制 / 分享 / 快捷面板）均已可用；当前正在做 v0.1.0 发布收尾，首个版本即将通过 [GitHub Releases](https://github.com/namophice/little-meme/releases) 提供。需求与设计文档见 [`docs/design/`](./docs/design/)，变更记录见 [`CHANGELOG.md`](./CHANGELOG.md)。
 
 ### 开发进度
 
 - [x] M1 项目骨架：Flutter 工程、主题、数据层、本地化、页面框架
 - [x] 语言与字体（M5 提前）：首启语言/字体选择、开发者字体加载与缺字回退、设置页切换
-- [ ] M2 导入流水线：目录 / 文件导入、哈希去重、缩略图
-- [ ] M3 浏览与整理：网格墙、标签管理、批量操作、筛选排序
-- [ ] M4 取用：剪贴板复制、Android 分享、Windows 快捷面板
-- [ ] M5 收尾：设置、日志、打包与发布
+- [x] 视觉迭代：`prism_ui` 外观重构、8 套预设主题色、桌面分组侧栏 / 移动 dock、二次元 Logo
+- [x] M2 导入流水线：目录 / 文件导入、哈希去重、缩略图（已实施；Windows 导入冒烟 2026-12-17 通过）
+- [x] 点击即复制（优先）：网格单击 / 点按复制原图到剪贴板、移除库页顶栏导入按钮（`docs/design/click-copy.md`，已实施；T-CC06 真机粘贴暂未测）
+- [x] M3 浏览与整理：网格墙、标签管理、批量操作、筛选排序（已实施 2026-12-15）
+- [x] M4 取用：Android 分享、Windows 快捷面板（已实施 2026-12-15；双端浅 / 深目检通过，Windows M4 冒烟与 Android 分享走查暂未测）
+- [ ] M5 收尾：设置、日志、打包与发布（进行中：v0.1.0 发布收尾）
 
 ### 特性（规划）
 
@@ -30,10 +32,12 @@ LittleMeme 帮你把散落在硬盘、下载目录和聊天记录里的表情包
 - **标签整理**：以标签为唯一组织维度，多选批量打标签；标签支持颜色、重命名合并、自动清理空标签
 - **网格墙浏览**：并集展示 + 交集优先的标签筛选，动图可见即播、滑出即停
 - **快速取用**
+  - 点击网格中的图片即复制到剪贴板（Windows / Android / Linux），轻提示确认
   - Windows：全局快捷键（默认 `Ctrl+Shift+M`）唤起面板，选中即复制到剪贴板
   - Android：调用系统分享，直接发送到微信/QQ 等应用
 - **收藏与置顶**：常用表情优先展示
 - **深色模式**：浅色 / 深色 / 跟随系统
+- **主题色预设**：8 套预设主题色（默认天青 sky），即点即用并持久化
 - **语言与自定义字体**：首版提供简体中文 / English；可选择开发者内置字体或系统通用字体，默认使用随包 Noto Sans SC
 
 ### 平台
@@ -48,9 +52,11 @@ LittleMeme 帮你把散落在硬盘、下载目录和聊天记录里的表情包
 
 尚未发布。首个版本将通过 [GitHub Releases](https://github.com/namophice/little-meme/releases) 提供 Windows 包与 Android APK。
 
+> 注：Android APK 仅提供 arm64-v8a 一份（首版为 debug 签名）。
+
 ### 技术栈
 
-Flutter（Windows + Android 单代码库，Material 3 使用 `material_ui`） · SQLite（drift + sqlite3 3.x） · Riverpod
+Flutter（Windows + Android 单代码库，UI 基于 `prism_ui`，`material_ui` 仅用于生成代码兼容） · SQLite（drift + sqlite3 3.x） · Riverpod
 
 ### 从源码构建
 
@@ -91,7 +97,7 @@ flutter build apk --release --split-per-abi
 
 ### 贡献
 
-项目尚在设计阶段，暂未开放贡献流程。欢迎通过 Issue 提出需求与建议。
+项目处于 v0.1.0 发布收尾阶段，贡献流程暂未正式开放。贡献规范见 [CONTRIBUTING.md](./CONTRIBUTING.md)；使用问题请到 [Discussions](https://github.com/namophice/little-meme/discussions) 提问；安全问题见 [SECURITY.md](./SECURITY.md)；需求与建议欢迎开 [Issue](https://github.com/namophice/little-meme/issues)。
 
 ### 许可证
 
@@ -105,16 +111,16 @@ Copyright (C) 2026 namophice
 
 LittleMeme keeps your memes in one place: import them once, organize them with tags, and grab them whenever you need them.
 
-**Status: early development — the M1 skeleton is in place (app shell, theme, drift data layer, localization, page scaffolds); core features are still being implemented. No runnable release yet.** See [`docs/design/`](./docs/design/) for requirements and design docs (written in Chinese).
+**Status: M1–M4 are complete — import, tag organizing, grid browsing and quick access (copy / share / quick panel) all work today; v0.1.0 release wrap-up is in progress and the first build will ship via [GitHub Releases](https://github.com/namophice/little-meme/releases) soon.** See [`docs/design/`](./docs/design/) for requirements and design docs (written in Chinese), and [`CHANGELOG.md`](./CHANGELOG.md) for the change log.
 
 ### Progress
 
 - [x] M1 Skeleton: Flutter project, theme, data layer, localization, page scaffolds
 - [x] Language & custom fonts (M5, early): first-run language/font picker, bundled font loading with fallback, settings switcher
-- [ ] M2 Import pipeline: folder/file import, hash de-duplication, thumbnails
-- [ ] M3 Browsing and organizing: grid, tag management, batch actions, filters
-- [ ] M4 Quick access: clipboard copy, Android share, Windows quick panel
-- [ ] M5 Wrap-up: settings, logging, packaging and release
+- [x] M2 Import pipeline: folder/file import, hash de-duplication, thumbnails (implemented; Windows import smoke test passed 2026-12-17)
+- [x] M3 Browsing and organizing: grid, tag management, batch actions, filters (implemented 2026-12-15)
+- [x] M4 Quick access: clipboard copy, Android share, Windows quick panel (implemented 2026-12-15; Windows M4 smoke test and Android share walkthrough not yet run)
+- [ ] M5 Wrap-up: settings, logging, packaging and release (in progress: v0.1.0 release wrap-up)
 
 ### Planned features
 
@@ -140,6 +146,8 @@ LittleMeme keeps your memes in one place: import them once, organize them with t
 ### Download
 
 No release yet. The first version will be published on [GitHub Releases](https://github.com/namophice/little-meme/releases) as a Windows package and an Android APK.
+
+> Note: the Android APK is arm64-v8a only (debug-signed for the first release).
 
 ### Tech stack
 
@@ -184,7 +192,7 @@ Imported files are copied into the app directory, so deleting the originals does
 
 ### Contributing
 
-The project is still in the design phase; contribution guidelines are not available yet. Feel free to open an issue with ideas or feature requests.
+Little Meme is in v0.1.0 release wrap-up; the contribution window is not officially open yet. See [CONTRIBUTING.md](./CONTRIBUTING.md) for the process, ask usage questions in [Discussions](https://github.com/namophice/little-meme/discussions), report security issues via [SECURITY.md](./SECURITY.md), and open an [issue](https://github.com/namophice/little-meme/issues) with ideas or feature requests.
 
 ### License
 

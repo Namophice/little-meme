@@ -1,0 +1,10 @@
+# 基线 CI：仅 master push 触发，调用可复用测试工作流执行静态分析与全量测试（T-CL06）。
+name: check
+
+on:
+  push:
+    branches: [master]
+
+jobs:
+  analyze-and-test:
+    uses: ./.github/workflows/test.yml

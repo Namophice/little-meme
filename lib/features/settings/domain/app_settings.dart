@@ -1,7 +1,9 @@
 import 'package:flutter/foundation.dart';
 
+import '../../../app/app_config.dart';
 import '../../../core/db/sort.dart';
 import '../../../core/fonts/font_preference.dart';
+import '../../../platform/hotkey_service.dart';
 
 enum AppThemeMode { system, light, dark }
 
@@ -28,23 +30,46 @@ String resolveLocaleCode({
 /// 轻量用户偏好；业务数据（表情、标签）不放这里。
 @immutable
 class AppSettings {
-  const AppSettings({
+  // 默认天青（D-V12）：与蓝白 Logo 同色系；存量用户的已保存值不迁移。
+  static const defaultThemeColorId = 'sky';
+  static const supportedThemeColorIds = <String>{
+    'warmOrange',
+    'sakura',
+    'berry',
+    'amber',
+    'mint',
+    'sky',
+    'iris',
+    'graphite',
+  };
+
+  AppSettings({
     this.themeMode = AppThemeMode.system,
+    this.themeColorId = defaultThemeColorId,
     this.defaultSort = MemeSort.newest,
     this.animationPolicy = AnimationPolicy.autoplay,
     this.onboardingCompleted = false,
+    this.sidebarTagsCollapsed = false,
     this.locale = 'zh',
     this.fontSource,
     this.fontFamily,
     this.fontLanguage,
     this.fontSelectedAt,
     this.typographyCompleted = false,
-  });
+    HotkeyCombo? hotkeyCombo,
+    this.closeToTray = AppConfig.defaultCloseToTray,
+  }) : hotkeyCombo = hotkeyCombo ?? defaultHotkeyCombo;
+
+  /// 默认全局快捷键（D-023）；单一来源 [AppConfig.defaultHotkeyCombo]。
+  static final HotkeyCombo defaultHotkeyCombo =
+      HotkeyCombo.tryParse(AppConfig.defaultHotkeyCombo)!;
 
   final AppThemeMode themeMode;
+  final String themeColorId;
   final MemeSort defaultSort;
   final AnimationPolicy animationPolicy;
   final bool onboardingCompleted;
+  final bool sidebarTagsCollapsed;
 
   /// 已解析的界面语言代码（'zh' / 'en'）。
   final String locale;
@@ -62,6 +87,12 @@ class AppSettings {
   /// 是否完成过“语言与字体”步骤（与 `onboarding.completed` 分开，D-F14）。
   final bool typographyCompleted;
 
+  /// 全局快捷键组合（FR-M4-02；持久化 `settings.hotkey_combo`）。
+  final HotkeyCombo hotkeyCombo;
+
+  /// 关闭主窗口是否最小化到托盘（FR-M4-05 / D-M4-06，默认开）。
+  final bool closeToTray;
+
   FontPreference? get fontPreference {
     final source = fontSource;
     final family = fontFamily;
@@ -75,21 +106,28 @@ class AppSettings {
 
   AppSettings copyWith({
     AppThemeMode? themeMode,
+    String? themeColorId,
     MemeSort? defaultSort,
     AnimationPolicy? animationPolicy,
     bool? onboardingCompleted,
+    bool? sidebarTagsCollapsed,
     String? locale,
     Object? fontSource = _unset,
     Object? fontFamily = _unset,
     Object? fontLanguage = _unset,
     Object? fontSelectedAt = _unset,
     bool? typographyCompleted,
+    HotkeyCombo? hotkeyCombo,
+    bool? closeToTray,
   }) {
     return AppSettings(
       themeMode: themeMode ?? this.themeMode,
+      themeColorId: themeColorId ?? this.themeColorId,
       defaultSort: defaultSort ?? this.defaultSort,
       animationPolicy: animationPolicy ?? this.animationPolicy,
       onboardingCompleted: onboardingCompleted ?? this.onboardingCompleted,
+      sidebarTagsCollapsed:
+          sidebarTagsCollapsed ?? this.sidebarTagsCollapsed,
       locale: locale ?? this.locale,
       fontSource: identical(fontSource, _unset)
           ? this.fontSource
@@ -104,6 +142,8 @@ class AppSettings {
           ? this.fontSelectedAt
           : fontSelectedAt as int?,
       typographyCompleted: typographyCompleted ?? this.typographyCompleted,
+      hotkeyCombo: hotkeyCombo ?? this.hotkeyCombo,
+      closeToTray: closeToTray ?? this.closeToTray,
     );
   }
 
