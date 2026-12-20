@@ -16,32 +16,31 @@ final class SystemFilePickerService implements FilePickerService {
   const SystemFilePickerService();
 
   @override
-  Future<String?> pickDirectory() {
+  Future<String?> pickDirectory() async {
     // Android 不提供目录导入（D-043），调用方在 Android 隐藏该入口。
-    return FilePicker.getDirectoryPath(
+    // 桌面端返回 file URI，转回系统路径给扫描器。
+    final uri = await FilePicker.pickDirectory(
       dialogTitle: '选择要导入的文件夹',
-      lockParentWindow: true,
+      windowsOptions: const WindowsOptions(lockParentWindow: true),
     );
+    return uri?.toFilePath();
   }
 
   @override
   Future<List<String>> pickFiles() async {
     // Android 走系统图片选择器（SAF 单文件授权），桌面端按扩展名过滤。
     final isAndroid = defaultTargetPlatform == TargetPlatform.android;
-    final result = await FilePicker.pickFiles(
+    final files = await FilePicker.pickFiles(
       dialogTitle: '选择要导入的图片',
       type: isAndroid ? FileType.image : FileType.custom,
       allowedExtensions: isAndroid
           ? null
           : const ['png', 'jpg', 'jpeg', 'webp', 'gif', 'apng'],
-      allowMultiple: true,
-      lockParentWindow: true,
-      withReadStream: false,
+      windowsOptions: const WindowsOptions(lockParentWindow: true),
     );
-    if (result == null) {
-      return const [];
-    }
-    return result.paths.whereType<String>().toList(growable: false);
+    return files.map((file) => file.path).whereType<String>().toList(
+      growable: false,
+    );
   }
 }
 
