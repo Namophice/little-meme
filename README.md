@@ -97,7 +97,7 @@ flutter build apk --release --split-per-abi
 
 ### 贡献
 
-项目尚在设计阶段，暂未开放贡献流程。欢迎通过 Issue 提出需求与建议。
+项目处于 v0.1.0 发布收尾阶段，贡献流程暂未正式开放。贡献规范见 [CONTRIBUTING.md](./CONTRIBUTING.md)；使用问题请到 [Discussions](https://github.com/namophice/little-meme/discussions) 提问；安全问题见 [SECURITY.md](./SECURITY.md)；需求与建议欢迎开 [Issue](https://github.com/namophice/little-meme/issues)。
 
 ### 许可证
 
@@ -192,7 +192,7 @@ Imported files are copied into the app directory, so deleting the originals does
 
 ### Contributing
 
-The project is still in the design phase; contribution guidelines are not available yet. Feel free to open an issue with ideas or feature requests.
+Little Meme is in v0.1.0 release wrap-up; the contribution window is not officially open yet. See [CONTRIBUTING.md](./CONTRIBUTING.md) for the process, ask usage questions in [Discussions](https://github.com/namophice/little-meme/discussions), report security issues via [SECURITY.md](./SECURITY.md), and open an [issue](https://github.com/namophice/little-meme/issues) with ideas or feature requests.
 
 ### License
 

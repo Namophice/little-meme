@@ -19,6 +19,7 @@
 | [tags-polish.md](./tags-polish.md) | 标签管理页视觉优化：移除独立标题消除重叠（D-TP01）、标签列表改颜色胶囊 chip 流式排布（D-TP02/D-TP03）；FR-TP / Q-TP / T-TP / AC-TP | 已实施（2026-12-16） |
 | [interaction-refine.md](./interaction-refine.md) | 导入入口与标签交互细节调整：导入入口去来源选择弹层、标签颜色改程序随机生成、批量标签面板胶囊化；FR-IR / Q-IR / D-IR / T-IR / AC-IR | 已实施（2026-12-17，记录见其 §11；双端浅 / 深目检通过） |
 | [cleanup.md](./cleanup.md) | 设计清理与收尾决策：四项延后设计移除、设置页「打开目录」按钮移除、库统计与清理移除、关于区「检查新版本」、临时测试删除、GitHub Actions CI、M5 时机；T-CL / AC-CL | 已定稿（2026-12-17，文档回写完成；T-CL02–T-CL07 待实施） |
+| [github-collab.md](./github-collab.md) | GitHub 开源协作文档：Issue 表单 / PR 模板 / CONTRIBUTING / SECURITY / SUPPORT、仓库设置动作与未采纳清单；Q-GH01–06 / D-GH01–06 / T-GH / AC-GH（D-GH02 覆盖 Q90 的 CONTRIBUTING 部分） | ✅ 已定稿（2026-12-17，配套文件已产出；T-GH06 仓库设置待操作） |
 
 ## 阅读顺序
 
@@ -34,6 +35,7 @@
 10. `tags-polish.md`：标签管理页视觉优化专题（去标题修复重叠、chip 流式样式）。
 11. `interaction-refine.md`：导入入口与标签交互细节调整专题（直连系统选择器、随机标签色、批量标签面板胶囊化）。
 12. `cleanup.md`：设计清理与收尾决策专题（延后项移除、设置页「打开目录」移除、检查新版本、临时测试清理、CI 与发布时机）。
+13. `github-collab.md`：GitHub 开源协作文档专题（Issue 表单、PR 模板、贡献 / 安全 / 支持文档与仓库设置动作）。
 
 ## 实现状态
 
@@ -52,5 +54,6 @@
 - 品牌显示名已统一为 `Little Meme`（D-033）：窗口标题 / 应用内名称 / Android / Web 均落地；应用 ID 与 `LittleMeme.exe` 不变（T-B01 已完成）
 - 品牌资产已更新：新 SVG 与 Android/Windows/Web 图标已生成；旧资产归档于 `docs/design/archive/2026-12-12-brand-refresh/`
 - 仓库根目录已就绪：`LICENSE`（GPL-3.0 全文）、`README.md`（中英双语）
-- 单色托盘 Logo 已产出（`assets/branding/little_meme_logo_mono_*.png` 与 `little_meme_tray.ico`）；暂不产出：`CONTRIBUTING.md`、社交预览图（Q90 决定配套只做 GitHub Actions CI，列入 T-CL06）
+- 单色托盘 Logo 已产出（`assets/branding/little_meme_logo_mono_*.png` 与 `little_meme_tray.ico`）；暂不产出：社交预览图（Q90）；CI 仍按 Q90 列入 T-CL06
+- **GitHub 协作文档已产出（2026-12-17）**：`.github/ISSUE_TEMPLATE/`（bug / feature 表单 + `config.yml`）、`.github/PULL_REQUEST_TEMPLATE.md`、根 `CONTRIBUTING.md` / `SECURITY.md` / `SUPPORT.md`（中英双语）；`CONTRIBUTING.md` 暂不产出的旧口径由 `github-collab.md` D-GH02 覆盖 Q90；待办：仓库启用 Discussions、私密漏洞报告与 `bug` / `enhancement` 标签（T-GH06）
 - 线框图为 ASCII 示意，后续可替换为 Figma / Excalidraw 稿
