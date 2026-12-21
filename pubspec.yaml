@@ -21,7 +21,7 @@ dependencies:
   path: ^1.9.1
 
   # 文件、哈希与图片处理
-  file_picker: ^11.0.3
+  file_picker: ^13.6.3
   crypto: ^3.0.8
   image: ^4.13.1
 
@@ -36,7 +36,7 @@ dependencies:
   super_clipboard: ^0.9.1
 
   # 移动端分享
-  share_plus: 12.0.2
+  share_plus: 13.3.1
 
   # 外部链接（设置页「检查新版本」）
   url_launcher: ^6.3.3
@@ -53,6 +53,16 @@ dev_dependencies:
   flutter_lints: ^6.0.0
   drift_dev: ^2.36.0
   build_runner: ^2.17.1
+
+dependency_overrides:
+  # file_picker 13（经 windows_file_picker）要求 win32 ^6.x，
+  # 但 super_native_extensions 0.9.1 把 device_info_plus 钉在 <12.0.0，
+  # 其 win32 ^5.x 与 win32 6 冲突；device_info_plus 13 仅移除
+  # AndroidDeviceInfo.serialNumber 并升级 win32，本项目（含
+  # super_native_extensions 的用法）不受影响。
+  # 移除条件：super_native_extensions（随 super_clipboard）发布允许
+  # device_info_plus >=13 / win32 ^6 的版本后，删掉本 override。
+  device_info_plus: 13.3.0
 
 flutter:
   # 生成 ARB 本地化代码（flutter gen-l10n）
