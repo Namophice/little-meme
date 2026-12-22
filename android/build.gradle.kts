@@ -22,7 +22,7 @@ subprojects {
 
 subprojects {
     afterEvaluate {
-        extensions.findByType(com.android.build.gradle.LibraryExtension::class.java)?.let { lib ->
+        extensions.findByType(com.android.build.api.dsl.LibraryExtension::class.java)?.let { lib ->
             if ((lib.compileSdk ?: 0) < 36) {
                 lib.compileSdk = 36
             }
@@ -40,7 +40,7 @@ interface ExecOperationsProvider {
 subprojects {
     val subproject = this
     val execOperations = objects.newInstance<ExecOperationsProvider>().execOperations
-    extra["exec"] = object : groovy.lang.Closure(subproject) {
+    extra["exec"] = object : groovy.lang.Closure<ExecResult>(subproject) {
         @Suppress("unused")
         fun doCall(configure: groovy.lang.Closure<*>): ExecResult =
             execOperations.exec { subproject.configure(this, configure) }
