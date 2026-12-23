@@ -14,7 +14,6 @@ void main() {
         isLinux: false,
       );
       expect(services, isA<WindowsPlatformServices>());
-      expect(services.supportsQuickPanel, isTrue);
     });
 
     test('Android → AndroidPlatformServices，剪贴板可用', () {
@@ -46,7 +45,6 @@ void main() {
         isLinux: true,
       );
       expect(services, isA<LinuxPlatformServices>());
-      expect(services.supportsQuickPanel, isFalse);
       expect(services.supportsSystemShare, isFalse);
     });
 

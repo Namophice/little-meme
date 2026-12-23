@@ -57,15 +57,7 @@
   "importNoImagesTitle": "未找到支持的图片",
   "importNoImagesBody": "所选位置没有 PNG / JPG / WebP / GIF / APNG 图片。",
   "importReselect": "重新选择",
-  "importConfirmPath": "来源：{path}",
-  "@importConfirmPath": {
-    "placeholders": {
-      "path": {
-        "type": "String"
-      }
-    }
-  },
-  "importFileCount": "共 {count} 个文件",
+  "importFileCount": "已选 {count} 个文件",
   "@importFileCount": {
     "placeholders": {
       "count": {
@@ -73,7 +65,7 @@
       }
     }
   },
-  "importTotalSize": "总计 {size}",
+  "importTotalSize": "总大小 {size}",
   "@importTotalSize": {
     "placeholders": {
       "size": {
@@ -207,7 +199,7 @@
   "animationHover": "悬停播放",
   "animationStatic": "仅静态",
   "settingsShortcut": "快捷键",
-  "settingsShortcutCurrent": "唤起快捷面板",
+  "settingsShortcutCurrent": "唤起主窗口",
   "settingsShortcutHint": "默认 Ctrl + Shift + M，可录制修改",
   "settingsHotkeyRecorderTitle": "录制快捷键",
   "settingsHotkeyRecording": "请按下快捷键组合（修饰键 + 主键）：",
@@ -218,8 +210,6 @@
   "settingsHotkeyApplied": "快捷键已更新",
   "settingsHotkeyRestored": "已恢复默认快捷键",
   "settingsHotkeyConflict": "快捷键被占用，请更换",
-  "settingsCloseToTray": "关闭窗口时最小化到托盘",
-  "settingsCloseToTrayHint": "关闭后仍在托盘运行，可从托盘菜单退出",
   "settingsData": "数据",
   "settingsDataDirectory": "数据目录",
   "settingsHelp": "帮助",
@@ -408,7 +398,6 @@
   "libraryRandomMeme": "随机一张",
   "trayMenuOpenMain": "打开主窗口",
   "trayMenuExit": "退出",
-  "panelEmpty": "没有匹配的表情",
   "memeActionShare": "分享",
   "shareUnsupported": "当前平台不支持系统分享",
   "shareFileUnreadable": "文件不可读，无法分享",

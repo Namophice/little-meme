@@ -20,6 +20,8 @@ class FakeImportController extends ImportController {
   bool cancelCalled = false;
   bool retryCalled = false;
   bool dismissCalled = false;
+  bool chooseFolderCalled = false;
+  bool chooseFilesCalled = false;
 
   static final ImportResult _defaultResult = ImportResult(
     status: ImportStatus.completed,
@@ -56,6 +58,18 @@ class FakeImportController extends ImportController {
   void dismiss() {
     dismissCalled = true;
     state = const ImportState.idle();
+  }
+
+  @override
+  Future<bool> chooseFolder() async {
+    chooseFolderCalled = true;
+    return false;
+  }
+
+  @override
+  Future<bool> chooseFiles() async {
+    chooseFilesCalled = true;
+    return false;
   }
 }
 
@@ -104,14 +118,52 @@ void main() {
     showImportWizard(_viewContext(tester));
     await tester.pumpAndSettle();
 
-    expect(find.text('共 1 个文件'), findsOneWidget);
-    expect(find.text('总计 2.0 KB'), findsOneWidget);
+    expect(find.text('已选 1 个文件'), findsOneWidget);
+    expect(find.text('总大小 2.0 KB'), findsOneWidget);
     expect(find.text('包含子目录'), findsOneWidget);
     expect(find.text('开始导入'), findsOneWidget);
 
     await tester.tap(find.text('开始导入'));
     await tester.pumpAndSettle();
     expect(find.byType(ImportResultView), findsOneWidget);
+  });
+
+  testWidgets('「重新选择」目录流程重新打开目录选择器（D-UX10）', (tester) async {
+    final fake = await pumpWithState(
+      tester,
+      const ImportState(
+        phase: ImportPhase.confirming,
+        source: DirectoryImportSource('/pics'),
+        scan: _scan,
+      ),
+    );
+    showImportWizard(_viewContext(tester));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('重新选择'));
+    await tester.pumpAndSettle();
+
+    expect(fake.chooseFolderCalled, isTrue);
+    expect(fake.chooseFilesCalled, isFalse);
+  });
+
+  testWidgets('「重新选择」文件流程重新打开多选文件选择器（D-UX10）', (tester) async {
+    final fake = await pumpWithState(
+      tester,
+      const ImportState(
+        phase: ImportPhase.confirming,
+        source: FilesImportSource(['/a.png']),
+        scan: _scan,
+      ),
+    );
+    showImportWizard(_viewContext(tester));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('重新选择'));
+    await tester.pumpAndSettle();
+
+    expect(fake.chooseFilesCalled, isTrue);
+    expect(fake.chooseFolderCalled, isFalse);
   });
 
   testWidgets('结果页展示汇总并可重试失败项', (tester) async {

@@ -15,7 +15,6 @@ class _RecordingPlatformServices implements PlatformServices {
     final List<String> copied = <String>[];
 
     @override
-    bool get supportsQuickPanel => false;
 
     @override
     bool get supportsSystemShare => false;

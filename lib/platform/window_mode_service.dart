@@ -1,33 +1,101 @@
 import 'dart:async' show unawaited;
+import 'dart:convert' show jsonDecode, jsonEncode;
 import 'dart:io' show Platform;
-import 'dart:math' as math;
 
-import 'package:flutter/widgets.dart' show Offset, Rect, Size;
+import 'package:flutter/foundation.dart' show immutable;
+import 'package:flutter/widgets.dart' show Offset, Rect;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:screen_retriever/screen_retriever.dart';
 import 'package:window_manager/window_manager.dart';
 
 import '../core/logging/app_logger.dart';
 
-/// 窗口形态服务（D-M4-07 单窗口形态切换）：normal ↔ panel ↔ hidden。
+/// 窗口几何（x/y/宽/高 + 最大化态）值对象，用于跨重启持久化（FR-UX05）。
+@immutable
+class WindowBounds {
+  const WindowBounds({
+    required this.x,
+    required this.y,
+    required this.width,
+    required this.height,
+    required this.maximized,
+  });
+
+  final double x;
+  final double y;
+  final double width;
+  final double height;
+  final bool maximized;
+
+  Rect get rect => Rect.fromLTWH(x, y, width, height);
+
+  @override
+  bool operator ==(Object other) {
+    return other is WindowBounds &&
+        other.x == x &&
+        other.y == y &&
+        other.width == width &&
+        other.height == height &&
+        other.maximized == maximized;
+  }
+
+  @override
+  int get hashCode => Object.hash(x, y, width, height, maximized);
+
+  String toJson() => jsonEncode({
+    'x': x,
+    'y': y,
+    'width': width,
+    'height': height,
+    'maximized': maximized,
+  });
+
+  /// 解析持久化串；缺字段 / 类型不对 / 尺寸非法返回 null（不抛）。
+  static WindowBounds? tryParse(String raw) {
+    try {
+      final decoded = jsonDecode(raw);
+      if (decoded is! Map<String, dynamic>) {
+        return null;
+      }
+      final x = decoded['x'];
+      final y = decoded['y'];
+      final width = decoded['width'];
+      final height = decoded['height'];
+      if (x is! num || y is! num || width is! num || height is! num) {
+        return null;
+      }
+      if (width <= 0 || height <= 0) {
+        return null;
+      }
+      return WindowBounds(
+        x: x.toDouble(),
+        y: y.toDouble(),
+        width: width.toDouble(),
+        height: height.toDouble(),
+        maximized: decoded['maximized'] == true,
+      );
+    } catch (_) {
+      return null;
+    }
+  }
+}
+
+/// 窗口形态服务（D-UX03 状态机简化为 normal ↔ hidden）。
 ///
-/// 进入面板前保存 bounds 与最大化态，退出时还原（R-M4-03：失败记日志不阻塞）。
-/// 关闭拦截与失焦事件通过回调上抛，形态流转由应用层编排。
+/// 提供隐藏 / 显示 / 退出与跨重启 bounds 读写；关窗拦截通过回调上抛，
+/// 形态流转由应用层编排。
 abstract interface class WindowModeService {
   bool get isSupported;
 
   /// 关闭请求拦截：返回 true 允许关闭、false 取消（关窗 → 托盘分流由调用方
-  /// 决定，FR-M4-05）。
+  /// 决定，FR-UX06）。
   Future<bool> Function()? onCloseRequested;
 
-  /// 窗口失焦（面板形态下由调用方决定隐藏，R-M4-05）。
-  void Function()? onBlur;
+  /// 读取当前窗口几何与最大化态；窗口不可用返回 null。
+  Future<WindowBounds?> readBounds();
 
-  /// 进入无边框置顶小面板形态（约 480×640、居中偏上）；重复调用幂等。
-  Future<void> enterPanel();
-
-  /// 恢复常规形态（还原边框 / 置顶 / 尺寸位置 / 最大化态）；幂等。
-  Future<void> exitPanel();
+  /// 应用持久化 bounds：目标越界回退默认（不设置）；失败记日志不阻塞。
+  Future<void> applyBounds(WindowBounds bounds);
 
   /// 隐藏到托盘（关窗但进程驻留）。
   Future<void> hideToTray();
@@ -39,15 +107,9 @@ abstract interface class WindowModeService {
   Future<void> quit();
 }
 
-/// 快捷面板默认尺寸（take-out §4.2）。
-const Size _panelBaseSize = Size(480, 640);
-
 /// 桌面端实现：`window_manager`（nativeapi）+ `screen_retriever`。
 final class DesktopWindowModeService implements WindowModeService {
   Window? _window;
-  Rect? _savedBounds;
-  bool _wasMaximized = false;
-  bool _inPanel = false;
   bool _quitRequested = false;
 
   @override
@@ -56,29 +118,32 @@ final class DesktopWindowModeService implements WindowModeService {
   @override
   Future<bool> Function()? onCloseRequested;
 
-  @override
-  void Function()? onBlur;
-
-  Window get _resolve {
+  Window? get _resolveOrNull {
     final existing = _window;
     if (existing != null) {
       return existing;
     }
     final current = WindowManager.instance.getCurrent();
     if (current == null) {
-      throw StateError('状态异常 - 当前窗口不可用，无法执行窗口形态切换。');
+      return null;
     }
     // 监听随服务与应用同生命周期，不单独注销。
     current.addListener(_handleWindowEvent);
     return _window = current;
   }
 
+  Window get _resolve {
+    final window = _resolveOrNull;
+    if (window == null) {
+      throw StateError('状态异常 - 当前窗口不可用，无法执行窗口操作。');
+    }
+    return window;
+  }
+
   void _handleWindowEvent(WindowEvent event) {
     switch (event) {
       case WindowCloseRequestedEvent(:final request):
         unawaited(_handleCloseRequested(request));
-      case WindowBlurredEvent():
-        onBlur?.call();
       default:
         break;
     }
@@ -105,74 +170,69 @@ final class DesktopWindowModeService implements WindowModeService {
   }
 
   @override
-  Future<void> enterPanel() async {
-    final window = _resolve;
-    if (_inPanel) {
-      return;
+  Future<WindowBounds?> readBounds() async {
+    final window = _resolveOrNull;
+    if (window == null) {
+      return null;
     }
-    _inPanel = true;
     try {
-      _savedBounds = window.bounds.toRect();
-      _wasMaximized = window.isMaximized;
-      if (_wasMaximized) {
-        window.unmaximize();
-      }
-      window
-        ..setFrameless(true)
-        ..isAlwaysOnTop = true
-        ..isResizable = false;
-      window.bounds = (await _panelBounds()).toNative();
-      window
-        ..show()
-        ..focus();
-    } catch (error, stackTrace) {
-      // 面板形态切换失败不阻塞唤起（R-M4-03 口径：记日志）。
-      AppLogger.error('进入快捷面板形态失败', error, stackTrace);
-    }
-  }
-
-  /// 面板几何：约 480×640（按屏高自适应）、工作区居中偏上。
-  Future<Rect> _panelBounds() async {
-    try {
-      final display = await ScreenRetriever.instance.getPrimaryDisplay();
-      final area = display.visibleSize ?? display.size;
-      final origin = display.visiblePosition ?? Offset.zero;
-      final width = math.min(_panelBaseSize.width, area.width - 32);
-      final height = math.min(_panelBaseSize.height, area.height * 0.8);
-      return Rect.fromLTWH(
-        origin.dx + (area.width - width) / 2,
-        origin.dy + (area.height - height) * 0.25,
-        width,
-        height,
+      final rect = window.bounds.toRect();
+      return WindowBounds(
+        x: rect.left,
+        y: rect.top,
+        width: rect.width,
+        height: rect.height,
+        maximized: window.isMaximized,
       );
     } catch (error, stackTrace) {
-      AppLogger.error('读取屏幕尺寸失败，回退默认面板几何', error, stackTrace);
-      return Rect.fromLTWH(0, 64, _panelBaseSize.width, _panelBaseSize.height);
+      AppLogger.error('读取窗口 bounds 失败', error, stackTrace);
+      return null;
     }
   }
 
   @override
-  Future<void> exitPanel() async {
-    final window = _resolve;
-    if (!_inPanel) {
+  Future<void> applyBounds(WindowBounds bounds) async {
+    final window = _resolveOrNull;
+    if (window == null) {
       return;
     }
-    _inPanel = false;
     try {
-      window
-        ..setFrameless(false)
-        ..isAlwaysOnTop = false
-        ..isResizable = true;
-      if (_wasMaximized) {
+      if (bounds.maximized) {
         window.maximize();
-      } else {
-        final saved = _savedBounds;
-        if (saved != null) {
-          window.bounds = saved.toNative();
+        return;
+      }
+      final rect = bounds.rect;
+      if (!await _isOnVisibleArea(rect)) {
+        AppLogger.warning('窗口 bounds 越界，回退默认位置。');
+        return;
+      }
+      window.bounds = rect.toNative();
+    } catch (error, stackTrace) {
+      AppLogger.error('应用窗口 bounds 失败', error, stackTrace);
+    }
+  }
+
+  /// 校验目标矩形与任一显示器的可见区域有交集（R-UX02 越界回退）。
+  Future<bool> _isOnVisibleArea(Rect rect) async {
+    try {
+      final displays = await ScreenRetriever.instance.getAllDisplays();
+      for (final display in displays) {
+        final size = display.visibleSize ?? display.size;
+        final origin = display.visiblePosition ?? Offset.zero;
+        final area = Rect.fromLTWH(
+          origin.dx,
+          origin.dy,
+          size.width,
+          size.height,
+        );
+        if (rect.overlaps(area)) {
+          return true;
         }
       }
+      return false;
     } catch (error, stackTrace) {
-      AppLogger.error('退出快捷面板形态失败', error, stackTrace);
+      AppLogger.error('读取屏幕布局失败，按可见处理', error, stackTrace);
+      return true;
     }
   }
 
@@ -207,7 +267,7 @@ final class DesktopWindowModeService implements WindowModeService {
   }
 }
 
-/// 非桌面平台：无窗口形态概念（Android 不涉及快捷面板）。
+/// 非桌面平台：无窗口形态概念。
 final class UnsupportedWindowModeService implements WindowModeService {
   @override
   bool get isSupported => false;
@@ -216,13 +276,10 @@ final class UnsupportedWindowModeService implements WindowModeService {
   Future<bool> Function()? onCloseRequested;
 
   @override
-  void Function()? onBlur;
+  Future<WindowBounds?> readBounds() async => null;
 
   @override
-  Future<void> enterPanel() async {}
-
-  @override
-  Future<void> exitPanel() async {}
+  Future<void> applyBounds(WindowBounds bounds) async {}
 
   @override
   Future<void> hideToTray() async {}

@@ -16,6 +16,7 @@ import '../../../core/logging/app_logger.dart';
 import '../../../core/storage/storage_providers.dart';
 import '../../../platform/platform_services.dart';
 import '../../common/widgets/banner_feedback.dart';
+import '../../common/widgets/checkerboard.dart';
 import '../../common/widgets/delete_confirm_dialog.dart';
 import '../../common/widgets/outlined_shape.dart';
 import '../../common/widgets/tag_picker_panel.dart';
@@ -167,6 +168,8 @@ class _MemeTileState extends ConsumerState<_MemeTile> {
             child: Stack(
               fit: StackFit.expand,
               children: [
+                // 透明图棋盘格垫底（D-UX07）；不透明图完全覆盖、占位亦覆盖。
+                const Checkerboard(),
                 _buildImage(context, playing),
                 if (meme.isAnimated || meme.favoritedAt != null)
                   Positioned(

@@ -1,3 +1,5 @@
+import 'dart:io' show Platform, exit;
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter/services.dart' show rootBundle;
 import 'package:material_ui/material_ui.dart';
@@ -12,6 +14,7 @@ import 'core/logging/app_logger.dart';
 import 'core/storage/app_paths.dart';
 import 'core/storage/storage_providers.dart';
 import 'features/settings/application/settings_controller.dart';
+import 'platform/single_instance_service.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -29,11 +32,23 @@ Future<void> main() async {
     '${AppInfo.name} ${AppInfo.version} starting; data root: ${paths.root.path}',
   );
 
+  // 单实例（FR-UX02）：非首实例通知已有实例唤起后退出，不初始化 UI。
+  final singleInstance = singleInstanceServiceFor(
+    isWindows: Platform.isWindows,
+    isLinux: Platform.isLinux,
+  );
+  final isFirstInstance = await singleInstance.acquire();
+  if (!isFirstInstance) {
+    await singleInstance.notifyExisting();
+    exit(0);
+  }
+
   runApp(
     ProviderScope(
       overrides: [
         appPathsProvider.overrideWithValue(paths),
         sharedPreferencesProvider.overrideWithValue(preferences),
+        singleInstanceServiceProvider.overrideWithValue(singleInstance),
       ],
       child: const LittleMemeApp(),
     ),

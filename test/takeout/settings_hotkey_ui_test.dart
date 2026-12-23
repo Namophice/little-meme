@@ -1,7 +1,7 @@
 import 'package:flutter/services.dart' show LogicalKeyboardKey;
 import 'package:flutter/widgets.dart' show Size;
 import 'package:flutter_test/flutter_test.dart';
-import 'package:prism_ui/prism_ui.dart' show NavigationDock, Switch;
+import 'package:prism_ui/prism_ui.dart' show NavigationDock;
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../support/pump_prism_app.dart';
@@ -142,16 +142,5 @@ void main() {
 
     expect(preferences.getString('settings.hotkey_combo'), 'ctrl+shift+m');
     expect(hotkey.activeCombo?.serialized, 'ctrl+shift+m');
-  });
-
-  testWidgets('托盘开关切换持久化 close_to_tray', (tester) async {
-    final preferences = await pumpSettings(tester);
-
-    await tester.ensureVisible(find.text('关闭窗口时最小化到托盘'));
-    await tester.pumpAndSettle();
-    await tester.tap(find.byType(Switch).last);
-    await tester.pumpAndSettle();
-
-    expect(preferences.getBool('settings.close_to_tray'), isFalse);
   });
 }

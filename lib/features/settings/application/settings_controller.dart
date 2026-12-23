@@ -121,13 +121,4 @@ class SettingsController extends Notifier<AppSettings> {
     state = state.copyWith(hotkeyCombo: combo);
     unawaited(ref.read(settingsRepositoryProvider).saveHotkeyCombo(combo));
   }
-
-  /// 切换「关闭窗口时最小化到托盘」（FR-M4-05）。
-  void setCloseToTray(bool value) {
-    if (state.closeToTray == value) {
-      return;
-    }
-    state = state.copyWith(closeToTray: value);
-    unawaited(ref.read(settingsRepositoryProvider).saveCloseToTray(value));
-  }
 }

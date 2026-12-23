@@ -3,6 +3,7 @@ import 'package:little_meme/core/fonts/font_preference.dart';
 import 'package:little_meme/features/settings/data/settings_repository.dart';
 import 'package:little_meme/features/settings/domain/app_settings.dart';
 import 'package:little_meme/platform/hotkey_service.dart';
+import 'package:little_meme/platform/window_mode_service.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 void main() {
@@ -121,17 +122,15 @@ void main() {
     });
   });
 
-  group('SettingsRepository 快捷键与托盘偏好（M4）', () {
-    test('缺键回退默认：Ctrl+Shift+M 与托盘开启（Q39 不写入覆盖）', () async {
+  group('SettingsRepository 快捷键与窗口 bounds（M4 / UX）', () {
+    test('缺键回退默认：Ctrl+Shift+M（Q39 不写入覆盖）', () async {
       SharedPreferences.setMockInitialValues({});
       final preferences = await SharedPreferences.getInstance();
       final repository = SettingsRepository(preferences);
 
       final loaded = repository.load(systemLanguageCode: 'zh');
       expect(loaded.hotkeyCombo.serialized, 'ctrl+shift+m');
-      expect(loaded.closeToTray, isTrue);
       expect(preferences.getString('settings.hotkey_combo'), isNull);
-      expect(preferences.getBool('settings.close_to_tray'), isNull);
     });
 
     test('快捷键保存与读取回环', () async {
@@ -159,22 +158,31 @@ void main() {
       );
     });
 
-    test('托盘开关保存与读取回环', () async {
+    test('窗口 bounds 保存与读取回环', () async {
       SharedPreferences.setMockInitialValues({});
       final preferences = await SharedPreferences.getInstance();
       final repository = SettingsRepository(preferences);
 
-      await repository.saveCloseToTray(false);
-      expect(repository.load(systemLanguageCode: 'zh').closeToTray, isFalse);
-      expect(preferences.getBool('settings.close_to_tray'), isFalse);
+      const bounds = WindowBounds(
+        x: 1,
+        y: 2,
+        width: 800,
+        height: 600,
+        maximized: true,
+      );
+      await repository.saveWindowBounds(bounds);
+      expect(repository.readWindowBounds(), bounds);
     });
 
-    test('损坏的托盘开关类型回退为开启', () async {
-      SharedPreferences.setMockInitialValues({'settings.close_to_tray': 'yes'});
+    test('缺键或损坏的窗口 bounds 回退 null（默认位置）', () async {
+      SharedPreferences.setMockInitialValues({});
       final preferences = await SharedPreferences.getInstance();
       final repository = SettingsRepository(preferences);
 
-      expect(repository.load(systemLanguageCode: 'zh').closeToTray, isTrue);
+      expect(repository.readWindowBounds(), isNull);
+
+      await preferences.setString('settings.window_bounds', 'not-json');
+      expect(repository.readWindowBounds(), isNull);
     });
   });
 

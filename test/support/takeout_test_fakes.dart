@@ -4,7 +4,7 @@ import 'package:little_meme/platform/hotkey_service.dart';
 import 'package:little_meme/platform/tray_service.dart';
 import 'package:little_meme/platform/window_mode_service.dart';
 
-/// M4 取用测试假件：热键 / 托盘 / 窗口形态三个平台服务（take-out T-M4-01）。
+/// 取用测试假件：热键 / 托盘 / 窗口形态三个平台服务（take-out T-M4-01）。
 
 class FakeHotkeyService implements HotkeyService {
   FakeHotkeyService({this.isSupported = true});
@@ -84,31 +84,30 @@ class FakeWindowModeService implements WindowModeService {
   /// 窗口形态调用记录（时序断言用）。
   final List<String> log = <String>[];
 
-  /// 面板形态中（enterPanel / exitPanel 交替）。
-  bool inPanel = false;
+  /// readBounds 返回的当前 bounds；null = 窗口不可用。
+  WindowBounds? bounds;
+
+  /// applyBounds 最近应用的值。
+  WindowBounds? appliedBounds;
 
   @override
   Future<bool> Function()? onCloseRequested;
 
   @override
-  void Function()? onBlur;
-
-  @override
-  Future<void> enterPanel() async {
-    log.add('enterPanel');
-    inPanel = true;
+  Future<WindowBounds?> readBounds() async {
+    log.add('readBounds');
+    return bounds;
   }
 
   @override
-  Future<void> exitPanel() async {
-    log.add('exitPanel');
-    inPanel = false;
+  Future<void> applyBounds(WindowBounds bounds) async {
+    log.add('applyBounds');
+    appliedBounds = bounds;
   }
 
   @override
   Future<void> hideToTray() async {
     log.add('hideToTray');
-    inPanel = false;
   }
 
   @override
@@ -119,11 +118,10 @@ class FakeWindowModeService implements WindowModeService {
   @override
   Future<void> quit() async {
     log.add('quit');
-    inPanel = false;
   }
 }
 
-/// 标准 M4 平台服务覆盖；传入假件引用以便测试断言。
+/// 标准平台服务覆盖；传入假件引用以便测试断言。
 List<Override> takeoutTestOverrides({
   FakeHotkeyService? hotkey,
   FakeTrayService? tray,

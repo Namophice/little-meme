@@ -57,15 +57,7 @@
   "importNoImagesTitle": "No supported images found",
   "importNoImagesBody": "The selected location contains no PNG / JPG / WebP / GIF / APNG images.",
   "importReselect": "Choose again",
-  "importConfirmPath": "Source: {path}",
-  "@importConfirmPath": {
-    "placeholders": {
-      "path": {
-        "type": "String"
-      }
-    }
-  },
-  "importFileCount": "{count} files",
+  "importFileCount": "{count} files selected",
   "@importFileCount": {
     "placeholders": {
       "count": {
@@ -73,7 +65,7 @@
       }
     }
   },
-  "importTotalSize": "{size} in total",
+  "importTotalSize": "Total size {size}",
   "@importTotalSize": {
     "placeholders": {
       "size": {
@@ -207,7 +199,7 @@
   "animationHover": "On hover",
   "animationStatic": "Static only",
   "settingsShortcut": "Shortcut",
-  "settingsShortcutCurrent": "Quick panel hotkey",
+  "settingsShortcutCurrent": "Show main window",
   "settingsShortcutHint": "Default Ctrl + Shift + M; press Record to change",
   "settingsHotkeyRecorderTitle": "Record hotkey",
   "settingsHotkeyRecording": "Press a key combination (modifier + key):",
@@ -218,8 +210,6 @@
   "settingsHotkeyApplied": "Hotkey updated",
   "settingsHotkeyRestored": "Default hotkey restored",
   "settingsHotkeyConflict": "Hotkey is in use, choose another",
-  "settingsCloseToTray": "Minimize to tray when closing",
-  "settingsCloseToTrayHint": "Keeps running in the tray; quit from the tray menu",
   "settingsData": "Data",
   "settingsDataDirectory": "Data directory",
   "settingsHelp": "Help",
@@ -408,7 +398,6 @@
   "libraryRandomMeme": "Random meme",
   "trayMenuOpenMain": "Open main window",
   "trayMenuExit": "Exit",
-  "panelEmpty": "No matching memes",
   "memeActionShare": "Share",
   "shareUnsupported": "System share is not supported on this platform",
   "shareFileUnreadable": "File is unreadable and cannot be shared",
