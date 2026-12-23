@@ -38,6 +38,11 @@ abstract interface class SingleInstanceService {
 final class WindowsSingleInstanceService implements SingleInstanceService {
   static const _eventName = r'Local\icu.namophice.littlememe.singleton';
 
+  /// 等待事件的轮询间隔（毫秒）。用有界等待而非 INFINITE，否则后台 isolate 会
+  /// 永久阻塞在 FFI 调用里，引擎/VM 关闭时无法到达安全点，进程退化成无窗口
+  /// 无托盘的僵尸（见 §5.2 单实例契约）。
+  static const _waitIntervalMs = 100;
+
   HANDLE? _event;
   Isolate? _waiter;
   ReceivePort? _receivePort;
@@ -78,14 +83,15 @@ final class WindowsSingleInstanceService implements SingleInstanceService {
     receive.listen((_) => onInvoked?.call());
   }
 
-  /// 后台 isolate：阻塞等待事件置位，信号触发后回主 isolate。
+  /// 后台 isolate：有界等待事件置位，信号触发后回主 isolate。
   static void _eventWaitLoop(List<Object> args) {
     final address = args[0] as int;
     final port = args[1] as SendPort;
     final handle = HANDLE(Pointer<Void>.fromAddress(address));
     // 事件为 auto-reset，WaitForSingleObject 返回后自动复位，循环继续等待。
+    // 有界等待保证每次最多 100ms 就回到 Dart 层到达安全点，使 VM 能正常关闭。
     while (true) {
-      final result = WaitForSingleObject(handle, INFINITE);
+      final result = WaitForSingleObject(handle, _waitIntervalMs);
       if (result.value == WAIT_OBJECT_0) {
         port.send(null);
       }

@@ -157,6 +157,12 @@ final class DesktopWindowModeService implements WindowModeService {
     if (handler == null) {
       return;
     }
+    // 同步先行取消默认关闭：handler 内部会 await 保存 bounds / 隐藏窗口，期间
+    // request 会转为非 pending，若放到 await 之后再 cancel 会被无声丢弃，导致
+    // 关窗 → 托盘驻留退化成真正关窗（托盘消失）。
+    if (request.isCancelable && request.isPending) {
+      request.cancel();
+    }
     bool allowClose;
     try {
       allowClose = await handler();
@@ -164,8 +170,9 @@ final class DesktopWindowModeService implements WindowModeService {
       AppLogger.error('关闭回调失败，按允许关闭处理', error, stackTrace);
       allowClose = true;
     }
-    if (!allowClose && request.isCancelable && request.isPending) {
-      request.cancel();
+    if (allowClose) {
+      // 托盘不可用等场景：已取消默认关闭，此处显式放行退出。
+      await quit();
     }
   }
 
