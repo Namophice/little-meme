@@ -6,7 +6,7 @@ All notable changes to LittleMeme are documented here. Format based on [Keep a C
 
 ---
 
-## [0.1.0] - 待发布
+## [0.1.1-beta.0] - 待发布
 
 首个版本。First release.
 

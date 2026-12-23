@@ -20,6 +20,8 @@
 | [interaction-refine.md](./interaction-refine.md) | 导入入口与标签交互细节调整：导入入口去来源选择弹层、标签颜色改程序随机生成、批量标签面板胶囊化；FR-IR / Q-IR / D-IR / T-IR / AC-IR | 已实施（2026-12-17，记录见其 §11；双端浅 / 深目检通过） |
 | [cleanup.md](./cleanup.md) | 设计清理与收尾决策：四项延后设计移除、设置页「打开目录」按钮移除、库统计与清理移除、关于区「检查新版本」、临时测试删除、GitHub Actions CI、M5 时机；T-CL / AC-CL | 已定稿（2026-12-17，文档回写完成；T-CL02–T-CL07 待实施） |
 | [github-collab.md](./github-collab.md) | GitHub 开源协作文档：Issue 表单 / PR 模板 / CONTRIBUTING / SECURITY / SUPPORT、仓库设置动作与未采纳清单；Q-GH01–06 / D-GH01–06 / T-GH / AC-GH（D-GH02 覆盖 Q90 的 CONTRIBUTING 部分） | ✅ 已定稿（2026-12-17，配套文件已产出；T-GH06 仓库设置待操作） |
+| [ux-fixes.md](./ux-fixes.md) | 桌面体验与界面修正：设置页去页头、单实例、快捷面板移除改快捷键唤起主窗、窗口位置跨重启记忆、关窗固定托盘、透明图浅色棋盘格；FR-UX / Q-UX01–03 / D-UX / T-UX / AC-UX | 已定稿（2026-12-17，待交接实施 T-UX01–08） |
+| [import-confirm.md](./import-confirm.md) | 导入确认弹窗修正与版本号调整：弹窗去 title/来源与按钮双排、重新选择重开系统选择器、移动端高度自适应、版本号 v0.1.1-beta.0；Q-UX04–05 / D-UX08–12 / T-UX09–13 / AC-UX09–13 | 已定稿（2026-12-17，待交接实施 T-UX09–13） |
 
 ## 阅读顺序
 
@@ -36,6 +38,8 @@
 11. `interaction-refine.md`：导入入口与标签交互细节调整专题（直连系统选择器、随机标签色、批量标签面板胶囊化）。
 12. `cleanup.md`：设计清理与收尾决策专题（延后项移除、设置页「打开目录」移除、检查新版本、临时测试清理、CI 与发布时机）。
 13. `github-collab.md`：GitHub 开源协作文档专题（Issue 表单、PR 模板、贡献 / 安全 / 支持文档与仓库设置动作）。
+14. `ux-fixes.md`：桌面体验与界面修正专题（设置页去页头、单实例、快捷面板移除、窗口记忆、关窗托盘、棋盘格）。
+15. `import-confirm.md`：导入确认弹窗修正与版本号调整专题（弹窗新规格、重新选择语义、移动端高度、v0.1.1-beta.0）。
 
 ## 实现状态
 

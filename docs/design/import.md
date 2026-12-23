@@ -1,6 +1,6 @@
 # 导入流水线专题设计（M2）
 
-> 状态：已实施（T-IM-01..11，2026-12-13）；导入入口流程 2026-12-17 由 [interaction-refine.md](./interaction-refine.md) §2.1 修订
+> 状态：已实施（T-IM-01..11，2026-12-13）；导入入口流程 2026-12-17 由 [interaction-refine.md](./interaction-refine.md) §2.1 修订；**步骤 2 确认弹窗规格 2026-12-17 由 [import-confirm.md](./import-confirm.md) 修订（去 title 与来源、按钮双排、「重新选择」重开选择器、移动端高度自适应）**
 > 最后更新：2026-12-17
 > 关联文档：`requirements.md` §3.1 / §3.8 / §4、`architecture.md` §5 / §7.4 / §8 / §9、`data-model.md` §5 / §6、`ui-design.md` §7
 > 决策来源：D-009、D-012、D-016、D-022、D-034、D-035
