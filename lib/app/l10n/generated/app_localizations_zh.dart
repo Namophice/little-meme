@@ -124,18 +124,13 @@ class AppLocalizationsZh extends AppLocalizations {
   String get importReselect => '重新选择';
 
   @override
-  String importConfirmPath(String path) {
-    return '来源：$path';
-  }
-
-  @override
   String importFileCount(int count) {
-    return '共 $count 个文件';
+    return '已选 $count 个文件';
   }
 
   @override
   String importTotalSize(String size) {
-    return '总计 $size';
+    return '总大小 $size';
   }
 
   @override
@@ -329,7 +324,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get settingsShortcut => '快捷键';
 
   @override
-  String get settingsShortcutCurrent => '唤起快捷面板';
+  String get settingsShortcutCurrent => '唤起主窗口';
 
   @override
   String get settingsShortcutHint => '默认 Ctrl + Shift + M，可录制修改';
@@ -360,12 +355,6 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get settingsHotkeyConflict => '快捷键被占用，请更换';
-
-  @override
-  String get settingsCloseToTray => '关闭窗口时最小化到托盘';
-
-  @override
-  String get settingsCloseToTrayHint => '关闭后仍在托盘运行，可从托盘菜单退出';
 
   @override
   String get settingsData => '数据';
@@ -750,9 +739,6 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get trayMenuExit => '退出';
-
-  @override
-  String get panelEmpty => '没有匹配的表情';
 
   @override
   String get memeActionShare => '分享';

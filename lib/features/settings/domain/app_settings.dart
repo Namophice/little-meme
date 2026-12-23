@@ -57,7 +57,6 @@ class AppSettings {
     this.fontSelectedAt,
     this.typographyCompleted = false,
     HotkeyCombo? hotkeyCombo,
-    this.closeToTray = AppConfig.defaultCloseToTray,
   }) : hotkeyCombo = hotkeyCombo ?? defaultHotkeyCombo;
 
   /// 默认全局快捷键（D-023）；单一来源 [AppConfig.defaultHotkeyCombo]。
@@ -90,9 +89,6 @@ class AppSettings {
   /// 全局快捷键组合（FR-M4-02；持久化 `settings.hotkey_combo`）。
   final HotkeyCombo hotkeyCombo;
 
-  /// 关闭主窗口是否最小化到托盘（FR-M4-05 / D-M4-06，默认开）。
-  final bool closeToTray;
-
   FontPreference? get fontPreference {
     final source = fontSource;
     final family = fontFamily;
@@ -118,7 +114,6 @@ class AppSettings {
     Object? fontSelectedAt = _unset,
     bool? typographyCompleted,
     HotkeyCombo? hotkeyCombo,
-    bool? closeToTray,
   }) {
     return AppSettings(
       themeMode: themeMode ?? this.themeMode,
@@ -143,7 +138,6 @@ class AppSettings {
           : fontSelectedAt as int?,
       typographyCompleted: typographyCompleted ?? this.typographyCompleted,
       hotkeyCombo: hotkeyCombo ?? this.hotkeyCombo,
-      closeToTray: closeToTray ?? this.closeToTray,
     );
   }
 

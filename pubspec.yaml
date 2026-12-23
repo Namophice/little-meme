@@ -1,7 +1,7 @@
 name: little_meme
 description: "A local-first, open-source meme manager."
 publish_to: 'none'
-version: 0.1.0+1
+version: 0.1.1-beta.0+2
 
 environment:
   sdk: ^3.14.3
@@ -40,6 +40,10 @@ dependencies:
 
   # 外部链接（设置页「检查新版本」）
   url_launcher: ^6.3.3
+
+  # 单实例（Windows 命名事件检测 + 唤起通知）
+  win32: ^6.4.0
+  ffi: ^2.2.0
 
   # 偏好、日志与本地化
   shared_preferences: ^2.5.6

@@ -11,9 +11,6 @@ final class WindowsPlatformServices implements PlatformServices {
   const WindowsPlatformServices();
 
   @override
-  bool get supportsQuickPanel => true;
-
-  @override
   bool get supportsSystemShare => false;
 
   @override

@@ -5,6 +5,7 @@ import '../../../core/db/sort.dart';
 import '../../../core/fonts/font_preference.dart';
 import '../../../core/logging/app_logger.dart';
 import '../../../platform/hotkey_service.dart';
+import '../../../platform/window_mode_service.dart';
 import '../domain/app_settings.dart';
 
 /// 使用 `shared_preferences` 持久化轻量偏好。
@@ -28,7 +29,7 @@ class SettingsRepository {
   static const _fontSelectedAtKey = 'settings.font_selected_at';
   static const _typographyCompletedKey = 'onboarding.typography_completed';
   static const _hotkeyComboKey = 'settings.hotkey_combo';
-  static const _closeToTrayKey = 'settings.close_to_tray';
+  static const _windowBoundsKey = 'settings.window_bounds';
 
   /// [systemLanguageCode] 供测试注入；默认读取当前系统语言。
   AppSettings load({String? systemLanguageCode}) {
@@ -62,7 +63,6 @@ class SettingsRepository {
       typographyCompleted:
           _preferences.getBool(_typographyCompletedKey) ?? false,
       hotkeyCombo: _readHotkeyCombo(),
-      closeToTray: _readCloseToTray(),
     );
   }
 
@@ -129,8 +129,18 @@ class SettingsRepository {
     await _preferences.setString(_hotkeyComboKey, value.serialized);
   }
 
-  Future<void> saveCloseToTray(bool value) async {
-    await _preferences.setBool(_closeToTrayKey, value);
+  /// 持久化窗口 bounds（FR-UX05）；解析失败 / 越界回退由读取方与服务处理。
+  Future<void> saveWindowBounds(WindowBounds value) async {
+    await _preferences.setString(_windowBoundsKey, value.toJson());
+  }
+
+  /// 读取窗口 bounds；缺键或解析失败返回 null（回退默认位置）。
+  WindowBounds? readWindowBounds() {
+    final raw = _preferences.getString(_windowBoundsKey);
+    if (raw == null) {
+      return null;
+    }
+    return WindowBounds.tryParse(raw);
   }
 
   /// 缺键回退默认快捷键（Q39：不写入覆盖）；损坏值记日志后回退。
@@ -145,19 +155,6 @@ class SettingsRepository {
       return AppSettings.defaultHotkeyCombo;
     }
     return combo;
-  }
-
-  /// 缺键回退默认开启（Q39）；类型损坏记日志后回退。
-  bool _readCloseToTray() {
-    final raw = _preferences.get(_closeToTrayKey);
-    if (raw == null) {
-      return true;
-    }
-    if (raw is bool) {
-      return raw;
-    }
-    AppLogger.warning('托盘驻留偏好类型损坏，回退为开启状态。');
-    return true;
   }
 
   T _readEnum<T extends Enum>(String key, List<T> values, T fallback) {

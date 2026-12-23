@@ -128,18 +128,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get importReselect => 'Choose again';
 
   @override
-  String importConfirmPath(String path) {
-    return 'Source: $path';
-  }
-
-  @override
   String importFileCount(int count) {
-    return '$count files';
+    return '$count files selected';
   }
 
   @override
   String importTotalSize(String size) {
-    return '$size in total';
+    return 'Total size $size';
   }
 
   @override
@@ -336,7 +331,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settingsShortcut => 'Shortcut';
 
   @override
-  String get settingsShortcutCurrent => 'Quick panel hotkey';
+  String get settingsShortcutCurrent => 'Show main window';
 
   @override
   String get settingsShortcutHint =>
@@ -369,13 +364,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get settingsHotkeyConflict => 'Hotkey is in use, choose another';
-
-  @override
-  String get settingsCloseToTray => 'Minimize to tray when closing';
-
-  @override
-  String get settingsCloseToTrayHint =>
-      'Keeps running in the tray; quit from the tray menu';
 
   @override
   String get settingsData => 'Data';
@@ -772,9 +760,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get trayMenuExit => 'Exit';
-
-  @override
-  String get panelEmpty => 'No matching memes';
 
   @override
   String get memeActionShare => 'Share';

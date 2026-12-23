@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:prism_ui/prism_ui.dart';
 
 import '../../../app/l10n/generated/app_localizations.dart';
+import '../../../app/shell/empty_scaffold_bar.dart';
 import '../application/import_controller.dart';
 import '../domain/import_models.dart';
 import '../domain/import_source.dart';
@@ -67,6 +68,7 @@ class ImportWizardView extends ConsumerWidget {
     final controller = ref.read(importControllerProvider.notifier);
     final isCompact = ScaffoldSurface.of(context).isCompact;
 
+    final isConfirming = state.phase == ImportPhase.confirming;
     final title = switch (state.phase) {
       ImportPhase.idle => l10n.importScanFailedTitle,
       ImportPhase.scanning => l10n.importScanning,
@@ -76,12 +78,15 @@ class ImportWizardView extends ConsumerWidget {
     };
 
     return PrismScaffold(
-      bar: ScaffoldBar(
-        isCompact: isCompact,
-        listenable: kAlwaysDismissedAnimation,
-        loading: const AlwaysStoppedAnimation<bool>(false),
-        builder: (context) => AppBar(title: Text(title)),
-      ),
+      // 确认步去 title（D-UX08）：零高度顶栏，内容区从顶部开始；其余步保留标题。
+      bar: isConfirming
+          ? const EmptyScaffoldBar()
+          : ScaffoldBar(
+              isCompact: isCompact,
+              listenable: kAlwaysDismissedAnimation,
+              loading: const AlwaysStoppedAnimation<bool>(false),
+              builder: (context) => AppBar(title: Text(title)),
+            ),
       body: switch (state.phase) {
         ImportPhase.idle => _ScanFailedView(error: state.scanError),
         ImportPhase.scanning => const _ScanningView(),
@@ -105,23 +110,29 @@ class ImportWizardView extends ConsumerWidget {
     final scan = state.scan!;
     final source = state.source;
     final isDirectory = source is DirectoryImportSource;
-    final sourceLabel = switch (source) {
-      DirectoryImportSource(:final path) => path,
-      FilesImportSource(:final paths) =>
-        paths.isEmpty ? '' : paths.first,
-      null => '',
-    };
 
     return ImportConfirmView(
       scan: scan,
-      sourceLabel: sourceLabel,
       isDirectory: isDirectory,
       includeSubdirectories: state.options.includeSubdirectories,
       onStart: () => controller.start(),
-      onReselect: () => Navigator.of(context).maybePop(),
+      onReselect: () => _reselect(controller, source),
       onIncludeSubdirectoriesChanged: (value) =>
           controller.setIncludeSubdirectories(value),
     );
+  }
+
+  /// 重新选择（D-UX10）：重新打开系统选择器（文件 → 多选文件 / 目录 → 目录
+  /// 选择），选完替换原选择并重扫刷新；取消则原样返回（选择与开关不变）。
+  Future<void> _reselect(
+    ImportController controller,
+    ImportSource? source,
+  ) async {
+    if (source is DirectoryImportSource) {
+      await controller.chooseFolder();
+    } else {
+      await controller.chooseFiles();
+    }
   }
 
   Widget _buildResult(

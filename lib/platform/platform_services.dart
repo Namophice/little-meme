@@ -6,10 +6,8 @@ import 'android/android_platform_services.dart';
 import 'super_clipboard_writer.dart';
 import 'windows/windows_platform_services.dart';
 
-/// 平台差异收敛在这一层；剪贴板写入已落地（D-C04），分享/快捷面板仍在 M4。
+/// 平台差异收敛在这一层；剪贴板写入已落地（D-C04），系统分享仍在 M4。
 abstract interface class PlatformServices {
-  bool get supportsQuickPanel;
-
   bool get supportsSystemShare;
 
   /// 将图片写入系统剪贴板（原文件字节 + PNG 兜底，见 click-copy.md §3）。
@@ -23,9 +21,6 @@ abstract interface class PlatformServices {
 /// 一并落地剪贴板写入。
 final class LinuxPlatformServices implements PlatformServices {
   const LinuxPlatformServices();
-
-  @override
-  bool get supportsQuickPanel => false;
 
   @override
   bool get supportsSystemShare => false;
@@ -42,9 +37,6 @@ final class LinuxPlatformServices implements PlatformServices {
 
 final class UnsupportedPlatformServices implements PlatformServices {
   const UnsupportedPlatformServices();
-
-  @override
-  bool get supportsQuickPanel => false;
 
   @override
   bool get supportsSystemShare => false;

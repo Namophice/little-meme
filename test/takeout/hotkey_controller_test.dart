@@ -1,5 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:little_meme/app/shell/navigation_controller.dart';
+import 'package:little_meme/app/shell/navigation_destinations.dart';
 import 'package:little_meme/features/settings/application/settings_controller.dart';
 import 'package:little_meme/features/takeout/application/hotkey_controller.dart';
 import 'package:little_meme/platform/hotkey_service.dart';
@@ -135,16 +137,28 @@ void main() {
     });
   });
 
-  group('热键 → 面板联动（FR-M4-03）', () {
-    test('onPressed 触发面板 toggle', () async {
+  group('热键 → 唤起主窗 + 切表情库（FR-UX04）', () {
+    test('onPressed 切到表情库页并显示主窗', () async {
       final container = await createContainer();
       final windowMode = container.read(windowModeServiceProvider);
       await container.read(hotkeyControllerProvider.notifier).registerInitial();
 
+      // 先切到设置页，验证快捷键切回库页。
+      container
+          .read(navigationControllerProvider.notifier)
+          .select(AppSection.settings);
+
       hotkey.onPressed?.call();
       await Future<void>.delayed(Duration.zero);
-      expect(windowMode, isA<FakeWindowModeService>());
-      expect((windowMode as FakeWindowModeService).log, ['enterPanel']);
+
+      expect(
+        container.read(navigationControllerProvider),
+        AppSection.library,
+      );
+      expect(
+        (windowMode as FakeWindowModeService).log,
+        contains('showWindow'),
+      );
     });
   });
 }

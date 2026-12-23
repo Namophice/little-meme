@@ -311,22 +311,16 @@ abstract class AppLocalizations {
   /// **'重新选择'**
   String get importReselect;
 
-  /// No description provided for @importConfirmPath.
-  ///
-  /// In zh, this message translates to:
-  /// **'来源：{path}'**
-  String importConfirmPath(String path);
-
   /// No description provided for @importFileCount.
   ///
   /// In zh, this message translates to:
-  /// **'共 {count} 个文件'**
+  /// **'已选 {count} 个文件'**
   String importFileCount(int count);
 
   /// No description provided for @importTotalSize.
   ///
   /// In zh, this message translates to:
-  /// **'总计 {size}'**
+  /// **'总大小 {size}'**
   String importTotalSize(String size);
 
   /// No description provided for @importScanWarnings.
@@ -680,7 +674,7 @@ abstract class AppLocalizations {
   /// No description provided for @settingsShortcutCurrent.
   ///
   /// In zh, this message translates to:
-  /// **'唤起快捷面板'**
+  /// **'唤起主窗口'**
   String get settingsShortcutCurrent;
 
   /// No description provided for @settingsShortcutHint.
@@ -742,18 +736,6 @@ abstract class AppLocalizations {
   /// In zh, this message translates to:
   /// **'快捷键被占用，请更换'**
   String get settingsHotkeyConflict;
-
-  /// No description provided for @settingsCloseToTray.
-  ///
-  /// In zh, this message translates to:
-  /// **'关闭窗口时最小化到托盘'**
-  String get settingsCloseToTray;
-
-  /// No description provided for @settingsCloseToTrayHint.
-  ///
-  /// In zh, this message translates to:
-  /// **'关闭后仍在托盘运行，可从托盘菜单退出'**
-  String get settingsCloseToTrayHint;
 
   /// No description provided for @settingsData.
   ///
@@ -1486,12 +1468,6 @@ abstract class AppLocalizations {
   /// In zh, this message translates to:
   /// **'退出'**
   String get trayMenuExit;
-
-  /// No description provided for @panelEmpty.
-  ///
-  /// In zh, this message translates to:
-  /// **'没有匹配的表情'**
-  String get panelEmpty;
 
   /// No description provided for @memeActionShare.
   ///

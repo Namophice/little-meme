@@ -17,7 +17,6 @@ class _SharePlatformServices implements PlatformServices {
   final List<String> shared = [];
 
   @override
-  bool get supportsQuickPanel => true;
 
   @override
   bool get supportsSystemShare => true;

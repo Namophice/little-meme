@@ -14,7 +14,6 @@ import 'package:little_meme/core/storage/app_paths.dart';
 import 'package:little_meme/core/storage/storage_providers.dart';
 import 'package:little_meme/features/library/application/library_grid.dart';
 import 'package:little_meme/features/settings/application/settings_controller.dart';
-import 'package:little_meme/features/takeout/application/panel_controller.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:visibility_detector/visibility_detector.dart';
 
@@ -65,17 +64,6 @@ List<Override> standardAppOverrides(
     }),
   if (!useRealGrid)
     libraryResultCountProvider.overrideWithValue(AsyncData<int>(memeCount)),
-  if (!useRealGrid)
-    panelGridProvider.overrideWith((ref) {
-      final filter = ref.watch(
-        libraryFilterControllerProvider.select(
-          (state) => state.toMemeFilter(),
-        ),
-      );
-      return Stream.value(
-        PanelGridData(memes: gridMemes, hasMore: false, filter: filter),
-      );
-    }),
   startupTasksProvider.overrideWithValue(_NoopStartupTasks()),
   ...fontTestOverrides(),
   // M4 桌面服务在 widget 测试中一律走假件，不触达真实插件（FakeAsync 会挂起）。

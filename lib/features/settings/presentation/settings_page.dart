@@ -7,6 +7,7 @@ import 'package:prism_ui/prism_ui.dart';
 
 import '../../../app/app_info.dart';
 import '../../../app/fonts/font_app_providers.dart';
+import '../../../app/shell/empty_scaffold_bar.dart';
 import '../../../app/l10n/generated/app_localizations.dart';
 import '../../../core/db/sort.dart';
 import '../../../core/fonts/font_family_info.dart';
@@ -31,20 +32,24 @@ class SettingsPage extends ConsumerWidget {
     final paths = ref.watch(appPathsProvider);
 
     return PrismScaffold(
-      bar: ScaffoldBar(
-        isCompact: ViewScope.isMobileOf(context),
-        listenable: kAlwaysDismissedAnimation,
-        loading: const AlwaysStoppedAnimation<bool>(false),
-        builder: (context) => AppBar(title: Text(l10n.settingsTitle)),
-      ),
-      body: ListView(
+      // 视觉标题与顶部介绍移除（D-UX01）：零高度顶栏 + 页内 SafeArea 自管
+      // 顶部 inset，与标签管理页 D-TP01 同款；保留不可见语义标题（FR-UX01）。
+      bar: const EmptyScaffoldBar(),
+      body: SafeArea(
+        top: true,
+        left: false,
+        right: false,
+        bottom: false,
+        child: ListView(
         padding: const EdgeInsets.fromLTRB(24, 8, 24, 32),
         children: [
-          Text(
-            l10n.appTagline,
-            style: AppTextStyle.footnote.of(context),
+          Semantics(
+            key: const ValueKey('settings_page_heading'),
+            header: true,
+            namesRoute: true,
+            label: l10n.settingsTitle,
+            child: const SizedBox.shrink(),
           ),
-          const SizedBox(height: 24),
           _SettingsSection(
             title: l10n.settingsAppearance,
             children: [
@@ -125,14 +130,6 @@ class SettingsPage extends ConsumerWidget {
                   onChanged: controller.setAnimationPolicy,
                 ),
               ),
-              _SettingsRow(
-                title: l10n.settingsCloseToTray,
-                subtitle: l10n.settingsCloseToTrayHint,
-                trailing: Switch(
-                  value: settings.closeToTray,
-                  onChanged: controller.setCloseToTray,
-                ),
-              ),
             ],
           ),
           _SettingsSection(
@@ -181,6 +178,7 @@ class SettingsPage extends ConsumerWidget {
             ],
           ),
         ],
+        ),
       ),
     );
   }

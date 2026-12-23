@@ -5,20 +5,20 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../core/logging/app_logger.dart';
 import '../platform/hotkey_service.dart';
+import '../platform/single_instance_service.dart';
 import '../platform/tray_service.dart';
 import '../platform/window_mode_service.dart';
 import '../features/onboarding/presentation/onboarding_page.dart';
 import '../features/settings/application/settings_controller.dart';
 import '../features/takeout/application/hotkey_controller.dart';
 import '../features/takeout/application/window_mode_controller.dart';
-import '../features/takeout/presentation/panel_page.dart';
 import 'app_info.dart';
 import 'app_shell.dart';
 import 'l10n/generated/app_localizations.dart';
+import 'shell/navigation_controller.dart';
 
-/// 应用根壳：桌面服务（热键 / 托盘 / 关窗拦截）接线与内容编排。
+/// 应用根壳：桌面服务（热键 / 托盘 / 关窗拦截 / bounds 恢复）接线与内容编排。
 ///
-/// M4 面板形态（[WindowMode.panel]）的 UI 切换在面板落地时接入（T-M4-06）；
 /// 本壳负责生命周期：服务只在首帧后初始化一次（`initState` 不重复挂载）。
 class AppRoot extends ConsumerStatefulWidget {
   const AppRoot({super.key});
@@ -43,15 +43,28 @@ class _AppRootState extends ConsumerState<AppRoot> {
     _servicesStarted = true;
     final windowMode = ref.read(windowModeServiceProvider);
     if (windowMode.isSupported) {
-      // 关窗按 close_to_tray 分流；失焦仅面板形态响应（FR-M4-05 / R-M4-05）。
+      // 关窗固定进托盘（FR-UX06）；恢复上次窗口 bounds（FR-UX05）。
       windowMode.onCloseRequested = () => ref
           .read(windowModeControllerProvider.notifier)
           .handleCloseRequest();
-      windowMode.onBlur = () =>
-          ref.read(windowModeControllerProvider.notifier).onWindowBlur();
+      unawaited(
+        ref.read(windowModeControllerProvider.notifier).restoreInitialBounds(),
+      );
     }
     unawaited(_initHotkey());
     unawaited(_initTray());
+    _initSingleInstance();
+  }
+
+  /// 单实例唤起（FR-UX02）：已有实例收到二次启动通知 → 显示并切到表情库页。
+  void _initSingleInstance() {
+    final service = ref.read(singleInstanceServiceProvider);
+    service.onInvoked = () {
+      ref.read(navigationControllerProvider.notifier).showLibrary();
+      unawaited(
+        ref.read(windowModeControllerProvider.notifier).openMainWindow(),
+      );
+    };
   }
 
   Future<void> _initHotkey() async {
@@ -95,25 +108,8 @@ class _AppRootState extends ConsumerState<AppRoot> {
   @override
   Widget build(BuildContext context) {
     final settings = ref.watch(settingsControllerProvider);
-    final mode = ref.watch(
-      windowModeControllerProvider.select((state) => state.mode),
-    );
-    final content = settings.onboardingCompleted
+    return settings.onboardingCompleted
         ? const AppShell()
         : const OnboardingPage();
-    if (mode != WindowMode.panel) {
-      return content;
-    }
-    // D-M4-07 单窗口形态切换：面板形态下保留常规内容挂载（筛选 / 滚动
-    // 状态不丢），Offstage + TickerMode 隐藏并停掉库页快捷键与动图播放。
-    return Stack(
-      children: [
-        Offstage(
-          offstage: true,
-          child: TickerMode(enabled: false, child: content),
-        ),
-        const PanelPage(),
-      ],
-    );
   }
 }

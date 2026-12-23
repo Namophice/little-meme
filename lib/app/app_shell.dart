@@ -19,6 +19,7 @@ import 'l10n/generated/app_localizations.dart';
 import 'shell/app_dock.dart';
 import 'shell/empty_scaffold_bar.dart';
 import 'shell/grouped_sidebar.dart';
+import 'shell/navigation_controller.dart';
 import 'shell/navigation_destinations.dart';
 import 'startup_tasks.dart';
 
@@ -30,7 +31,6 @@ class AppShell extends ConsumerStatefulWidget {
 }
 
 class _AppShellState extends ConsumerState<AppShell> {
-  AppSection _section = AppSection.library;
   bool _startupStarted = false;
   AppLifecycleListener? _lifecycleListener;
 
@@ -75,26 +75,27 @@ class _AppShellState extends ConsumerState<AppShell> {
     final width = MediaQuery.sizeOf(context).width;
     final isMobile = width < 840;
     final isGrouped = width >= 1080;
+    final section = ref.watch(navigationControllerProvider);
     // 子页用 TickerMode 标记激活页：动图播放与快捷键据此判断（A-M3-03）。
     final body = IndexedStack(
-      index: _section.index,
+      index: section.index,
       children: [
         TickerMode(
-          enabled: _section == AppSection.library,
+          enabled: section == AppSection.library,
           child: const LibraryPage(),
         ),
         TickerMode(
-          enabled: _section == AppSection.tags,
+          enabled: section == AppSection.tags,
           child: const TagsPage(),
         ),
         TickerMode(
-          enabled: _section == AppSection.settings,
+          enabled: section == AppSection.settings,
           child: const SettingsPage(),
         ),
       ],
     );
     final selectedIndex = desktopNavigationItems.indexWhere(
-      (item) => item.section == _section,
+      (item) => item.section == section,
     );
     final multiSelectActive = ref.watch(
       librarySelectionControllerProvider.select((state) => state.isActive),
@@ -102,7 +103,7 @@ class _AppShellState extends ConsumerState<AppShell> {
 
     return PopScope(
       canPop: !isMobile ||
-          (_section == AppSection.library && !multiSelectActive),
+          (section == AppSection.library && !multiSelectActive),
       onPopInvokedWithResult: (didPop, result) {
         if (didPop || !isMobile) {
           return;
@@ -112,8 +113,10 @@ class _AppShellState extends ConsumerState<AppShell> {
           ref.read(librarySelectionControllerProvider.notifier).clear();
           return;
         }
-        if (_section != AppSection.library) {
-          setState(() => _section = AppSection.library);
+        if (section != AppSection.library) {
+          ref
+              .read(navigationControllerProvider.notifier)
+              .select(AppSection.library);
         }
       },
       child: PrismScaffold(
@@ -128,7 +131,7 @@ class _AppShellState extends ConsumerState<AppShell> {
                 children: [
                   if (isGrouped)
                     GroupedSidebar(
-                      selectedSection: _section,
+                      selectedSection: section,
                       onSelected: _handleDestination,
                     )
                   else if (!isMobile)
@@ -161,7 +164,7 @@ class _AppShellState extends ConsumerState<AppShell> {
           ],
         ),
         foot: isMobile
-            ? AppDock(selectedSection: _section, onSelected: _handleDestination)
+            ? AppDock(selectedSection: section, onSelected: _handleDestination)
             : null,
       ),
     );
@@ -173,10 +176,11 @@ class _AppShellState extends ConsumerState<AppShell> {
       unawaited(_handleImport());
       return;
     }
-    if (section != _section) {
+    final current = ref.read(navigationControllerProvider);
+    if (section != current) {
       // 离开库页退出多选（A-M3-03）；筛选 / 搜索 / 滚动位置保持。
       ref.read(librarySelectionControllerProvider.notifier).clear();
-      setState(() => _section = section);
+      ref.read(navigationControllerProvider.notifier).select(section);
     }
   }
 
@@ -185,7 +189,9 @@ class _AppShellState extends ConsumerState<AppShell> {
     if (!mounted || result != ImportWizardResult.viewLibrary) {
       return;
     }
-    setState(() => _section = AppSection.library);
+    ref
+        .read(navigationControllerProvider.notifier)
+        .select(AppSection.library);
     // 最新导入优先，保证刚入库的内容立即可见（AC-IM-08）。
     ref
         .read(libraryFilterControllerProvider.notifier)

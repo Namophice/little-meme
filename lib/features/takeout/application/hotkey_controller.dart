@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../app/shell/navigation_controller.dart';
 import '../../../platform/hotkey_service.dart';
 import '../../settings/application/settings_controller.dart';
 import '../../settings/domain/app_settings.dart';
@@ -36,11 +37,17 @@ final hotkeyControllerProvider =
 class HotkeyController extends Notifier<HotkeyState> {
   @override
   HotkeyState build() {
-    // 热键按下 → 面板 toggle（FR-M4-03）。
+    // 热键按下 → 唤起主窗 + 切表情库页（FR-UX04，取代 M4 面板 toggle）。
     ref.read(hotkeyServiceProvider).onPressed = () {
-      unawaited(ref.read(windowModeControllerProvider.notifier).togglePanel());
+      unawaited(_invokeHotkey());
     };
     return const HotkeyState();
+  }
+
+  /// 唤起编排：切到表情库页 + 显示并前置主窗（重复按下幂等，不隐藏）。
+  Future<void> _invokeHotkey() async {
+    ref.read(navigationControllerProvider.notifier).showLibrary();
+    await ref.read(windowModeControllerProvider.notifier).openMainWindow();
   }
 
   HotkeyService get _service => ref.read(hotkeyServiceProvider);

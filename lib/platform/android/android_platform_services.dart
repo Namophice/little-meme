@@ -14,9 +14,6 @@ final class AndroidPlatformServices implements PlatformServices {
   const AndroidPlatformServices();
 
   @override
-  bool get supportsQuickPanel => false;
-
-  @override
   bool get supportsSystemShare => true;
 
   @override
