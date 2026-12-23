@@ -88,7 +88,7 @@ jobs:
           if-no-files-found: error
 
   release:
-    name: Create GitHub Release
+    name: Attach artifacts to GitHub Release
     needs: [android, windows]
     runs-on: ubuntu-latest
     steps:
@@ -97,14 +97,13 @@ jobs:
           path: dist
           merge-multiple: true
 
-      - name: Create release and attach artifacts
+      - name: Upload artifacts to the existing release
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
         run: |
-          flags=(--title "$GITHUB_REF_NAME" --generate-notes)
-          # 形如 v0.1.0-rc.1 的预发布 tag 标记为 prerelease
-          case "$GITHUB_REF_NAME" in
-            *-*) flags+=(--prerelease) ;;
-          esac
-          gh release create "$GITHUB_REF_NAME" dist/* "${flags[@]}"
+          if ! gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1; then
+            echo "::error::找不到 Release $GITHUB_REF_NAME。本流程要求先创建 Release（由它的 tag 触发构建），不会自动创建。"
+            exit 1
+          fi
+          gh release upload "$GITHUB_REF_NAME" dist/* --clobber
