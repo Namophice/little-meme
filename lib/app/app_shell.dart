@@ -4,12 +4,10 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:prism_ui/prism_ui.dart';
 
-import '../core/db/sort.dart';
 import '../core/logging/app_logger.dart';
 import '../features/import/application/import_controller.dart';
 import '../features/import/domain/import_models.dart';
 import '../features/import/presentation/import_wizard.dart';
-import '../features/library/application/library_filter_controller.dart';
 import '../features/library/application/library_selection_controller.dart';
 import '../features/library/application/meme_playback_controller.dart';
 import '../features/library/presentation/library_page.dart';
@@ -185,17 +183,8 @@ class _AppShellState extends ConsumerState<AppShell> {
   }
 
   Future<void> _handleImport() async {
-    final result = await pickSourceAndShowWizard(context, ref);
-    if (!mounted || result != ImportWizardResult.viewLibrary) {
-      return;
-    }
-    ref
-        .read(navigationControllerProvider.notifier)
-        .select(AppSection.library);
-    // 最新导入优先，保证刚入库的内容立即可见（AC-IM-08）。
-    ref
-        .read(libraryFilterControllerProvider.notifier)
-        .setSort(MemeSort.newest);
+    // 导入结束后的切库 / 排序由 AppRoot 统一处理（D-UX13）。
+    await pickSourceAndShowWizard(context, ref);
   }
 
   /// 导入进行中显示细进度条，点击恢复向导（AC-IM-07）。

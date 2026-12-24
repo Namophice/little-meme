@@ -211,12 +211,13 @@ void main() {
         ),
         findsNWidgets(3),
       );
+      // 每瓦片两个手势探测器：瓦片点击 + 右下角收藏按钮（D-UX16 独立热区）。
       expect(
         find.descendant(
           of: find.byType(MemeGrid),
           matching: find.byType(GestureDetector),
         ),
-        findsNWidgets(3),
+        findsNWidgets(6),
       );
     });
   });

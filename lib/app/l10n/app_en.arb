@@ -111,11 +111,18 @@
   "importCancelConfirmTitle": "Cancel import?",
   "importCancelConfirmBody": "Imported files are kept; remaining files will not be imported.",
   "importBackground": "Continue in background",
-  "importResultTitle": "Import finished",
-  "importResultSummary": "{succeeded} imported · {skipped} skipped",
-  "@importResultSummary": {
+  "importToastImported": "Imported {count}",
+  "@importToastImported": {
     "placeholders": {
-      "succeeded": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "importToastImportedSkipped": "Imported {count}, skipped {skipped} duplicates",
+  "@importToastImportedSkipped": {
+    "placeholders": {
+      "count": {
         "type": "int"
       },
       "skipped": {
@@ -123,35 +130,41 @@
       }
     }
   },
-  "importResultFailedCount": "{count} failed",
-  "@importResultFailedCount": {
+  "importToastImportedFailed": "Imported {count}, {failed} failed",
+  "@importToastImportedFailed": {
     "placeholders": {
       "count": {
+        "type": "int"
+      },
+      "failed": {
         "type": "int"
       }
     }
   },
-  "importResultCanceled": "Canceled; completed items are kept.",
-  "importResultAborted": "Aborted: disk full or database write failure; completed items are kept.",
-  "importFailedDetails": "Failed details",
-  "importMoreFailures": "and {count} more failures not shown",
-  "@importMoreFailures": {
+  "importToastImportedSkippedFailed": "Imported {count}, skipped {skipped}, {failed} failed",
+  "@importToastImportedSkippedFailed": {
     "placeholders": {
       "count": {
+        "type": "int"
+      },
+      "skipped": {
+        "type": "int"
+      },
+      "failed": {
         "type": "int"
       }
     }
   },
-  "importRetryFailed": "Retry failed ({count})",
-  "@importRetryFailed": {
+  "importToastAllSkipped": "These memes are already in your library",
+  "importToastFailed": "Import failed: {failed} couldn't be imported",
+  "@importToastFailed": {
     "placeholders": {
-      "count": {
+      "failed": {
         "type": "int"
       }
     }
   },
-  "importViewLibrary": "View library",
-  "importDone": "Done",
+  "importToastCanceled": "Import canceled (imported items are kept)",
   "importErrorUnsupportedFormat": "Unsupported format",
   "importErrorCorruptedFile": "File is corrupted or cannot be decoded",
   "importErrorTooLarge": "Image too large, skipped",
@@ -181,6 +194,12 @@
   "settingsAppearance": "Appearance",
   "settingsTheme": "Theme",
   "settingsThemeColor": "Accent color",
+  "settingsPreviewTileSize": "Preview tile size",
+  "tileSizeExtraSmall": "Extra small",
+  "tileSizeSmall": "Small",
+  "tileSizeMedium": "Standard",
+  "tileSizeLarge": "Large",
+  "tileSizeExtraLarge": "Extra large",
   "themeColorWarmOrange": "Warm orange",
   "themeColorSakura": "Sakura pink",
   "themeColorBerry": "Berry red",
@@ -198,6 +217,12 @@
   "animationAutoplay": "Autoplay",
   "animationHover": "On hover",
   "animationStatic": "Static only",
+  "settingsLaunchAtLogin": "Launch at login",
+  "settingsLaunchAtLoginHint": "Start automatically at login; closing the window keeps it in the tray",
+  "settingsLaunchAtLoginFailed": "Failed to set launch at login, please retry",
+  "settingsOngoingNotification": "Keep in notification bar",
+  "settingsOngoingNotificationHint": "Keep an entry in the notification bar; tap to return to the library",
+  "settingsOngoingNotificationFailed": "Couldn't enable notifications; allow them in system settings",
   "settingsShortcut": "Shortcut",
   "settingsShortcutCurrent": "Show main window",
   "settingsShortcutHint": "Default Ctrl + Shift + M; press Record to change",
@@ -280,6 +305,7 @@
   "copyFileUnreadable": "Copy failed: file unreadable",
   "copyUnsupported": "Copying isn't supported on this platform",
   "copySemanticsHint": "Click to copy to clipboard",
+  "shareSemanticsHint": "Tap to share",
   "gridComingSoon": "The grid wall lands in M3",
   "uiBack": "Back",
   "uiCancel": "Cancel",

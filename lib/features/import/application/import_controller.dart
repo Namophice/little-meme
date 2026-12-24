@@ -167,26 +167,6 @@ class ImportController extends Notifier<ImportState> {
     _activeCancel?.cancel();
   }
 
-  /// 重试可重试的失败项；计数就地更新。
-  Future<void> retryFailed() async {
-    final result = state.result;
-    if (result == null ||
-        state.phase != ImportPhase.finished ||
-        result.retryableCount == 0) {
-      return;
-    }
-    final job = ref.read(importJobProvider);
-    final cancel = CancelToken();
-    _activeCancel = cancel;
-    state = state.copyWith(phase: ImportPhase.importing, progress: null);
-    final retried = await job.retryFailed(
-      cancel: cancel,
-      onProgress: (progress) =>
-          state = state.copyWith(progress: progress),
-    );
-    state = state.copyWith(phase: ImportPhase.finished, result: retried);
-  }
-
   /// 重置为初始状态；忙时忽略（关闭向导 = 最小化，不取消，D-P03）。
   void dismiss() {
     if (isBusy) {

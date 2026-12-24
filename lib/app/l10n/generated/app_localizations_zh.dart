@@ -164,42 +164,35 @@ class AppLocalizationsZh extends AppLocalizations {
   String get importBackground => '后台继续';
 
   @override
-  String get importResultTitle => '导入完成';
-
-  @override
-  String importResultSummary(int succeeded, int skipped) {
-    return '成功 $succeeded · 跳过 $skipped';
+  String importToastImported(int count) {
+    return '已导入 $count 张';
   }
 
   @override
-  String importResultFailedCount(int count) {
-    return '失败 $count 个';
+  String importToastImportedSkipped(int count, int skipped) {
+    return '已导入 $count 张，跳过 $skipped 张重复';
   }
 
   @override
-  String get importResultCanceled => '已取消，已完成项已保留。';
-
-  @override
-  String get importResultAborted => '已中止：磁盘空间不足或数据库写入失败，已完成项已保留。';
-
-  @override
-  String get importFailedDetails => '失败详情';
-
-  @override
-  String importMoreFailures(int count) {
-    return '还有 $count 个失败未展示';
+  String importToastImportedFailed(int count, int failed) {
+    return '已导入 $count 张，$failed 张未能导入';
   }
 
   @override
-  String importRetryFailed(int count) {
-    return '重试失败项（$count）';
+  String importToastImportedSkippedFailed(int count, int skipped, int failed) {
+    return '已导入 $count 张，跳过 $skipped 张，$failed 张失败';
   }
 
   @override
-  String get importViewLibrary => '查看表情库';
+  String get importToastAllSkipped => '这些表情已经在库里';
 
   @override
-  String get importDone => '完成';
+  String importToastFailed(int failed) {
+    return '导入失败：$failed 张未能导入';
+  }
+
+  @override
+  String get importToastCanceled => '已取消导入（已导入部分保留）';
 
   @override
   String get importErrorUnsupportedFormat => '不支持的格式';
@@ -270,6 +263,24 @@ class AppLocalizationsZh extends AppLocalizations {
   String get settingsThemeColor => '主题色';
 
   @override
+  String get settingsPreviewTileSize => '预览图片框尺寸';
+
+  @override
+  String get tileSizeExtraSmall => '特小';
+
+  @override
+  String get tileSizeSmall => '小';
+
+  @override
+  String get tileSizeMedium => '标准';
+
+  @override
+  String get tileSizeLarge => '大';
+
+  @override
+  String get tileSizeExtraLarge => '特大';
+
+  @override
   String get themeColorWarmOrange => '暖橙';
 
   @override
@@ -319,6 +330,24 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get animationStatic => '仅静态';
+
+  @override
+  String get settingsLaunchAtLogin => '开机自启动';
+
+  @override
+  String get settingsLaunchAtLoginHint => '开机后自动启动，关闭窗口后驻留托盘';
+
+  @override
+  String get settingsLaunchAtLoginFailed => '开机自启动设置失败，请重试';
+
+  @override
+  String get settingsOngoingNotification => '常驻通知栏';
+
+  @override
+  String get settingsOngoingNotificationHint => '在通知栏保留入口，点按回到表情库';
+
+  @override
+  String get settingsOngoingNotificationFailed => '无法开启通知，请在系统设置中允许通知';
 
   @override
   String get settingsShortcut => '快捷键';
@@ -546,6 +575,9 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get copySemanticsHint => '点击复制到剪贴板';
+
+  @override
+  String get shareSemanticsHint => '点按分享';
 
   @override
   String get gridComingSoon => '网格墙将在 M3 里程碑接入';

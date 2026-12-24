@@ -55,6 +55,9 @@ Future<_RecordingPlatformServices> _pumpWithFake(
   WidgetTester tester,
   _RecordingPlatformServices fake,
 ) async {
+  // 复制为桌面端点按行为（FR-UX15）；固定桌面平台覆盖默认的 Android 宿主。
+  debugDefaultTargetPlatformOverride = TargetPlatform.windows;
+  addTearDown(() => debugDefaultTargetPlatformOverride = null);
   await pumpPrismApp(
     tester,
     viewSize: const Size(1400, 900),

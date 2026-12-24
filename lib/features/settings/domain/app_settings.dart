@@ -9,6 +9,37 @@ enum AppThemeMode { system, light, dark }
 
 enum AnimationPolicy { autoplay, hover, staticOnly }
 
+/// 预览图片框尺寸档位（FR-UX19 / D-UX18）：五档单选，只改瓦片边长，
+/// 圆角 / 描边 / 棋盘格 / 斜线框 / cover 均不随档位变化。
+enum PreviewTileSize {
+  extraSmall(96, 'xs'),
+  small(128, 's'),
+  medium(160, 'm'),
+  large(208, 'l'),
+  extraLarge(264, 'xl');
+
+  const PreviewTileSize(this.extent, this.storageKey);
+
+  /// 目标瓦片边长（逻辑 px）。
+  final double extent;
+
+  /// 持久化键值（`settings.preview_tile_size`）。
+  final String storageKey;
+
+  /// 默认档位（标准，与升级前实现尺寸一致，D-UX18）。
+  static const defaultSize = medium;
+
+  /// 解析持久化值；缺键 / 非法值回退标准（D-UX20）。
+  static PreviewTileSize parse(String? key) {
+    for (final size in values) {
+      if (size.storageKey == key) {
+        return size;
+      }
+    }
+    return defaultSize;
+  }
+}
+
 /// 解析界面语言（FR-F02 默认语言取值优先级）：
 /// 用户已保存的语言 > 系统语言（仅接受 zh/en）> 回退语言。
 String resolveLocaleCode({
@@ -56,6 +87,9 @@ class AppSettings {
     this.fontLanguage,
     this.fontSelectedAt,
     this.typographyCompleted = false,
+    this.previewTileSize = PreviewTileSize.defaultSize,
+    this.launchAtLogin = false,
+    this.ongoingNotification = true,
     HotkeyCombo? hotkeyCombo,
   }) : hotkeyCombo = hotkeyCombo ?? defaultHotkeyCombo;
 
@@ -86,6 +120,16 @@ class AppSettings {
   /// 是否完成过“语言与字体”步骤（与 `onboarding.completed` 分开，D-F14）。
   final bool typographyCompleted;
 
+  /// 预览图片框尺寸档位（FR-UX19；持久化 `settings.preview_tile_size`）。
+  final PreviewTileSize previewTileSize;
+
+  /// 是否开机自启动（FR-UX22；持久化 `settings.launch_at_login`，默认关）。
+  final bool launchAtLogin;
+
+  /// Android 常驻通知栏开关（FR-UX24；持久化 `settings.ongoing_notification`，
+  /// 默认开，A-UX22；非 Android 平台不生效）。
+  final bool ongoingNotification;
+
   /// 全局快捷键组合（FR-M4-02；持久化 `settings.hotkey_combo`）。
   final HotkeyCombo hotkeyCombo;
 
@@ -113,6 +157,9 @@ class AppSettings {
     Object? fontLanguage = _unset,
     Object? fontSelectedAt = _unset,
     bool? typographyCompleted,
+    PreviewTileSize? previewTileSize,
+    bool? launchAtLogin,
+    bool? ongoingNotification,
     HotkeyCombo? hotkeyCombo,
   }) {
     return AppSettings(
@@ -137,6 +184,9 @@ class AppSettings {
           ? this.fontSelectedAt
           : fontSelectedAt as int?,
       typographyCompleted: typographyCompleted ?? this.typographyCompleted,
+      previewTileSize: previewTileSize ?? this.previewTileSize,
+      launchAtLogin: launchAtLogin ?? this.launchAtLogin,
+      ongoingNotification: ongoingNotification ?? this.ongoingNotification,
       hotkeyCombo: hotkeyCombo ?? this.hotkeyCombo,
     );
   }

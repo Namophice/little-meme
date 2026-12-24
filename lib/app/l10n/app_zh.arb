@@ -111,11 +111,18 @@
   "importCancelConfirmTitle": "取消导入？",
   "importCancelConfirmBody": "已导入的文件会保留，剩余文件将不再导入。",
   "importBackground": "后台继续",
-  "importResultTitle": "导入完成",
-  "importResultSummary": "成功 {succeeded} · 跳过 {skipped}",
-  "@importResultSummary": {
+  "importToastImported": "已导入 {count} 张",
+  "@importToastImported": {
     "placeholders": {
-      "succeeded": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "importToastImportedSkipped": "已导入 {count} 张，跳过 {skipped} 张重复",
+  "@importToastImportedSkipped": {
+    "placeholders": {
+      "count": {
         "type": "int"
       },
       "skipped": {
@@ -123,35 +130,41 @@
       }
     }
   },
-  "importResultFailedCount": "失败 {count} 个",
-  "@importResultFailedCount": {
+  "importToastImportedFailed": "已导入 {count} 张，{failed} 张未能导入",
+  "@importToastImportedFailed": {
     "placeholders": {
       "count": {
+        "type": "int"
+      },
+      "failed": {
         "type": "int"
       }
     }
   },
-  "importResultCanceled": "已取消，已完成项已保留。",
-  "importResultAborted": "已中止：磁盘空间不足或数据库写入失败，已完成项已保留。",
-  "importFailedDetails": "失败详情",
-  "importMoreFailures": "还有 {count} 个失败未展示",
-  "@importMoreFailures": {
+  "importToastImportedSkippedFailed": "已导入 {count} 张，跳过 {skipped} 张，{failed} 张失败",
+  "@importToastImportedSkippedFailed": {
     "placeholders": {
       "count": {
+        "type": "int"
+      },
+      "skipped": {
+        "type": "int"
+      },
+      "failed": {
         "type": "int"
       }
     }
   },
-  "importRetryFailed": "重试失败项（{count}）",
-  "@importRetryFailed": {
+  "importToastAllSkipped": "这些表情已经在库里",
+  "importToastFailed": "导入失败：{failed} 张未能导入",
+  "@importToastFailed": {
     "placeholders": {
-      "count": {
+      "failed": {
         "type": "int"
       }
     }
   },
-  "importViewLibrary": "查看表情库",
-  "importDone": "完成",
+  "importToastCanceled": "已取消导入（已导入部分保留）",
   "importErrorUnsupportedFormat": "不支持的格式",
   "importErrorCorruptedFile": "文件损坏或无法解码",
   "importErrorTooLarge": "图片过大，已跳过",
@@ -181,6 +194,12 @@
   "settingsAppearance": "外观",
   "settingsTheme": "主题",
   "settingsThemeColor": "主题色",
+  "settingsPreviewTileSize": "预览图片框尺寸",
+  "tileSizeExtraSmall": "特小",
+  "tileSizeSmall": "小",
+  "tileSizeMedium": "标准",
+  "tileSizeLarge": "大",
+  "tileSizeExtraLarge": "特大",
   "themeColorWarmOrange": "暖橙",
   "themeColorSakura": "樱粉",
   "themeColorBerry": "莓红",
@@ -198,6 +217,12 @@
   "animationAutoplay": "可见即播",
   "animationHover": "悬停播放",
   "animationStatic": "仅静态",
+  "settingsLaunchAtLogin": "开机自启动",
+  "settingsLaunchAtLoginHint": "开机后自动启动，关闭窗口后驻留托盘",
+  "settingsLaunchAtLoginFailed": "开机自启动设置失败，请重试",
+  "settingsOngoingNotification": "常驻通知栏",
+  "settingsOngoingNotificationHint": "在通知栏保留入口，点按回到表情库",
+  "settingsOngoingNotificationFailed": "无法开启通知，请在系统设置中允许通知",
   "settingsShortcut": "快捷键",
   "settingsShortcutCurrent": "唤起主窗口",
   "settingsShortcutHint": "默认 Ctrl + Shift + M，可录制修改",
@@ -280,6 +305,7 @@
   "copyFileUnreadable": "复制失败：文件不可读",
   "copyUnsupported": "此平台暂不支持复制",
   "copySemanticsHint": "点击复制到剪贴板",
+  "shareSemanticsHint": "点按分享",
   "gridComingSoon": "网格墙将在 M3 里程碑接入",
   "uiBack": "返回",
   "uiCancel": "取消",

@@ -4,7 +4,6 @@ import 'package:little_meme/features/import/application/import_controller.dart';
 import 'package:little_meme/features/import/domain/import_models.dart';
 import 'package:little_meme/features/import/domain/import_source.dart';
 import 'package:little_meme/features/import/presentation/import_progress_view.dart';
-import 'package:little_meme/features/import/presentation/import_result_view.dart';
 import 'package:little_meme/features/import/presentation/import_wizard.dart';
 import 'package:little_meme/platform/file_picker_service.dart';
 import 'package:prism_ui/prism_ui.dart' show FilledButton, OutlinedButton, PrismScaffold;
@@ -18,7 +17,6 @@ class FakeImportController extends ImportController {
   final ImportState initial;
   bool startCalled = false;
   bool cancelCalled = false;
-  bool retryCalled = false;
   bool dismissCalled = false;
   bool chooseFolderCalled = false;
   bool chooseFilesCalled = false;
@@ -47,11 +45,6 @@ class FakeImportController extends ImportController {
   @override
   void cancel() {
     cancelCalled = true;
-  }
-
-  @override
-  Future<void> retryFailed() async {
-    retryCalled = true;
   }
 
   @override
@@ -106,7 +99,7 @@ BuildContext _viewContext(WidgetTester tester) =>
     tester.element(find.byType(PrismScaffold).first);
 
 void main() {
-  testWidgets('确认页展示扫描结果，点开始进入结果页', (tester) async {
+  testWidgets('确认页展示扫描结果，点开始自动关闭向导（D-UX13）', (tester) async {
     await pumpWithState(
       tester,
       const ImportState(
@@ -115,7 +108,8 @@ void main() {
         scan: _scan,
       ),
     );
-    showImportWizard(_viewContext(tester));
+    ImportWizardResult? captured;
+    showImportWizard(_viewContext(tester)).then((result) => captured = result);
     await tester.pumpAndSettle();
 
     expect(find.text('已选 1 个文件'), findsOneWidget);
@@ -125,7 +119,9 @@ void main() {
 
     await tester.tap(find.text('开始导入'));
     await tester.pumpAndSettle();
-    expect(find.byType(ImportResultView), findsOneWidget);
+    // 导入结束不再渲染结果页，弹层自动关闭并返回 done。
+    expect(captured, ImportWizardResult.done);
+    expect(find.byType(ImportWizardView), findsNothing);
   });
 
   testWidgets('「重新选择」目录流程重新打开目录选择器（D-UX10）', (tester) async {
@@ -164,82 +160,6 @@ void main() {
 
     expect(fake.chooseFilesCalled, isTrue);
     expect(fake.chooseFolderCalled, isFalse);
-  });
-
-  testWidgets('结果页展示汇总并可重试失败项', (tester) async {
-    const state = ImportState(
-      phase: ImportPhase.finished,
-      result: ImportResult(
-        status: ImportStatus.completed,
-        total: 3,
-        succeeded: 1,
-        skipped: 1,
-        failures: [
-          ImportFailure(
-            sourcePath: '/src/x.png',
-            displayName: 'x.png',
-            code: ImportFailureCode.permissionDenied,
-          ),
-        ],
-      ),
-    );
-    final fake = await pumpWithState(tester, state);
-    showImportWizard(_viewContext(tester));
-    await tester.pumpAndSettle();
-
-    expect(find.text('成功 1 · 跳过 1'), findsOneWidget);
-    expect(find.text('失败 1 个'), findsOneWidget);
-    expect(find.text('x.png'), findsOneWidget);
-    expect(find.text('没有读取权限'), findsOneWidget);
-    expect(find.text('重试失败项（1）'), findsOneWidget);
-
-    await tester.tap(find.text('重试失败项（1）'));
-    await tester.pumpAndSettle();
-    expect(fake.retryCalled, isTrue);
-  });
-
-  testWidgets('结果页「完成」触发 dismiss 并关闭弹层', (tester) async {
-    const state = ImportState(
-      phase: ImportPhase.finished,
-      result: ImportResult(
-        status: ImportStatus.completed,
-        total: 1,
-        succeeded: 1,
-        skipped: 0,
-        failures: [],
-      ),
-    );
-    final fake = await pumpWithState(tester, state);
-    ImportWizardResult? captured;
-    showImportWizard(_viewContext(tester)).then((result) => captured = result);
-    await tester.pumpAndSettle();
-
-    await tester.tap(find.text('完成'));
-    await tester.pumpAndSettle();
-    expect(fake.dismissCalled, isTrue);
-    expect(captured, ImportWizardResult.done);
-    expect(find.byType(ImportResultView), findsNothing);
-  });
-
-  testWidgets('结果页「查看表情库」返回 viewLibrary', (tester) async {
-    const state = ImportState(
-      phase: ImportPhase.finished,
-      result: ImportResult(
-        status: ImportStatus.completed,
-        total: 1,
-        succeeded: 1,
-        skipped: 0,
-        failures: [],
-      ),
-    );
-    await pumpWithState(tester, state);
-    ImportWizardResult? captured;
-    showImportWizard(_viewContext(tester)).then((result) => captured = result);
-    await tester.pumpAndSettle();
-
-    await tester.tap(find.text('查看表情库'));
-    await tester.pumpAndSettle();
-    expect(captured, ImportWizardResult.viewLibrary);
   });
 
   testWidgets('导入中显示进度；取消需确认；后台继续最小化', (tester) async {

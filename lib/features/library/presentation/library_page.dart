@@ -108,26 +108,13 @@ class _LibraryPageState extends ConsumerState<LibraryPage> {
   }
 
   Future<void> _handleImport() async {
-    final result = await pickSourceAndShowWizard(context, ref);
-    if (!mounted || result != ImportWizardResult.viewLibrary) {
-      return;
-    }
-    // 最新导入优先，保证刚入库的内容立即可见（AC-IM-08）。
-    ref
-        .read(libraryFilterControllerProvider.notifier)
-        .setSort(MemeSort.newest);
+    // 导入结束后的切库 / 排序由 AppRoot 统一处理（D-UX13）。
+    await pickSourceAndShowWizard(context, ref);
   }
 
   /// 空库空态「从目录导入」（仅桌面，interaction-refine §2.1）。
   Future<void> _handleImportFromFolder() async {
-    final result = await pickFolderAndShowWizard(context, ref);
-    if (!mounted || result != ImportWizardResult.viewLibrary) {
-      return;
-    }
-    // 最新导入优先，保证刚入库的内容立即可见（AC-IM-08）。
-    ref
-        .read(libraryFilterControllerProvider.notifier)
-        .setSort(MemeSort.newest);
+    await pickFolderAndShowWizard(context, ref);
   }
 
   /// 滚动近底自动加载下一页（§2.2，距底约 320 px）。

@@ -39,7 +39,6 @@ class _FakeJob extends ImportJob {
 
   final Future<ImportResult> Function(ImportScanResult scan)? onRun;
   int runCalls = 0;
-  int retryCalls = 0;
 
   @override
   Future<ImportResult> run(
@@ -67,23 +66,6 @@ class _FakeJob extends ImportJob {
             failures: const [],
           ),
         );
-  }
-
-  @override
-  Future<ImportResult> retryFailed({
-    required CancelToken cancel,
-    void Function(ImportProgress progress)? onProgress,
-  }) {
-    retryCalls += 1;
-    return Future.value(
-      const ImportResult(
-        status: ImportStatus.completed,
-        total: 1,
-        succeeded: 1,
-        skipped: 0,
-        failures: [],
-      ),
-    );
   }
 }
 
@@ -258,22 +240,12 @@ void main() {
     final c = localContainer.read(importControllerProvider.notifier);
     await c.chooseFolder();
     await c.start();
-    await c.retryFailed();
 
-    expect(failingJob.retryCalls, 1);
+    expect(failingJob.runCalls, 1);
     expect(
       localContainer.read(importControllerProvider).phase,
       ImportPhase.finished,
     );
-  });
-
-  test('无失败项时 retryFailed 不执行', () async {
-    picker.directory = root.path;
-    final c = controller();
-    await c.chooseFolder();
-    await c.start();
-    await c.retryFailed();
-    expect(job.retryCalls, 0);
   });
 
   test('dismiss 回到 idle；忙时 dismiss 无效', () async {

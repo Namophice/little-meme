@@ -81,17 +81,17 @@ class _OnboardingPageState extends ConsumerState<OnboardingPage> {
   /// 引导第 3 步「选择文件导入」：直连系统多选文件选择器
   /// （interaction-refine §2.1），不改变引导翻页流程。
   Future<void> _handleImportFiles() async {
-    _finishIfViewLibrary(await pickSourceAndShowWizard(context, ref));
+    _finishIfDone(await pickSourceAndShowWizard(context, ref));
   }
 
   /// 引导第 3 步「从目录导入」（仅桌面）：直连系统目录选择器。
   Future<void> _handleImportFolder() async {
-    _finishIfViewLibrary(await pickFolderAndShowWizard(context, ref));
+    _finishIfDone(await pickFolderAndShowWizard(context, ref));
   }
 
-  /// 导入完成选择「查看库」时结束引导进入主界面。
-  void _finishIfViewLibrary(ImportWizardResult? result) {
-    if (result == ImportWizardResult.viewLibrary) {
+  /// 导入结束（自动关闭返回 done）时结束引导进入主界面（D-UX13）。
+  void _finishIfDone(ImportWizardResult? result) {
+    if (result == ImportWizardResult.done) {
       _finish();
     }
   }

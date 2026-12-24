@@ -4,7 +4,15 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../core/logging/app_logger.dart';
+import '../core/db/sort.dart';
+import '../features/common/widgets/banner_feedback.dart';
+import '../features/import/application/import_controller.dart';
+import '../features/import/domain/import_models.dart';
+import '../features/import/presentation/import_wizard.dart';
+import '../features/library/application/library_filter_controller.dart';
+import '../platform/autostart_service.dart';
 import '../platform/hotkey_service.dart';
+import '../platform/notification_service.dart';
 import '../platform/single_instance_service.dart';
 import '../platform/tray_service.dart';
 import '../platform/window_mode_service.dart';
@@ -53,7 +61,44 @@ class _AppRootState extends ConsumerState<AppRoot> {
     }
     unawaited(_initHotkey());
     unawaited(_initTray());
+    unawaited(_syncAutostart());
+    unawaited(_syncOngoingNotification());
     _initSingleInstance();
+  }
+
+  /// Android 常驻通知启动同步（FR-UX24 / D-UX22）：开关为开时确保前台服务与
+  /// ongoing 通知常驻；权限被拒 / 启动失败时偏好回退为关（设置页可再次开启）。
+  Future<void> _syncOngoingNotification() async {
+    final service = ref.read(notificationServiceProvider);
+    if (!service.isSupported) {
+      return;
+    }
+    final settings = ref.read(settingsControllerProvider);
+    if (!settings.ongoingNotification) {
+      return;
+    }
+    final ok = await service.sync(true);
+    if (!ok) {
+      AppLogger.warning('常驻通知启动失败，开关回退为关闭。');
+      ref.read(settingsControllerProvider.notifier).markOngoingNotificationOff();
+    }
+  }
+
+  /// 开机自启动启动项同步（FR-UX23）：偏好为开时按当前可执行路径重写，
+  /// 覆盖便携版移动目录后的路径漂移；关闭则无动作。
+  Future<void> _syncAutostart() async {
+    final service = ref.read(autostartServiceProvider);
+    if (!service.isSupported) {
+      return;
+    }
+    final settings = ref.read(settingsControllerProvider);
+    if (!settings.launchAtLogin) {
+      return;
+    }
+    final ok = await service.setEnabled(true);
+    if (!ok) {
+      AppLogger.warning('开机自启动项重写失败，保留当前状态。');
+    }
   }
 
   /// 单实例唤起（FR-UX02）：已有实例收到二次启动通知 → 显示并切到表情库页。
@@ -108,8 +153,36 @@ class _AppRootState extends ConsumerState<AppRoot> {
   @override
   Widget build(BuildContext context) {
     final settings = ref.watch(settingsControllerProvider);
+
+    // 导入结束统一处理（D-UX13）：Toast + 复位 + 切回库页最新优先。放在
+    // 始终挂载的 AppRoot（而非 AppShell），覆盖引导期导入与最小化到进度条的
+    // 场景。
+    ref.listen(importControllerProvider, (previous, next) {
+      if (next.phase == ImportPhase.finished) {
+        _handleImportFinished(next.result);
+      }
+    });
+
     return settings.onboardingCompleted
         ? const AppShell()
         : const OnboardingPage();
+  }
+
+  /// 导入结束：发一条 Toast，失败明细只写日志，复位控制器并切回库页
+  /// （最新导入优先，AC-IM-08）。
+  void _handleImportFinished(ImportResult? result) {
+    final toast = importResultToast(AppLocalizations.of(context), result);
+    if (toast != null) {
+      showAppBanner(context, toast.text, toast.level);
+    }
+    // 失败明细只进日志（D-UX13）：文件名 + 错误码，不提供界面入口。
+    for (final failure in result?.failures ?? const <ImportFailure>[]) {
+      AppLogger.warning('导入失败：${failure.displayName}（${failure.code.name}）');
+    }
+    ref.read(importControllerProvider.notifier).dismiss();
+    ref.read(navigationControllerProvider.notifier).showLibrary();
+    ref
+        .read(libraryFilterControllerProvider.notifier)
+        .setSort(MemeSort.newest);
   }
 }

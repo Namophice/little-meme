@@ -18,6 +18,7 @@ import '../../../platform/platform_services.dart';
 import '../../common/widgets/banner_feedback.dart';
 import '../../common/widgets/checkerboard.dart';
 import '../../common/widgets/delete_confirm_dialog.dart';
+import '../../common/widgets/diagonal_stripes.dart';
 import '../../common/widgets/outlined_shape.dart';
 import '../../common/widgets/tag_picker_panel.dart';
 import '../../settings/application/settings_controller.dart';
@@ -27,8 +28,8 @@ import '../application/library_selection_controller.dart';
 import '../application/meme_actions.dart';
 import '../application/meme_playback_controller.dart';
 
-/// 表情网格（D-P07 回退链 + M3 多选 / 角标 / 悬停条 / 动图播放 / 分页 footer）。
-class MemeGrid extends StatelessWidget {
+/// 表情网格（D-P07 回退链 + M3 多选 / 角标 / 动图播放 / 分页 footer）。
+class MemeGrid extends ConsumerWidget {
   const MemeGrid({
     super.key,
     required this.memes,
@@ -39,7 +40,6 @@ class MemeGrid extends StatelessWidget {
   /// 瓦片圆角：与 `_MemeTile` 的裁剪和描边保持一致（D-L05）。
   static const double tileRadius = 12;
 
-  static const double maxCrossAxisExtent = 160;
   static const double spacing = 12;
 
   /// 底部 48 = 计数行高 20 + 右下计数偏移 12–16 + 12 间距，保证计数不压瓦片。
@@ -54,17 +54,21 @@ class MemeGrid extends StatelessWidget {
   final Widget? footer;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     // 描边令牌逐网格计算一次，避免逐瓦片重复派生（D-L05）。
     final outlineColor = AppTokens.tileOutline(Theme.of(context).colorScheme);
+    // 预览图片框尺寸档位（FR-UX19 / D-UX19）：瓦片边长按档位取值。
+    final tileExtent = ref.watch(
+      settingsControllerProvider.select((settings) => settings.previewTileSize.extent),
+    );
     return CustomScrollView(
       controller: scrollController,
       slivers: [
         SliverPadding(
           padding: padding,
           sliver: SliverGrid(
-            gridDelegate: const SliverGridDelegateWithMaxCrossAxisExtent(
-              maxCrossAxisExtent: maxCrossAxisExtent,
+            gridDelegate: SliverGridDelegateWithMaxCrossAxisExtent(
+              maxCrossAxisExtent: tileExtent,
               mainAxisSpacing: spacing,
               crossAxisSpacing: spacing,
             ),
@@ -75,6 +79,7 @@ class MemeGrid extends StatelessWidget {
                   key: ValueKey('meme_tile_${meme.id}'),
                   meme: meme,
                   outlineColor: outlineColor,
+                  tileExtent: tileExtent,
                 );
               },
               childCount: memes.length,
@@ -88,12 +93,20 @@ class MemeGrid extends StatelessWidget {
 }
 
 class _MemeTile extends ConsumerStatefulWidget {
-  const _MemeTile({super.key, required this.meme, required this.outlineColor});
+  const _MemeTile({
+    super.key,
+    required this.meme,
+    required this.outlineColor,
+    required this.tileExtent,
+  });
 
   final Meme meme;
 
   /// 与画布可区分的低强调描边色，全网格统一（D-L05）。
   final Color outlineColor;
+
+  /// 当前档位瓦片边长（逻辑 px），供动图原图解码上限计算（FR-UX19）。
+  final double tileExtent;
 
   @override
   ConsumerState<_MemeTile> createState() => _MemeTileState();
@@ -103,7 +116,10 @@ class _MemeTileState extends ConsumerState<_MemeTile> {
   /// 复制进行中的守卫：快速连点不排队，直接忽略（click-copy.md §2.1）。
   bool _copying = false;
 
-  /// 桌面悬停状态（悬停快捷条 / 悬停播放）。
+  /// 分享进行中的守卫：快速连点不排队（FR-UX15，沿用 shareImage 单次调用）。
+  bool _sharing = false;
+
+  /// 桌面悬停状态（悬停播放）。
   bool _hovered = false;
 
   Meme get meme => widget.meme;
@@ -153,7 +169,9 @@ class _MemeTileState extends ConsumerState<_MemeTile> {
         selected: selected,
         hint: multiSelectActive
             ? l10n.memeSelectedSemantics
-            : l10n.copySemanticsHint,
+            : _isDesktopInput
+            ? l10n.copySemanticsHint
+            : l10n.shareSemanticsHint,
         child: GestureDetector(
           behavior: HitTestBehavior.opaque,
           onTap: _handleTap,
@@ -168,27 +186,29 @@ class _MemeTileState extends ConsumerState<_MemeTile> {
             child: Stack(
               fit: StackFit.expand,
               children: [
+                // 斜线纹底（D-UX17）：图片框语义，垫在最底层。
+                const DiagonalStripes(),
                 // 透明图棋盘格垫底（D-UX07）；不透明图完全覆盖、占位亦覆盖。
                 const Checkerboard(),
                 _buildImage(context, playing),
-                if (meme.isAnimated || meme.favoritedAt != null)
+                // 右上角动图 `GIF` 角标（★ 收藏角标已由右下角按钮取代，D-UX16）。
+                if (meme.isAnimated)
                   Positioned(
                     top: 6,
                     right: 6,
-                    child: _buildBadges(context, l10n),
+                    child: _buildBadges(l10n),
                   ),
+                // 右下角五角星收藏按钮（D-UX16）：回显收藏态，独立热区不冒泡。
+                Positioned(
+                  right: 4,
+                  bottom: 4,
+                  child: _buildFavoriteButton(context, l10n),
+                ),
                 if (multiSelectActive || (_hovered && _isDesktopInput))
                   Positioned(
                     top: -8,
                     left: -8,
                     child: _buildCheckbox(context, selected),
-                  ),
-                if (_isDesktopInput && _hovered && !multiSelectActive)
-                  Positioned(
-                    left: 0,
-                    right: 0,
-                    bottom: 0,
-                    child: _buildHoverBar(context, l10n),
                   ),
               ],
             ),
@@ -284,49 +304,31 @@ class _MemeTileState extends ConsumerState<_MemeTile> {
   /// 动图原图解码上限：瓦片显示尺寸 × DPR，封顶 1024 px（§2.7）。
   int _decodeCap(BuildContext context) {
     final dpr = MediaQuery.devicePixelRatioOf(context);
-    return (MemeGrid.maxCrossAxisExtent * dpr).round().clamp(64, 1024);
+    return (widget.tileExtent * dpr).round().clamp(64, 1024);
   }
 
-  /// 角标：动图 `GIF` 胶囊 + 收藏 `★`，并列右上（§2.10）。
-  Widget _buildBadges(BuildContext context, AppLocalizations l10n) {
-    final favorited = meme.favoritedAt != null;
+  /// 角标：动图 `GIF` 胶囊，右上（§2.10；★ 收藏角标由右下角按钮取代，D-UX16）。
+  Widget _buildBadges(AppLocalizations l10n) {
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: [
-        if (meme.isAnimated)
-          Semantics(
-            label: l10n.memeBadgeAnimated,
-            child: ExcludeSemantics(
-              child: _badgeCapsule(
-                const Text(
-                  'GIF',
-                  style: TextStyle(
-                    fontSize: 10,
-                    height: 1.3,
-                    fontWeight: FontWeight.w700,
-                    color: Color(0xFFFFFFFF),
-                    letterSpacing: 0.5,
-                  ),
+        Semantics(
+          label: l10n.memeBadgeAnimated,
+          child: ExcludeSemantics(
+            child: _badgeCapsule(
+              const Text(
+                'GIF',
+                style: TextStyle(
+                  fontSize: 10,
+                  height: 1.3,
+                  fontWeight: FontWeight.w700,
+                  color: Color(0xFFFFFFFF),
+                  letterSpacing: 0.5,
                 ),
               ),
             ),
           ),
-        if (favorited)
-          Semantics(
-            label: l10n.memeBadgeFavorite,
-            child: ExcludeSemantics(
-              child: Padding(
-                padding: EdgeInsets.only(left: meme.isAnimated ? 4 : 0),
-                child: _badgeCapsule(
-                  const GlyphIcon(
-                    appStarGlyph,
-                    size: 12,
-                    color: Color(0xFFFFC84A),
-                  ),
-                ),
-              ),
-            ),
-          ),
+        ),
       ],
     );
   }
@@ -350,38 +352,34 @@ class _MemeTileState extends ConsumerState<_MemeTile> {
     );
   }
 
-  /// 桌面悬停快捷条（§2.10）：复制 + 收藏切换；按钮吸收点击不触发瓦片单击。
-  Widget _buildHoverBar(BuildContext context, AppLocalizations l10n) {
+  /// 右下角五角星收藏按钮（D-UX16）：回显收藏态（实心 + 主题色 / 空心描边），
+  /// 独立热区（≥ 28 dp）吸收点击不触发瓦片复制 / 分享。
+  Widget _buildFavoriteButton(BuildContext context, AppLocalizations l10n) {
     final scheme = Theme.of(context).colorScheme;
     final favorited = meme.favoritedAt != null;
-    return Container(
-      decoration: BoxDecoration(
-        color: scheme.surfaceContainerHighest.withValues(alpha: 0.85),
-        borderRadius: const BorderRadius.vertical(
-          bottom: Radius.circular(MemeGrid.tileRadius),
-        ),
-      ),
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          IconButton(
-            icon: const GlyphIcon(Glyphs.copy),
-            iconSize: 16,
-            tooltip: l10n.memeActionCopy,
-            onPressed: () => unawaited(_copyOriginalImage()),
+    return Semantics(
+      button: true,
+      selected: favorited,
+      label: favorited ? l10n.memeActionUnfavorite : l10n.memeActionFavorite,
+      child: GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onTap: () => unawaited(_toggleFavorite()),
+        child: Container(
+          width: 28,
+          height: 28,
+          decoration: const BoxDecoration(
+            color: Color(0x8C000000),
+            shape: BoxShape.circle,
           ),
-          IconButton(
-            icon: GlyphIcon(
+          child: Center(
+            child: GlyphIcon(
               appStarGlyph,
-              color: favorited ? scheme.primary : null,
+              size: 16,
+              fill: favorited ? 1 : 0,
+              color: favorited ? scheme.primary : const Color(0xFFFFFFFF),
             ),
-            iconSize: 16,
-            tooltip: favorited
-                ? l10n.memeActionUnfavorite
-                : l10n.memeActionFavorite,
-            onPressed: () => unawaited(_toggleFavorite()),
           ),
-        ],
+        ),
       ),
     );
   }
@@ -419,7 +417,8 @@ class _MemeTileState extends ConsumerState<_MemeTile> {
     ];
   }
 
-  /// 单击分支（D-M3-01）：多选内切换选中；Ctrl 切换；Shift 范围选；其余复制。
+  /// 单击分支（D-M3-01 / FR-UX15）：多选内切换选中；Ctrl 切换；Shift 范围选；
+  /// 其余按平台分叉——桌面复制原图、移动唤起系统分享。
   void _handleTap() {
     final selection = ref.read(librarySelectionControllerProvider);
     final controller = ref.read(librarySelectionControllerProvider.notifier);
@@ -436,7 +435,11 @@ class _MemeTileState extends ConsumerState<_MemeTile> {
       controller.selectRange(meme.id, _loadedIds());
       return;
     }
-    unawaited(_copyOriginalImage());
+    if (_isDesktopInput) {
+      unawaited(_copyOriginalImage());
+    } else {
+      unawaited(_shareOriginalImage());
+    }
   }
 
   /// 长按进入多选并选中该瓦片（§2.3）。
@@ -490,7 +493,26 @@ class _MemeTileState extends ConsumerState<_MemeTile> {
     });
   }
 
-  /// 单张收藏 / 取消收藏（悬停条与右键菜单共用）。
+  /// 移动端点按分享（FR-UX15）：分享原图文件，不转码；进行中守卫防重。
+  Future<void> _shareOriginalImage() {
+    if (_sharing) {
+      return Future.value();
+    }
+    _sharing = true;
+    return showShareFeedback(context, () async {
+      try {
+        final original = ref
+            .read(appPathsProvider)
+            .memeFile(meme.fileName)
+            .path;
+        await ref.read(platformServicesProvider).shareImage(original);
+      } finally {
+        _sharing = false;
+      }
+    });
+  }
+
+  /// 单张收藏 / 取消收藏（右下角按钮与右键菜单共用，D-UX16）。
   Future<void> _toggleFavorite() async {
     final actions = ref.read(memeActionsProvider);
     try {
