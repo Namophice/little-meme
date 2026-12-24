@@ -49,6 +49,7 @@
 
 ## 实现状态
 
+- **发布版本口径（2026-12-24，D-051）**：本次发布版本为 `v0.1.1-beta.1`（2026-12-24 由 `v0.1.1-beta.0` 调整）；历史决策与专题记录保留 beta.0 原值
 - Flutter 工程已初始化（M1 骨架），应用 ID 为 `icu.namophice.littlememe`，目标平台 Windows + Android
 - 已落地：应用外壳、暖橙主题、drift v1 表结构与 DAO、本地化（ARB）、启动引导、页面占位、语言与字体选择（T-F01–T-F08）
 - 字体目录已建立：`assets/fonts/README.md`；Noto Sans SC 为默认字体，Iosevka Curly Medium 为可选字体

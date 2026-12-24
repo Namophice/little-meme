@@ -12,7 +12,7 @@
 
 LittleMeme 帮你把散落在硬盘、下载目录和聊天记录里的表情包集中管理起来：一次导入，用标签整理，需要时随手复制或分享。
 
-M1–M4 已完成：导入、标签整理、网格浏览与取用（复制 / 分享 / 快捷键唤起）均已可用；当前正在做 v0.1.1-beta.0 发布收尾，首个版本即将通过 [GitHub Releases](https://github.com/namophice/little-meme/releases) 提供。需求与设计文档见 [`docs/design/`](./docs/design/)，变更记录见 [`CHANGELOG.md`](./CHANGELOG.md)。
+M1–M4 已完成：导入、标签整理、网格浏览与取用（复制 / 分享 / 快捷键唤起）均已可用；当前正在做 v0.1.1-beta.1 发布收尾，首个版本即将通过 [GitHub Releases](https://github.com/namophice/little-meme/releases) 提供。需求与设计文档见 [`docs/design/`](./docs/design/)，变更记录见 [`CHANGELOG.md`](./CHANGELOG.md)。
 
 ### 开发进度
 
@@ -24,7 +24,7 @@ M1–M4 已完成：导入、标签整理、网格浏览与取用（复制 / 分
 - [x] M3 浏览与整理：网格墙、标签管理、批量操作、筛选排序（已实施 2026-12-15）
 - [x] M4 取用：Android 分享、Windows 快捷面板（已实施 2026-12-15；双端浅 / 深目检通过，Windows M4 冒烟与 Android 分享走查暂未测；快捷面板已于 2026-12-17 移除，改快捷键唤起主窗）
 - [x] 桌面体验与导入确认弹窗修正：设置页去页头、单实例、快捷面板移除改快捷键唤起主窗、窗口记忆、关窗固定托盘、棋盘格、导入确认弹窗改版、版本号 v0.1.1-beta.0（已实施 2026-12-17，`docs/design/ux-fixes.md`、`import-confirm.md`）
-- [ ] M5 收尾：设置、日志、打包与发布（进行中：v0.1.1-beta.0 发布收尾）
+- [ ] M5 收尾：设置、日志、打包与发布（进行中：v0.1.1-beta.1 发布收尾）
 
 ### 特性（规划）
 
@@ -98,7 +98,7 @@ flutter build apk --release --split-per-abi
 
 ### 贡献
 
-项目处于 v0.1.1-beta.0 发布收尾阶段，贡献流程暂未正式开放。贡献规范见 [CONTRIBUTING.md](./CONTRIBUTING.md)；使用问题请到 [Discussions](https://github.com/namophice/little-meme/discussions) 提问；安全问题见 [SECURITY.md](./SECURITY.md)；需求与建议欢迎开 [Issue](https://github.com/namophice/little-meme/issues)。
+项目处于 v0.1.1-beta.1 发布收尾阶段，贡献流程暂未正式开放。贡献规范见 [CONTRIBUTING.md](./CONTRIBUTING.md)；使用问题请到 [Discussions](https://github.com/namophice/little-meme/discussions) 提问；安全问题见 [SECURITY.md](./SECURITY.md)；需求与建议欢迎开 [Issue](https://github.com/namophice/little-meme/issues)。
 
 ### 许可证
 
@@ -112,7 +112,7 @@ Copyright (C) 2026 namophice
 
 LittleMeme keeps your memes in one place: import them once, organize them with tags, and grab them whenever you need them.
 
-**Status: M1–M4 are complete — import, tag organizing, grid browsing and quick access (copy / share / hotkey) all work today; v0.1.1-beta.0 release wrap-up is in progress and the first build will ship via [GitHub Releases](https://github.com/namophice/little-meme/releases) soon.** See [`docs/design/`](./docs/design/) for requirements and design docs (written in Chinese), and [`CHANGELOG.md`](./CHANGELOG.md) for the change log.
+**Status: M1–M4 are complete — import, tag organizing, grid browsing and quick access (copy / share / hotkey) all work today; v0.1.1-beta.1 release wrap-up is in progress and the first build will ship via [GitHub Releases](https://github.com/namophice/little-meme/releases) soon.** See [`docs/design/`](./docs/design/) for requirements and design docs (written in Chinese), and [`CHANGELOG.md`](./CHANGELOG.md) for the change log.
 
 ### Progress
 
@@ -122,7 +122,7 @@ LittleMeme keeps your memes in one place: import them once, organize them with t
 - [x] M3 Browsing and organizing: grid, tag management, batch actions, filters (implemented 2026-12-15)
 - [x] M4 Quick access: clipboard copy, Android share, Windows quick panel (implemented 2026-12-15; Windows M4 smoke test and Android share walkthrough not yet run; the quick panel was removed 2026-12-17 in favor of the hotkey opening the main window)
 - [x] Desktop UX & import dialog fixes: settings header removal, single instance, hotkey opening the main window, window position memory, close-to-tray, checkerboard backdrop, import confirm dialog rework, version v0.1.1-beta.0 (implemented 2026-12-17, see `docs/design/ux-fixes.md` and `import-confirm.md`)
-- [ ] M5 Wrap-up: settings, logging, packaging and release (in progress: v0.1.1-beta.0 release wrap-up)
+- [ ] M5 Wrap-up: settings, logging, packaging and release (in progress: v0.1.1-beta.1 release wrap-up)
 
 ### Planned features
 
@@ -194,7 +194,7 @@ Imported files are copied into the app directory, so deleting the originals does
 
 ### Contributing
 
-Little Meme is in v0.1.1-beta.0 release wrap-up; the contribution window is not officially open yet. See [CONTRIBUTING.md](./CONTRIBUTING.md) for the process, ask usage questions in [Discussions](https://github.com/namophice/little-meme/discussions), report security issues via [SECURITY.md](./SECURITY.md), and open an [issue](https://github.com/namophice/little-meme/issues) with ideas or feature requests.
+Little Meme is in v0.1.1-beta.1 release wrap-up; the contribution window is not officially open yet. See [CONTRIBUTING.md](./CONTRIBUTING.md) for the process, ask usage questions in [Discussions](https://github.com/namophice/little-meme/discussions), report security issues via [SECURITY.md](./SECURITY.md), and open an [issue](https://github.com/namophice/little-meme/issues) with ideas or feature requests.
 
 ### License
 
