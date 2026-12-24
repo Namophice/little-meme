@@ -1,6 +1,6 @@
 # 交互微调（导入结果 Toast 化 · 移动端点按分享 · 瓦片收藏按钮与斜线图片框）
 
-> 日期：2026-12-18 · 状态：**待实施（设计已定稿，T-UX14–19 未落地）** · 来源：用户 3 条调整 + 1 项功能核实（1 轮澄清 2 问）
+> 日期：2026-12-18 · 状态：**已实施（2026-12-23，T-UX14–19 落地，验收 AC-UX14–19 自动化通过；双端浅 / 深目检待走查）** · 来源：用户 3 条调整 + 1 项功能核实（1 轮澄清 2 问）
 > 编号：**延续 UX 系列**——Q-UX06–07（澄清）、D-UX13–17（决策）、FR-UX13–18（需求）、T-UX14–19（实施拆分）、AC-UX14–19（验收）、A-UX12–16（假设）、R-UX09–11（风险）
 
 ## 1. 需求解析
@@ -66,12 +66,12 @@
 
 | 编号 | 需求 | 优先级 | 来源 | 状态 |
 | ---- | ---- | ---- | ---- | ---- |
-| FR-UX13 | 导入结束不弹结果弹框，仅一条 Toast 告知成功 / 失败（含跳过 / 失败计数）；无「完成」「查看库」点击动作 | P0 | 调整 1、Q-UX06、D-UX13 | 待实施 |
-| FR-UX14 | 所有轻提示（BannerHost）顶部水平居中显示 | P0 | 调整 1、D-UX14 | 待实施 |
-| FR-UX15 | 移动端点按瓦片 = 唤起系统分享面板（分享原图文件）；桌面点按瓦片 = 复制原图（不变） | P0 | 调整 2、D-UX15 | 待实施 |
-| FR-UX16 | 桌面瓦片悬停快捷条移除，无残留入口 | P0 | 调整 2、D-UX16 | 待实施 |
-| FR-UX17 | 瓦片右下角五角星收藏按钮：单击切换收藏态、回显当前收藏状态、不触发瓦片点击；右上角 `★` 收藏角标移除（`GIF` 角标保留） | P0 | 调整 2、D-UX16 | 待实施 |
-| FR-UX18 | 图片 `BoxFit.cover` 不变形铺满图片框；图片框背景为斜线纹，PNG 透明区仍显示棋盘格，两者可分辨 | P0 | 调整 3、Q-UX07、D-UX17 | 待实施 |
+| FR-UX13 | 导入结束不弹结果弹框，仅一条 Toast 告知成功 / 失败（含跳过 / 失败计数）；无「完成」「查看库」点击动作 | P0 | 调整 1、Q-UX06、D-UX13 | ✅ 已实施（2026-12-23） |
+| FR-UX14 | 所有轻提示（BannerHost）顶部水平居中显示 | P0 | 调整 1、D-UX14 | ✅ 已实施（2026-12-23） |
+| FR-UX15 | 移动端点按瓦片 = 唤起系统分享面板（分享原图文件）；桌面点按瓦片 = 复制原图（不变） | P0 | 调整 2、D-UX15 | ✅ 已实施（2026-12-23） |
+| FR-UX16 | 桌面瓦片悬停快捷条移除，无残留入口 | P0 | 调整 2、D-UX16 | ✅ 已实施（2026-12-23） |
+| FR-UX17 | 瓦片右下角五角星收藏按钮：单击切换收藏态、回显当前收藏状态、不触发瓦片点击；右上角 `★` 收藏角标移除（`GIF` 角标保留） | P0 | 调整 2、D-UX16 | ✅ 已实施（2026-12-23） |
+| FR-UX18 | 图片 `BoxFit.cover` 不变形铺满图片框；图片框背景为斜线纹，PNG 透明区仍显示棋盘格，两者可分辨 | P0 | 调整 3、Q-UX07、D-UX17 | ✅ 已实施（2026-12-23） |
 
 ### 3.1 被取代 / 废弃的既有条目
 
@@ -273,6 +273,24 @@ lib/app/l10n/app_zh.arb / app_en.arb + 生成物
 ## 11. 变更记录
 
 - 2026-12-18：初稿。用户 3 条调整 + 1 项核实 → 一轮澄清（Q-UX06 / Q-UX07 → D-UX13–17），本文定稿，待交接实施（T-UX14–19）。
+- 2026-12-23：**T-UX14–19 落地**（实施记录见 §11.1）。
+
+### 11.1 实施记录（2026-12-23）
+
+- **T-UX14 导入结果 Toast 化**：删除 `import_result_view.dart` 与 `ImportController.retryFailed`、相关 ARB 键（`importResultSummary` / `importResultFailedCount` / `importResultCanceled` / `importResultAborted` / `importRetryFailed` / `importViewLibrary` / `importDone` / `importMoreFailures`）；新增 `importResultToast(l10n, result)`（`import_wizard.dart`）覆盖 §4.1 七种情形，新增 ARB 键 `importToastImported` / `importToastImportedSkipped` / `importToastImportedFailed` / `importToastImportedSkippedFailed` / `importToastAllSkipped` / `importToastFailed` / `importToastCanceled`（中英成对）。向导 `ImportWizardView` 用 `ref.listen(importControllerProvider)` 在 `finished` 后 `postFrameCallback` 自动 `pop(ImportWizardResult.done)`，不再渲染结果页；`ImportWizardResult` 收敛为单值 `done`。
+- **导入结束处理的宿主偏差**：计划写在 `app_shell.dart`，实际改在 `app_root.dart`（`AppRoot.build` 监听 `finished`）。原因：引导期导入时 `AppShell` 未挂载、导入被最小化到进度条时向导未挂载，只有 `AppRoot` 全程挂载才能覆盖两种场景。处理顺序：发 Toast → 失败明细（文件名 + `code.name`）写 `AppLogger.warning` → `dismiss()` → 切回库页 → `setSort(MemeSort.newest)`。
+- **T-UX15 轻提示居中**：核实 `prism_ui` 0.1.3 的 `BannerHost` 已在**单条与堆叠两种布局**下均做水平居中（`left: (areaWidth - width) / 2`，宽度上限 556），无源码可改、无需新增宿主，故**本步无代码改动**（详见 §11.2 遗留说明）。
+- **T-UX16 移动点按分享**：`meme_grid.dart` 新增 `_shareOriginalImage()`（`_sharing` 守卫 + `showShareFeedback` + `shareImage(原图绝对路径)`，不转码），`_handleTap` 按 `_isDesktopInput` 分叉；`Semantics` hint 分平台（`copySemanticsHint` / 新增 `shareSemanticsHint`）。
+- **T-UX17 瓦片交互清理**：删除 `_buildHoverBar` 与右上角 `★` 收藏角标（`_buildBadges` 只保留 `GIF`）；新增右下角 `_buildFavoriteButton`（28 dp 圆形热区、`appStarGlyph` 的 `fill` 参数回显实心 / 空心、独立 `GestureDetector` 吸收点击不冒泡、`Semantics(button, selected)`）；右键菜单与多选操作条不变。
+- **T-UX18 斜线背景**：新增 `lib/features/common/widgets/diagonal_stripes.dart`（45°、条纹宽 7 px、`#DEDEDE` 底 / `#CBCBCB` 条纹，固定不随主题）；瓦片图层为「斜线 → 棋盘格 → 图片 → 描边 → 角标 / 收藏按钮」。
+- **T-UX19 验收**：`flutter analyze` 干净；全量 `flutter test` **347 通过**（新增 `test/import/import_feedback_test.dart` 8 条、`test/library/meme_tile_tap_test.dart` 2 条，改写 `import_wizard_test.dart` / `import_controller_test.dart` / `meme_grid_interactions_test.dart` / `library_polish_test.dart` / `meme_grid_copy_test.dart`）；`flutter build linux --debug` 通过。AC-UX14 / 15 / 16 / 17 / 18 / 19 的自动化断言均已覆盖。
+
+### 11.2 遗留与说明
+
+- **AC-UX16（轻提示居中）**未新增断言：居中由第三方包 `prism_ui` 保证，单测只能断言“文本出现”，无法可靠断言水平居中位置；已由源码核实 + 双端目检覆盖（目检待走查）。
+- **AC-UX19 的“斜线可见”**按 Q-UX08 既定默认执行：`cover` 铺满 + 棋盘格不透明覆盖下斜线通常不可见，本项断言的是“斜线层存在于瓦片结构”，视觉可见性待双端浅 / 深目检。
+- 双端浅 / 深人工目检（导入 Toast、移动点按分享、收藏按钮回显、斜线框）**未执行**，待用户走查。
+- 既有未验证项：`tmp_golden_test` 基线缺失的历史问题本轮未触及（当前 `test/` 下已无该文件）。
 
 ## 12. 恢复方式
 

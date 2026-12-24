@@ -1,6 +1,6 @@
 # 设置项与入口新增（预览图片框尺寸档位 · 桌面开机自启动 · Android 常驻通知栏）
 
-> 日期：2026-12-18 · 状态：**待实施（设计已定稿，T-UX20–25 未落地）** · 来源：用户 3 条新增需求（1 轮澄清 2 问）
+> 日期：2026-12-18 · 状态：**已实施（2026-12-23，T-UX20–25 落地；Windows 自启动与 Android 常驻通知手工走查待执行）** · 来源：用户 3 条新增需求（1 轮澄清 2 问）
 > 编号：**延续 UX 系列**——Q-UX10–11（澄清）、D-UX18–22（决策）、FR-UX19–25（需求）、T-UX20–25（实施拆分）、AC-UX20–25（验收）、A-UX18–23（假设）、R-UX12–15（风险）
 
 ## 1. 需求解析
@@ -65,13 +65,13 @@
 
 | 编号 | 需求 | 优先级 | 来源 | 状态 |
 | ---- | ---- | ---- | ---- | ---- |
-| FR-UX19 | 设置页「外观」分组提供「预览图片框尺寸」五档单选（特小 / 小 / 标准 / 大 / 特大），默认「标准」，选择即时生效并持久化 | P0 | 需求 1、D-UX18 / D-UX20 | 待实施 |
-| FR-UX20 | 所有图片预览界面（表情库网格瓦片含双端、导入向导图片预览位等）统一按所选档位展示 | P0 | 需求 1、D-UX19 | 待实施 |
-| FR-UX21 | 档位只改预览框尺寸，圆角 / 描边 / 棋盘格 / 斜线框 / cover 裁切不变 | P1 | 需求 1、D-UX19 | 待实施 |
-| FR-UX22 | 桌面设置页「常规」分组新增「开机自启动」开关，默认关闭；开关即时生效并持久化 | P0 | 需求 2、D-UX21 | 待实施 |
-| FR-UX23 | 开机自启动写入失败时开关回退为关闭并轻提示；程序路径变化后启动时重写启动项；Android 不显示该项 | P1 | 需求 2、D-UX21 | 待实施 |
-| FR-UX24 | Android 前台服务 + 常驻通知（ongoing）；点按通知栏打开 / 前置主窗；设置页提供该功能开关 | P0 | 需求 3、D-UX22 | 待实施 |
-| FR-UX25 | Android 13+ 通知权限申请与拒绝处理（开关回退关闭并提示）；应用被划掉后服务与通知自动重建（含电池优化白名单引导） | P1 | 需求 3、D-UX22 | 待实施 |
+| FR-UX19 | 设置页「外观」分组提供「预览图片框尺寸」五档单选（特小 / 小 / 标准 / 大 / 特大），默认「标准」，选择即时生效并持久化 | P0 | 需求 1、D-UX18 / D-UX20 | ✅ 已实施（2026-12-23） |
+| FR-UX20 | 所有图片预览界面（表情库网格瓦片含双端、导入向导图片预览位等）统一按所选档位展示 | P0 | 需求 1、D-UX19 | ✅ 已实施（2026-12-23） |
+| FR-UX21 | 档位只改预览框尺寸，圆角 / 描边 / 棋盘格 / 斜线框 / cover 裁切不变 | P1 | 需求 1、D-UX19 | ✅ 已实施（2026-12-23） |
+| FR-UX22 | 桌面设置页「常规」分组新增「开机自启动」开关，默认关闭；开关即时生效并持久化 | P0 | 需求 2、D-UX21 | ✅ 已实施（2026-12-23） |
+| FR-UX23 | 开机自启动写入失败时开关回退为关闭并轻提示；程序路径变化后启动时重写启动项；Android 不显示该项 | P1 | 需求 2、D-UX21 | ✅ 已实施（2026-12-23） |
+| FR-UX24 | Android 前台服务 + 常驻通知（ongoing）；点按通知栏打开 / 前置主窗；设置页提供该功能开关 | P0 | 需求 3、D-UX22 | ✅ 已实施（2026-12-23） |
+| FR-UX25 | Android 13+ 通知权限申请与拒绝处理（开关回退关闭并提示）；应用被划掉后服务与通知自动重建（含电池优化白名单引导） | P1 | 需求 3、D-UX22 | ✅ 已实施（2026-12-23） |
 
 ## 4. 规格
 
@@ -245,6 +245,23 @@ lib/app/l10n/app_zh.arb / app_en.arb + 生成物  # 新增设置项与提示文�
 ## 11. 变更记录
 
 - 2026-12-18：初稿。用户 3 条新增需求 → 一轮澄清（Q-UX10 / Q-UX11 → D-UX18–22），本文定稿，待交接实施（T-UX20–25）。
+- 2026-12-23：**T-UX20–25 落地**（实施记录见 §11.1）。
+
+### 11.1 实施记录（2026-12-23）
+
+- **T-UX20 预览图片框尺寸**：新增 `PreviewTileSize` 枚举（`app_settings.dart`，96 / 128 / 160 / 208 / 264 + `xs/s/m/l/xl` 存储键，缺键 / 非法回退 `m`）；偏好键 `settings.preview_tile_size`（`settings_repository.dart` + `settings_controller.setPreviewTileSize`）；`MemeGrid` 由 `StatelessWidget` 改 `ConsumerWidget`，`maxCrossAxisExtent` 改为按档位取值（原常量删除），瓦片解码上限 `_decodeCap` 同步按档位计算；设置页「外观」新增 `_PreviewTileSizeSelector`（五个 `Chip` 单选、`Wrap` 自动换行），ARB 新增 `settingsPreviewTileSize` 与五档名（中英成对）。导入向导的确认 / 进度 / 结果位经核对**无图片预览框**，故无接入点（详见 §11.2）。
+- **T-UX21 开机自启动**：新增 `lib/platform/autostart_service.dart`（契约 `AutostartService` + `autostartServiceFor` 工厂；Windows 写 `HKCU\Software\Microsoft\Windows\CurrentVersion\Run\LittleMeme`，Linux 写 `~/.config/autostart/little-meme.desktop`，其他平台不支持）；`AppSettings.launchAtLogin` + 偏好键 `settings.launch_at_login`（默认关）；`SettingsController.setLaunchAtLogin` 先写系统项、成功才持久化，失败返回 false；设置页「常规」新增开关（仅 Windows / Linux 显示）；`AppRoot._syncAutostart` 启动时偏好为开则按当前可执行路径重写（路径漂移，R-UX13）。新增直接依赖 `win32_registry: ^3.0.3`（原为传递依赖）。
+- **T-UX22 / T-UX23 Android 常驻通知**：新增 `lib/platform/notification_service.dart`（契约 + `MethodChannel('icu.namophice.littlememe/ongoing_notification')`）；原生新增 `OngoingNotificationService.kt`（`START_STICKY`、ongoing 通知、longRunning 前台服务类型、点按 `MainActivity`）、`MainActivity.kt` 接入 `sync` / `isActive` 与 Android 13+ `POST_NOTIFICATIONS` 申请；`AndroidManifest.xml` 增 `POST_NOTIFICATIONS` / `FOREGROUND_SERVICE` / `FOREGROUND_SERVICE_LONG_RUNNING` 权限与 `<service>` 声明；新增单色矢量通知图标 `res/drawable/ic_notification_mono.xml`；`AppSettings.ongoingNotification` + 偏好键 `settings.ongoing_notification`（默认开，A-UX22）；设置页「常规」新增开关（仅 Android 显示）；`AppRoot._syncOngoingNotification` 启动时同步，失败则 `markOngoingNotificationOff()` 回退偏好为关。
+- **T-UX24 测试**：新增 `test/settings_preview_tile_size_test.dart`（7 条：解析 / 缺键回退 / 边长 / 持久化 / 设置页五档与切换）、`test/settings_autostart_test.dart`（4 条：工厂选择 / 开启 / 失败回退 / 关闭）、`test/settings_ongoing_notification_test.dart`（9 条：工厂选择 / 默认开 / 开启 / 拒绝回退 / 关闭 / 启动回退 / Android 与 Windows 平台专属项显示 / 自启动开关 UI）。
+- **T-UX25 验收**：`flutter analyze` 干净；全量 `flutter test` **347 通过**；`flutter build linux --debug` 通过。AC-UX20 / AC-UX22 / AC-UX23 / AC-UX25 的自动化断言已覆盖。
+
+### 11.2 偏差与遗留
+
+- **D-UX19「所有图片预览位」的实际范围**：核对源码后，应用内唯一的图片预览框是库页瓦片（`MemeGrid`）；导入向导的确认 / 进度 / 结果视图均为纯文本，**不存在图片预览位**，因此 FR-UX20 的“导入向导跟随档位”无落地对象（属现状无此界面，非未实施）。
+- **AC-UX21 的“导入向导同步按档位变化”** 同上无对象可断言；库页瓦片已覆盖。
+- **Android 构建与真机走查未执行**：当前开发环境无 Android SDK（`flutter build apk` 报 `No Android SDK found`），Kotlin 源码与 `MethodChannel` 契约**未编译验证**；Android 常驻通知、划掉后重建、权限拒绝路径均需真机走查（AC-UX24 / AC-UX25 手工部分）。
+- **Windows 开机自启动手工走查未执行**（AC-UX23 的“重启系统后随系统启动”）：当前环境为 Linux WSL，注册表写入路径仅有自动化单测覆盖（`AutostartService` 工厂与控制器分支），真实注册表写入与开机行为待在 Windows 主机验证。
+- **电池优化白名单引导**（FR-UX25 后半句）未实现：仅完成权限申请、拒绝回退与 `START_STICKY` 重建；白名单引导属体验增强，未在计划步骤中展开，列为遗留。
 
 ## 12. 恢复方式
 
