@@ -6,6 +6,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:little_meme/app/shell/grouped_sidebar.dart';
 import 'package:little_meme/core/db/app_database.dart';
 import 'package:little_meme/core/db/database_providers.dart';
+import 'package:little_meme/features/library/presentation/library_page.dart';
 import 'package:little_meme/features/library/presentation/multi_select_bar.dart';
 import 'package:little_meme/platform/platform_services.dart';
 import 'package:prism_ui/prism_ui.dart';
@@ -13,12 +14,12 @@ import 'package:prism_ui/prism_ui.dart';
 import '../support/pump_prism_app.dart';
 
 class _RecordingPlatformServices implements PlatformServices {
-    final List<String> copied = <String>[];
+  _RecordingPlatformServices({this.supportsSystemShare = false});
+
+  final List<String> copied = <String>[];
 
     @override
-
-    @override
-    bool get supportsSystemShare => false;
+  final bool supportsSystemShare;
 
     @override
     Future<void> copyImage(String absolutePath) async {
@@ -55,10 +56,11 @@ Future<void> _pump(
     WidgetTester tester, {
     int memeCount = 3,
     List<Override> extraOverrides = const [],
+  Size viewSize = const Size(1400, 900),
 }) {
     return pumpPrismApp(
         tester,
-        viewSize: const Size(1400, 900),
+    viewSize: viewSize,
         memeCount: memeCount,
         gridMemes: List.generate(memeCount, (index) => _meme(index + 1)),
         extraOverrides: extraOverrides,
@@ -70,9 +72,7 @@ void main() {
         final fake = _RecordingPlatformServices();
         await _pump(
             tester,
-            extraOverrides: [
-                platformServicesProvider.overrideWithValue(fake),
-            ],
+      extraOverrides: [platformServicesProvider.overrideWithValue(fake)],
         );
 
         await tester.longPress(_tile(1));
@@ -100,9 +100,7 @@ void main() {
         final fake = _RecordingPlatformServices();
         await _pump(
             tester,
-            extraOverrides: [
-                platformServicesProvider.overrideWithValue(fake),
-            ],
+      extraOverrides: [platformServicesProvider.overrideWithValue(fake)],
         );
 
         await tester.sendKeyDownEvent(LogicalKeyboardKey.controlLeft);
@@ -141,6 +139,65 @@ void main() {
         expect(multiCopy.onPressed, isNull, reason: '多于 1 张时复制禁用');
     });
 
+  testWidgets('操作条通栏、动作等分且取消贴右（AC-UX28）', (tester) async {
+    await _pump(tester);
+    await tester.longPress(_tile(1));
+    await tester.pumpAndSettle();
+
+    final surfaceRect = tester.getRect(
+      find.byKey(const ValueKey('multi_select_bar_surface')),
+    );
+    final pageRect = tester.getRect(find.byType(LibraryPage));
+    expect(surfaceRect.left, pageRect.left);
+    expect(surfaceRect.right, pageRect.right);
+    expect(
+      find.byKey(const ValueKey('multi_select_actions_scroll')),
+      findsNothing,
+    );
+
+    const labels = ['标签', '收藏', '取消收藏', '复制', '删除', '取消'];
+    final actionRects = [
+      for (final label in labels)
+        tester.getRect(find.byKey(ValueKey('multi_select_action_$label'))),
+    ];
+    for (final rect in actionRects.skip(1)) {
+      expect(
+        rect.width,
+        moreOrLessEquals(actionRects.first.width, epsilon: 0.01),
+      );
+    }
+    expect(actionRects.last.right, surfaceRect.right);
+  });
+
+  testWidgets('360 dp 七动作横向滚动，删除按钮可达并打开二次确认（AC-UX29）', (tester) async {
+    final fake = _RecordingPlatformServices(supportsSystemShare: true);
+    await _pump(
+      tester,
+      viewSize: const Size(360, 800),
+      extraOverrides: [platformServicesProvider.overrideWithValue(fake)],
+    );
+    await tester.longPress(_tile(1));
+    await tester.pumpAndSettle();
+
+    expect(
+      find.byKey(const ValueKey('multi_select_actions_scroll')),
+      findsOneWidget,
+    );
+    const labels = ['标签', '收藏', '取消收藏', '分享', '复制', '删除', '取消'];
+    for (final label in labels) {
+      final action = find.byKey(ValueKey('multi_select_action_$label'));
+      expect(action, findsOneWidget);
+      expect(tester.getSize(action).width, greaterThanOrEqualTo(44));
+    }
+
+    final delete = find.byKey(const ValueKey('multi_select_action_删除'));
+    await tester.ensureVisible(delete);
+    await tester.pumpAndSettle();
+    await tester.tap(delete);
+    await tester.pumpAndSettle();
+    expect(find.text('删除 1 张表情？'), findsOneWidget);
+  });
+
     testWidgets('取消退出多选、筛选变化清空选中（A-M3-03）', (tester) async {
         await _pump(tester);
         await tester.longPress(_tile(1));
@@ -162,24 +219,15 @@ void main() {
 
     testWidgets('多选激活时隐藏右下角计数（F-2）', (tester) async {
         await _pump(tester, memeCount: 1);
-        expect(
-            find.byKey(const ValueKey('library_count_label')),
-            findsOneWidget,
-        );
+    expect(find.byKey(const ValueKey('library_count_label')), findsOneWidget);
 
         await tester.longPress(_tile(1));
         await tester.pumpAndSettle();
-        expect(
-            find.byKey(const ValueKey('library_count_label')),
-            findsNothing,
-        );
+    expect(find.byKey(const ValueKey('library_count_label')), findsNothing);
 
         await tester.tap(find.widgetWithText(TextButton, '取消'));
         await tester.pumpAndSettle();
-        expect(
-            find.byKey(const ValueKey('library_count_label')),
-            findsOneWidget,
-        );
+    expect(find.byKey(const ValueKey('library_count_label')), findsOneWidget);
     });
 
     testWidgets('仅收藏视图取消收藏后移出选中并退出多选（§2.6）', (tester) async {
@@ -188,9 +236,7 @@ void main() {
         await _pump(
             tester,
             memeCount: 1,
-            extraOverrides: [
-                appDatabaseProvider.overrideWithValue(database),
-            ],
+      extraOverrides: [appDatabaseProvider.overrideWithValue(database)],
         );
 
         await tester.tap(_sidebarRow('收藏'));

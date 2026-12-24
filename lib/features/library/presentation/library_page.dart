@@ -211,7 +211,8 @@ class _LibraryPageState extends ConsumerState<LibraryPage> {
   void _handleSelectAllLoaded() {
     final data = ref.read(libraryGridProvider).value;
     final loadedIds = [
-      if (data != null) for (final meme in data.memes) meme.id,
+      if (data != null)
+        for (final meme in data.memes) meme.id,
     ];
     ref.read(librarySelectionControllerProvider.notifier).selectAll(loadedIds);
   }
@@ -306,7 +307,7 @@ class _LibraryPageState extends ConsumerState<LibraryPage> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              _buildHeader(context, l10n, isDesktop),
+              _buildHeader(context, l10n),
               if (!isDesktop) _buildMobileFilterBar(context, l10n, tags),
               if (_selectedTagIds.isNotEmpty)
                 Padding(
@@ -344,7 +345,7 @@ class _LibraryPageState extends ConsumerState<LibraryPage> {
                           ),
                         ),
                       ),
-                    // 多选底部操作条（T-M3-04）：桌面居中悬浮 / 移动 dock 上方。
+                    // 多选底部操作条（D-UX24）：通栏铺到内容区，移动位于 dock 上方。
                     Positioned(
                       left: 0,
                       right: 0,
@@ -373,7 +374,7 @@ class _LibraryPageState extends ConsumerState<LibraryPage> {
     };
   }
 
-  Widget _buildHeader(BuildContext context, AppLocalizations l10n, bool isDesktop) {
+  Widget _buildHeader(BuildContext context, AppLocalizations l10n) {
     return Semantics(
       // 视觉移除页面标题后保留不可见语义标题（FR-L02 可访问性）。
       key: const ValueKey('library_page_heading'),
@@ -385,25 +386,27 @@ class _LibraryPageState extends ConsumerState<LibraryPage> {
       child: Padding(
         padding: const EdgeInsets.fromLTRB(24, 8, 24, 12),
         child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Row(
-              children: [
-                Expanded(child: _buildSearchField(l10n)),
-                const SizedBox(width: 12),
-                _buildSortMenu(context, l10n),
-                const SizedBox(width: 8),
-                _buildRandomButton(context, l10n),
-              ],
-            ),
-            if (isDesktop) ...[
-              const SizedBox(height: 12),
-              _outlinedChip(
-                selected: _onlyFavorites,
-                onPressed: _onlyFavorites ? _selectAll : _selectFavorites,
-                label: l10n.libraryOnlyFavorites,
+            _buildSearchField(l10n),
+            const SizedBox(height: 12),
+            SingleChildScrollView(
+              key: const ValueKey('library_toolbar_actions_scroll'),
+              scrollDirection: Axis.horizontal,
+              child: Row(
+                children: [
+                  _buildSortMenu(context, l10n),
+                  const SizedBox(width: 8),
+                  _buildRandomButton(context, l10n),
+                  const SizedBox(width: 8),
+                  _outlinedChip(
+                    selected: _onlyFavorites,
+                    onPressed: _onlyFavorites ? _selectAll : _selectFavorites,
+                    label: l10n.libraryOnlyFavorites,
+                  ),
+                ],
               ),
-            ],
+            ),
           ],
         ),
       ),
@@ -528,6 +531,7 @@ class _LibraryPageState extends ConsumerState<LibraryPage> {
     final tagItems = _tagItems(tags);
 
     return SizedBox(
+      key: const ValueKey('library_mobile_filter_bar'),
       height: 52,
       child: ListView(
         scrollDirection: Axis.horizontal,
@@ -537,12 +541,6 @@ class _LibraryPageState extends ConsumerState<LibraryPage> {
             selected: _isAllSelected,
             onPressed: _selectAll,
             label: l10n.libraryAll,
-          ),
-          const SizedBox(width: 8),
-          _outlinedChip(
-            selected: _onlyFavorites,
-            onPressed: _onlyFavorites ? _selectAll : _selectFavorites,
-            label: l10n.libraryFavorites,
           ),
           const SizedBox(width: 8),
           _outlinedChip(
@@ -572,7 +570,8 @@ class _LibraryPageState extends ConsumerState<LibraryPage> {
       data: (total) {
         if (total == 0) {
           // 目录导入入口仅桌面（D-043 / A-IR03）；筛选无结果态不提供。
-          final showFolderAction = !_hasActiveFilters &&
+          final showFolderAction =
+              !_hasActiveFilters &&
               defaultTargetPlatform != TargetPlatform.android;
           return EmptyState(
             icon: _hasActiveFilters
@@ -591,8 +590,12 @@ class _LibraryPageState extends ConsumerState<LibraryPage> {
                 ? Glyphs.close
                 : AppNavigationItem.importAction.glyph,
             onAction: _hasActiveFilters ? _clearFilters : _handleImport,
-            secondaryActionLabel: showFolderAction ? l10n.importFromFolder : null,
-            onSecondaryAction: showFolderAction ? _handleImportFromFolder : null,
+            secondaryActionLabel: showFolderAction
+                ? l10n.importFromFolder
+                : null,
+            onSecondaryAction: showFolderAction
+                ? _handleImportFromFolder
+                : null,
           );
         }
         return _buildGrid(context, l10n);
@@ -749,9 +752,7 @@ class _ToolbarOutlineState extends State<_ToolbarOutline> {
         onExit: (_) => _setHovered(false),
         child: OutlinedShape(
           shape: widget.shape,
-          color: emphasized
-              ? scheme.primary
-              : AppTokens.toolbarOutline(scheme),
+          color: emphasized ? scheme.primary : AppTokens.toolbarOutline(scheme),
           child: widget.child,
         ),
       ),

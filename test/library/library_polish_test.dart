@@ -172,6 +172,41 @@ void main() {
       );
     });
 
+    testWidgets('搜索独占首行，排序、随机一张、仅收藏依次位于第二行（AC-UX26）', (tester) async {
+      await pumpPrismApp(
+        tester,
+        viewSize: const Size(1400, 900),
+        memeCount: 2,
+        gridMemes: _memes(2),
+      );
+
+      final searchRect = tester.getRect(
+        find.byKey(const ValueKey('library_search_field')),
+      );
+      final sortRect = tester.getRect(
+        find.byKey(const ValueKey('library_sort_button')),
+      );
+      final randomRect = tester.getRect(
+        find.byKey(const ValueKey('library_random_button')),
+      );
+      final favoritesRect = tester.getRect(find.text('仅收藏'));
+      final actionsScroll = find.byKey(
+        const ValueKey('library_toolbar_actions_scroll'),
+      );
+
+      expect(searchRect.bottom, lessThanOrEqualTo(sortRect.top));
+      expect(searchRect.left, sortRect.left);
+      expect(searchRect.width, tester.getSize(actionsScroll).width);
+      expect(sortRect.right, lessThanOrEqualTo(randomRect.left));
+      expect(randomRect.right, lessThanOrEqualTo(favoritesRect.left));
+      expect(sortRect.center.dy, randomRect.center.dy);
+      expect(randomRect.center.dy, favoritesRect.center.dy);
+      expect(
+        tester.widget<SingleChildScrollView>(actionsScroll).scrollDirection,
+        Axis.horizontal,
+      );
+    });
+
     testWidgets('排序按钮走描边令牌与控件圆角（AC-L03）', (tester) async {
       await pumpPrismApp(
         tester,
@@ -223,9 +258,7 @@ void main() {
   });
 
   group('移动（<840）', () {
-    testWidgets('无标题、计数位于 dock 上方且工具条带描边（AC-L02 / AC-L05）', (
-      tester,
-    ) async {
+    testWidgets('无标题、计数位于 dock 上方且工具条带描边（AC-L02 / AC-L05）', (tester) async {
       await pumpPrismApp(
         tester,
         viewSize: const Size(400, 800),
@@ -259,8 +292,44 @@ void main() {
         lessThan(tester.getRect(find.byType(AppDock)).top),
       );
 
-      // 搜索框 + 全部 / 收藏 / 未打标签 chips + 2 个瓦片。
+      // 搜索框 + 仅收藏 + 全部 / 未打标签 chips + 2 个瓦片。
       expect(find.byType(OutlinedShape), findsNWidgets(6));
+    });
+
+    testWidgets('移动筛选胶囊无收藏项，第二行仅收藏开关读写同一状态（AC-UX27）', (tester) async {
+      await pumpPrismApp(
+        tester,
+        viewSize: const Size(400, 800),
+        memeCount: 2,
+        gridMemes: _memes(2),
+      );
+
+      final filterBar = find.byKey(const ValueKey('library_mobile_filter_bar'));
+      expect(
+        find.descendant(of: filterBar, matching: find.text('收藏')),
+        findsNothing,
+      );
+      expect(
+        find.descendant(of: filterBar, matching: find.text('全部')),
+        findsOneWidget,
+      );
+      expect(
+        find.descendant(of: filterBar, matching: find.text('未打标签')),
+        findsOneWidget,
+      );
+
+      final favoritesChip = find.ancestor(
+        of: find.text('仅收藏'),
+        matching: find.byType(Chip),
+      );
+      expect(tester.widget<Chip>(favoritesChip).selected, isFalse);
+      await tester.tap(favoritesChip);
+      await tester.pumpAndSettle();
+      expect(tester.widget<Chip>(favoritesChip).selected, isTrue);
+
+      await tester.tap(favoritesChip);
+      await tester.pumpAndSettle();
+      expect(tester.widget<Chip>(favoritesChip).selected, isFalse);
     });
 
     testWidgets('状态栏高度不压工具条（AC-L02）', (tester) async {
