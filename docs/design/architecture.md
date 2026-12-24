@@ -222,7 +222,7 @@ flowchart LR
 - **应用标识**：`icu.namophice.littlememe`（Android 包名、Windows 应用 ID 统一）；显示名 `Little Meme`（D-033）
 - **版本号**：`MAJOR.MINOR.PATCH+BUILD`，与 Git tag 对齐（本次发布 `v0.1.1-beta.1`，2026-12-24 由 `v0.1.1-beta.0` 调整；原口径见 `import-confirm.md` D-UX12）。
 - **Windows**：`flutter build windows --release`，产物为目录形态；打包为 zip 绿色版，后续再考虑安装器（Inno Setup / MSIX）。
-- **Android**：`flutter build apk --release --split-per-abi`，首版提供 `arm64-v8a`，必要时补 `armeabi-v7a`；使用自有签名密钥，密钥不入库。
+- **Android**：`flutter build apk --release --split-per-abi`，首版提供 `arm64-v8a`，必要时补 `armeabi-v7a`；使用自有签名密钥，密钥不入库。**本次发布（v0.1.1-beta.1）仅构建 release 版 APK，不构建、不发布 debug 版 APK（2026-12-24，D-052）**。
 - **CI（可选）**：GitHub Actions 在打 tag 时构建双端产物并附加到 Release。
 - **GPL 合规**：Release 页面附源码链接；应用内"关于"页展示许可证与源码地址。
 
