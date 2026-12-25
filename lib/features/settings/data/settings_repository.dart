@@ -28,6 +28,9 @@ class SettingsRepository {
   static const _fontLanguageKey = 'settings.font_language';
   static const _fontSelectedAtKey = 'settings.font_selected_at';
   static const _typographyCompletedKey = 'onboarding.typography_completed';
+  static const _previewTileSizeKey = 'settings.preview_tile_size';
+  static const _launchAtLoginKey = 'settings.launch_at_login';
+  static const _ongoingNotificationKey = 'settings.ongoing_notification';
   static const _hotkeyComboKey = 'settings.hotkey_combo';
   static const _windowBoundsKey = 'settings.window_bounds';
 
@@ -62,6 +65,12 @@ class SettingsRepository {
       fontSelectedAt: _preferences.getInt(_fontSelectedAtKey),
       typographyCompleted:
           _preferences.getBool(_typographyCompletedKey) ?? false,
+      previewTileSize: PreviewTileSize.parse(
+        _preferences.getString(_previewTileSizeKey),
+      ),
+      launchAtLogin: _preferences.getBool(_launchAtLoginKey) ?? false,
+      ongoingNotification:
+          _preferences.getBool(_ongoingNotificationKey) ?? true,
       hotkeyCombo: _readHotkeyCombo(),
     );
   }
@@ -123,6 +132,18 @@ class SettingsRepository {
 
   Future<void> saveTypographyCompleted(bool value) async {
     await _preferences.setBool(_typographyCompletedKey, value);
+  }
+
+  Future<void> savePreviewTileSize(PreviewTileSize value) async {
+    await _preferences.setString(_previewTileSizeKey, value.storageKey);
+  }
+
+  Future<void> saveLaunchAtLogin(bool value) async {
+    await _preferences.setBool(_launchAtLoginKey, value);
+  }
+
+  Future<void> saveOngoingNotification(bool value) async {
+    await _preferences.setBool(_ongoingNotificationKey, value);
   }
 
   Future<void> saveHotkeyCombo(HotkeyCombo value) async {

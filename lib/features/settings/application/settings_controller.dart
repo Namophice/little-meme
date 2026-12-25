@@ -6,7 +6,9 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../../../core/db/sort.dart';
 import '../../../core/fonts/font_preference.dart';
 import '../../../core/logging/app_logger.dart';
+import '../../../platform/autostart_service.dart';
 import '../../../platform/hotkey_service.dart';
+import '../../../platform/notification_service.dart';
 import '../data/settings_repository.dart';
 import '../domain/app_settings.dart';
 
@@ -54,6 +56,54 @@ class SettingsController extends Notifier<AppSettings> {
   void setAnimationPolicy(AnimationPolicy policy) {
     state = state.copyWith(animationPolicy: policy);
     unawaited(ref.read(settingsRepositoryProvider).saveAnimationPolicy(policy));
+  }
+
+  /// 预览图片框尺寸档位（FR-UX19）；即时生效并持久化。
+  void setPreviewTileSize(PreviewTileSize size) {
+    if (state.previewTileSize == size) {
+      return;
+    }
+    state = state.copyWith(previewTileSize: size);
+    unawaited(ref.read(settingsRepositoryProvider).savePreviewTileSize(size));
+  }
+
+  /// 开机自启动（FR-UX22 / FR-UX23）：先写系统启动项，成功才持久化；
+  /// 失败返回 false 且不改变状态（UI 回退开关并轻提示）。
+  Future<bool> setLaunchAtLogin(bool enabled) async {
+    final service = ref.read(autostartServiceProvider);
+    final ok = await service.setEnabled(enabled);
+    if (!ok) {
+      AppLogger.warning('开机自启动写入失败，开关回退。');
+      return false;
+    }
+    state = state.copyWith(launchAtLogin: enabled);
+    await ref.read(settingsRepositoryProvider).saveLaunchAtLogin(enabled);
+    return true;
+  }
+
+  /// Android 常驻通知栏（FR-UX24 / FR-UX25）：同步通知与前台服务；
+  /// 权限被拒 / 启动失败返回 false 且不改变状态（UI 回退开关并提示）。
+  Future<bool> setOngoingNotification(bool enabled) async {
+    final service = ref.read(notificationServiceProvider);
+    final ok = await service.sync(enabled);
+    if (!ok) {
+      AppLogger.warning('常驻通知同步失败，开关回退。');
+      return false;
+    }
+    state = state.copyWith(ongoingNotification: enabled);
+    await ref.read(settingsRepositoryProvider).saveOngoingNotification(enabled);
+    return true;
+  }
+
+  /// 启动同步失败时的偏好回退（FR-UX25：拒绝 → 开关回退为关）。
+  void markOngoingNotificationOff() {
+    if (!state.ongoingNotification) {
+      return;
+    }
+    state = state.copyWith(ongoingNotification: false);
+    unawaited(
+      ref.read(settingsRepositoryProvider).saveOngoingNotification(false),
+    );
   }
 
   void setOnboardingCompleted(bool completed) {

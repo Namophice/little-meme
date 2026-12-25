@@ -76,7 +76,7 @@ Meme _meme(int id, {bool isAnimated = false, bool favorited = false}) => Meme(
 Finder _tile(int id) => find.byKey(ValueKey('meme_tile_$id'));
 
 void main() {
-    testWidgets('动图 GIF 胶囊与收藏 ★ 角标（§2.10）', (tester) async {
+    testWidgets('动图 GIF 胶囊与右下角收藏按钮（D-UX16）', (tester) async {
         await pumpPrismApp(
             tester,
             viewSize: const Size(1400, 900),
@@ -88,16 +88,19 @@ void main() {
         );
 
         expect(find.text('GIF'), findsOneWidget);
-        final starIcons = find.descendant(
+        // 右下角五角星收藏按钮：每张瓦片一个（已收藏实心、未收藏空心）。
+        final starButtons = find.descendant(
             of: _tile(1),
             matching: find.byWidgetPredicate(
                 (widget) => widget is GlyphIcon && widget.glyph == appStarGlyph,
             ),
         );
-        expect(starIcons, findsOneWidget);
+        expect(starButtons, findsOneWidget);
+        // 右上角不再有独立 ★ 收藏角标（已由右下角按钮取代）。
+        expect(find.text('已收藏'), findsNothing);
     });
 
-    testWidgets('桌面悬停快捷条：收藏不触发瓦片复制（§2.10）', (tester) async {
+    testWidgets('右下角收藏按钮切换收藏态且不触发复制（D-UX16）', (tester) async {
         debugDefaultTargetPlatformOverride = TargetPlatform.windows;
         addTearDown(() => debugDefaultTargetPlatformOverride = null);
         final fakePlatform = _RecordingPlatformServices();
@@ -113,27 +116,20 @@ void main() {
             ],
         );
 
-        final gesture = await tester.createGesture(kind: PointerDeviceKind.mouse);
-        await gesture.addPointer(location: Offset.zero);
-        addTearDown(gesture.removePointer);
-        await gesture.moveTo(tester.getCenter(_tile(1)));
-        await tester.pumpAndSettle();
-
-        final hoverCopy = find.byWidgetPredicate(
-            (widget) => widget is IconButton && widget.tooltip == '复制',
+        final starButton = find.descendant(
+            of: _tile(1),
+            matching: find.byWidgetPredicate(
+                (widget) => widget is GlyphIcon && widget.glyph == appStarGlyph,
+            ),
         );
-        final hoverFavorite = find.byWidgetPredicate(
-            (widget) => widget is IconButton && widget.tooltip == '收藏',
-        );
-        expect(hoverCopy, findsOneWidget);
-        expect(hoverFavorite, findsOneWidget);
+        expect(starButton, findsOneWidget);
 
-        await tester.tap(hoverFavorite);
+        await tester.tap(starButton);
         await tester.pumpAndSettle();
         expect(fakeActions.favorited, [
             [1],
         ]);
-        expect(fakePlatform.copied, isEmpty, reason: '悬停条点击不触发瓦片复制');
+        expect(fakePlatform.copied, isEmpty, reason: '收藏按钮点击不触发瓦片复制');
     });
 
     testWidgets('桌面右键菜单：复制 / 收藏 / 设标签 / 删除（§2.10）', (tester) async {

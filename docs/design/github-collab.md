@@ -1,6 +1,6 @@
 # LittleMeme GitHub 开源协作文档设计
 
-> 日期：2026-12-17 · 状态：**已定稿（配套文件同轮产出）** · 来源：用户要求「设计 Issue / PR 模板并放到 GitHub 可识别位置，另问还有哪些可提升协作规范的文档」（三轮问答 Q-GH01–Q-GH06）
+> 日期：2026-12-17 · 状态：**已实施（配套文件同轮产出；T-GH06 仓库设置 2026-12-25 完成）** · 来源：用户要求「设计 Issue / PR 模板并放到 GitHub 可识别位置，另问还有哪些可提升协作规范的文档」（三轮问答 Q-GH01–Q-GH06）
 > 关联：`cleanup.md`（Q90 / D-047 中「暂不产出 CONTRIBUTING」部分被本页 D-GH02 覆盖，CI 部分不变）、根 `README.md`（贡献段）、`docs/design/README.md`（索引）
 > 编号：Q-GH（澄清问题）、D-GH（决策）、T-GH（实施拆分）、AC-GH（验收）、A-GH（假设）
 
@@ -96,7 +96,7 @@
 | T-GH03 | 新增根 `CONTRIBUTING.md` / `SECURITY.md` / `SUPPORT.md`（双语） | ✅ 已产出（2026-12-17） |
 | T-GH04 | 根 `README.md` 贡献段中英两侧加链接（措辞不变） | ✅ 已产出（2026-12-17） |
 | T-GH05 | 索引回写：`docs/design/README.md`（新增条目 + 修正「暂不产出 CONTRIBUTING」）、`进展.md`、本页 | ✅ 已产出（2026-12-17） |
-| T-GH06 | 仓库设置：启用 Discussions、私密漏洞报告、创建 `bug` / `enhancement` label | ⏳ 待用户在 GitHub 网页操作 |
+| T-GH06 | 仓库设置：启用 Discussions、私密漏洞报告、创建 `bug` / `enhancement` label | ✅ 已完成（2026-12-25） |
 
 ## 7. 验收（AC-GH）
 

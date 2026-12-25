@@ -1,4 +1,9 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- 常驻通知栏（FR-UX24 / FR-UX25 / D-UX22）：Android 13+ 通知权限 +
+         long-running 前台服务声明（Android 14+ 要求前台服务类型）。 -->
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_LONG_RUNNING" />
     <application
         android:label="Little Meme"
         android:name="${applicationName}"
@@ -30,6 +35,11 @@
         <meta-data
             android:name="flutterEmbedding"
             android:value="2" />
+        <!-- 常驻通知前台服务：只作「进入程序」的常驻入口，不承载导入任务。 -->
+        <service
+            android:name=".OngoingNotificationService"
+            android:exported="false"
+            android:foregroundServiceType="longRunning" />
     </application>
     <!-- Required to query activities that can process text, see:
          https://developer.android.com/training/package-visibility and

@@ -43,6 +43,14 @@ void main() {
     await tester.pumpAndSettle();
   }
 
+  testWidgets('关于页展示当前构建版本号', (tester) async {
+    final launcher = _RecordingUrlLauncher();
+    await openSettings(tester, launcher);
+
+    expect(AppInfo.version, '0.1.1-beta.1');
+    expect(find.text('版本 ${AppInfo.version}'), findsOneWidget);
+  });
+
   testWidgets('检查新版本打开 GitHub Releases 页面', (tester) async {
     final launcher = _RecordingUrlLauncher();
     await openSettings(tester, launcher);

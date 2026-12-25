@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    通知栏单色图标（FR-UX24 / A-UX22）：与应用蓝白猫脸 Logo 同构——
+    白圆脸 + 双耳 + 双眼 + ω 猫嘴 + 腮红，系统按 alpha 着色。
+    小尺寸下（≤32 px）沿用视觉迭代二的简化口径：脸 + 双耳 + 双眼 + 单弧嘴。
+-->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <!-- 左耳 -->
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:pathData="M5.2,4.2 L8.6,3.6 L8.4,8.2 Z" />
+    <!-- 右耳 -->
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:pathData="M18.8,4.2 L15.4,3.6 L15.6,8.2 Z" />
+    <!-- 圆脸 -->
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:pathData="M12,6.2 A7.4,7.4 0 1,1 12,21 A7.4,7.4 0 1,1 12,6.2 Z" />
+    <!-- 左眼（镂空） -->
+    <path
+        android:fillColor="#FF000000"
+        android:fillAlpha="0.45"
+        android:pathData="M9.4,11.4 A1.15,1.15 0 1,1 9.4,13.7 A1.15,1.15 0 1,1 9.4,11.4 Z" />
+    <!-- 右眼（镂空） -->
+    <path
+        android:fillColor="#FF000000"
+        android:fillAlpha="0.45"
+        android:pathData="M14.6,11.4 A1.15,1.15 0 1,1 14.6,13.7 A1.15,1.15 0 1,1 14.6,11.4 Z" />
+    <!-- ω 猫嘴（镂空描边） -->
+    <path
+        android:strokeColor="#FF000000"
+        android:strokeAlpha="0.45"
+        android:strokeWidth="1.1"
+        android:strokeLineCap="round"
+        android:pathData="M9.8,16 Q10.9,17.3 12,16.2 Q13.1,17.3 14.2,16" />
+</vector>

@@ -169,43 +169,35 @@ class AppLocalizationsEn extends AppLocalizations {
   String get importBackground => 'Continue in background';
 
   @override
-  String get importResultTitle => 'Import finished';
-
-  @override
-  String importResultSummary(int succeeded, int skipped) {
-    return '$succeeded imported · $skipped skipped';
+  String importToastImported(int count) {
+    return 'Imported $count';
   }
 
   @override
-  String importResultFailedCount(int count) {
-    return '$count failed';
+  String importToastImportedSkipped(int count, int skipped) {
+    return 'Imported $count, skipped $skipped duplicates';
   }
 
   @override
-  String get importResultCanceled => 'Canceled; completed items are kept.';
-
-  @override
-  String get importResultAborted =>
-      'Aborted: disk full or database write failure; completed items are kept.';
-
-  @override
-  String get importFailedDetails => 'Failed details';
-
-  @override
-  String importMoreFailures(int count) {
-    return 'and $count more failures not shown';
+  String importToastImportedFailed(int count, int failed) {
+    return 'Imported $count, $failed failed';
   }
 
   @override
-  String importRetryFailed(int count) {
-    return 'Retry failed ($count)';
+  String importToastImportedSkippedFailed(int count, int skipped, int failed) {
+    return 'Imported $count, skipped $skipped, $failed failed';
   }
 
   @override
-  String get importViewLibrary => 'View library';
+  String get importToastAllSkipped => 'These memes are already in your library';
 
   @override
-  String get importDone => 'Done';
+  String importToastFailed(int failed) {
+    return 'Import failed: $failed couldn\'t be imported';
+  }
+
+  @override
+  String get importToastCanceled => 'Import canceled (imported items are kept)';
 
   @override
   String get importErrorUnsupportedFormat => 'Unsupported format';
@@ -277,6 +269,24 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settingsThemeColor => 'Accent color';
 
   @override
+  String get settingsPreviewTileSize => 'Preview tile size';
+
+  @override
+  String get tileSizeExtraSmall => 'Extra small';
+
+  @override
+  String get tileSizeSmall => 'Small';
+
+  @override
+  String get tileSizeMedium => 'Standard';
+
+  @override
+  String get tileSizeLarge => 'Large';
+
+  @override
+  String get tileSizeExtraLarge => 'Extra large';
+
+  @override
   String get themeColorWarmOrange => 'Warm orange';
 
   @override
@@ -326,6 +336,42 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get animationStatic => 'Static only';
+
+  @override
+  String get settingsLaunchAtLogin => 'Launch at login';
+
+  @override
+  String get settingsLaunchAtLoginHint =>
+      'Start automatically at login; closing the window keeps it in the tray';
+
+  @override
+  String get settingsLaunchAtLoginFailed =>
+      'Failed to set launch at login, please retry';
+
+  @override
+  String get settingsOngoingNotification => 'Keep in notification bar';
+
+  @override
+  String get settingsOngoingNotificationHint =>
+      'Keep an entry in the notification bar; tap to return to the library';
+
+  @override
+  String get settingsOngoingNotificationFailed =>
+      'Couldn\'t enable notifications; allow them in system settings';
+
+  @override
+  String get settingsBatteryOptimization => 'Battery optimization';
+
+  @override
+  String get settingsBatteryOptimizationAdded => 'On the whitelist';
+
+  @override
+  String get settingsBatteryOptimizationNotAdded =>
+      'Not on the whitelist; tap to open system settings (some devices also need auto-start / background permissions)';
+
+  @override
+  String get settingsBatteryOptimizationOpenFailed =>
+      'Couldn\'t open battery optimization settings';
 
   @override
   String get settingsShortcut => 'Shortcut';
@@ -565,6 +611,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get copySemanticsHint => 'Click to copy to clipboard';
+
+  @override
+  String get shareSemanticsHint => 'Tap to share';
 
   @override
   String get gridComingSoon => 'The grid wall lands in M3';

@@ -1,5 +1,7 @@
 import 'dart:async';
 
+import 'package:flutter/foundation.dart'
+    show defaultTargetPlatform, TargetPlatform;
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:prism_ui/icons/icons.dart';
@@ -18,6 +20,7 @@ import '../../common/widgets/font_ui_helpers.dart';
 import '../../takeout/application/hotkey_controller.dart';
 import '../application/settings_controller.dart';
 import '../domain/app_settings.dart';
+import 'battery_optimization_row.dart';
 import 'hotkey_recorder_dialog.dart';
 import 'theme_color_picker.dart';
 
@@ -68,6 +71,13 @@ class SettingsPage extends ConsumerWidget {
               _SettingsChoice(
                 title: l10n.settingsThemeColor,
                 child: const ThemeColorPicker(),
+              ),
+              _SettingsChoice(
+                title: l10n.settingsPreviewTileSize,
+                child: _PreviewTileSizeSelector(
+                  value: settings.previewTileSize,
+                  onChanged: controller.setPreviewTileSize,
+                ),
               ),
             ],
           ),
@@ -130,6 +140,31 @@ class SettingsPage extends ConsumerWidget {
                   onChanged: controller.setAnimationPolicy,
                 ),
               ),
+              // 开机自启动：仅桌面（D-UX21 / FR-UX22），Android 不显示。
+              if (_isDesktopPlatform)
+                _SettingsRow(
+                  title: l10n.settingsLaunchAtLogin,
+                  subtitle: l10n.settingsLaunchAtLoginHint,
+                  trailing: Checkbox(
+                    value: settings.launchAtLogin,
+                    onChanged: (value) =>
+                        unawaited(_setLaunchAtLogin(context, ref, value ?? false)),
+                  ),
+                ),
+              // 常驻通知栏：仅 Android（D-UX22 / FR-UX24），桌面不显示。
+              if (_isAndroidPlatform)
+                _SettingsRow(
+                  title: l10n.settingsOngoingNotification,
+                  subtitle: l10n.settingsOngoingNotificationHint,
+                  trailing: Checkbox(
+                    value: settings.ongoingNotification,
+                    onChanged: (value) => unawaited(
+                      _setOngoingNotification(context, ref, value ?? false),
+                    ),
+                  ),
+                ),
+              // 电池优化白名单：仅 Android（FR-UX25 后半句），桌面不显示。
+              if (_isAndroidPlatform) const BatteryOptimizationRow(),
             ],
           ),
           _SettingsSection(
@@ -271,6 +306,55 @@ class SettingsPage extends ConsumerWidget {
     BannerLevel? level,
   }) {
     BannerHost.maybeOf(context)?.show(message, level: level ?? BannerLevel.info);
+  }
+
+  /// 开机自启动仅桌面平台（Windows / Linux）显示（D-UX21）。
+  bool get _isDesktopPlatform {
+    return switch (defaultTargetPlatform) {
+      TargetPlatform.windows || TargetPlatform.linux => true,
+      _ => false,
+    };
+  }
+
+  /// 常驻通知栏仅 Android 显示（D-UX22）。
+  bool get _isAndroidPlatform {
+    return defaultTargetPlatform == TargetPlatform.android;
+  }
+
+  /// 开机自启动切换（FR-UX22 / FR-UX23）：写入失败时开关回退（状态未变）并提示。
+  Future<void> _setLaunchAtLogin(
+    BuildContext context,
+    WidgetRef ref,
+    bool enabled,
+  ) async {
+    final ok = await ref
+        .read(settingsControllerProvider.notifier)
+        .setLaunchAtLogin(enabled);
+    if (!ok && context.mounted) {
+      _showBanner(
+        context,
+        AppLocalizations.of(context).settingsLaunchAtLoginFailed,
+        level: BannerLevel.error,
+      );
+    }
+  }
+
+  /// 常驻通知栏切换（FR-UX24 / FR-UX25）：权限被拒 / 启动失败时开关回退并提示。
+  Future<void> _setOngoingNotification(
+    BuildContext context,
+    WidgetRef ref,
+    bool enabled,
+  ) async {
+    final ok = await ref
+        .read(settingsControllerProvider.notifier)
+        .setOngoingNotification(enabled);
+    if (!ok && context.mounted) {
+      _showBanner(
+        context,
+        AppLocalizations.of(context).settingsOngoingNotificationFailed,
+        level: BannerLevel.error,
+      );
+    }
   }
 
   /// 检查新版本（T-CL04）：打开 GitHub Releases 页；打不开时轻提示，
@@ -435,5 +519,44 @@ class _SettingsChoice extends StatelessWidget {
         ],
       ),
     );
+  }
+}
+
+/// 预览图片框尺寸五档单选（FR-UX19 / D-UX18）：胶囊 chips 流式排布，
+/// 窄屏自动换行，选中态高亮。
+class _PreviewTileSizeSelector extends StatelessWidget {
+  const _PreviewTileSizeSelector({
+    required this.value,
+    required this.onChanged,
+  });
+
+  final PreviewTileSize value;
+  final ValueChanged<PreviewTileSize> onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    return Wrap(
+      spacing: 8,
+      runSpacing: 8,
+      children: [
+        for (final size in PreviewTileSize.values)
+          Chip(
+            selected: size == value,
+            onPressed: () => onChanged(size),
+            label: _labelOf(l10n, size),
+          ),
+      ],
+    );
+  }
+
+  String _labelOf(AppLocalizations l10n, PreviewTileSize size) {
+    return switch (size) {
+      PreviewTileSize.extraSmall => l10n.tileSizeExtraSmall,
+      PreviewTileSize.small => l10n.tileSizeSmall,
+      PreviewTileSize.medium => l10n.tileSizeMedium,
+      PreviewTileSize.large => l10n.tileSizeLarge,
+      PreviewTileSize.extraLarge => l10n.tileSizeExtraLarge,
+    };
   }
 }

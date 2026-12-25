@@ -1,7 +1,7 @@
 # LittleMeme 技术架构设计
 
 > 状态：初稿 · 含字体/语言迭代 · 含视觉/主题重构（§14）
-> 最后更新：2026-12-12
+> 最后更新：2026-12-25
 
 ## 1. 架构目标
 
@@ -220,9 +220,10 @@ flowchart LR
 ## 10. 构建与发布
 
 - **应用标识**：`icu.namophice.littlememe`（Android 包名、Windows 应用 ID 统一）；显示名 `Little Meme`（D-033）
-- **版本号**：`MAJOR.MINOR.PATCH+BUILD`，与 Git tag 对齐（本次发布 `v0.1.1-beta.0`，2026-12-17 调整，`import-confirm.md` D-UX12）。
+- **版本号**：`MAJOR.MINOR.PATCH+BUILD`，与 Git tag 对齐（本次发布 `v0.1.1-beta.1`，2026-12-24 由 `v0.1.1-beta.0` 调整；原口径见 `import-confirm.md` D-UX12）。
 - **Windows**：`flutter build windows --release`，产物为目录形态；打包为 zip 绿色版，后续再考虑安装器（Inno Setup / MSIX）。
-- **Android**：`flutter build apk --release --split-per-abi`，首版提供 `arm64-v8a`，必要时补 `armeabi-v7a`；使用自有签名密钥，密钥不入库。
+- **Android**：`flutter build apk --release --split-per-abi`，首版提供 `arm64-v8a`，必要时补 `armeabi-v7a`；使用自有签名密钥，密钥不入库。**本次发布（v0.1.1-beta.1）仅构建 release 版 APK，不构建、不发布 debug 版 APK（2026-12-24，D-052）**。
+- **签名正式化（2026-12-25，D-053）**：release 优先用自有密钥签名（`android/key.properties` 驱动 `signingConfigs.release`），密钥不入库、经 GitHub 机密变量注入 CI；本地无 `key.properties`（或字段不全）时回退 debug 签名、不阻断本地开发，CI 侧机密变量缺失则「配置签名」步骤显式失败（不回退 debug 签名）。
 - **CI（可选）**：GitHub Actions 在打 tag 时构建双端产物并附加到 Release。
 - **GPL 合规**：Release 页面附源码链接；应用内"关于"页展示许可证与源码地址。
 
@@ -255,7 +256,7 @@ flowchart LR
 | M2 导入 | 目录（Windows）/ 文件导入、哈希去重、缩略图、进度与报告 | 已实施（2026-12-13，见 `import.md`） |
 | M3 浏览与整理 | 网格墙、标签 CRUD、批量打标签、筛选排序、收藏、删除 | 已实施（2026-12-15，见 `library-organize.md` §11） |
 | M4 取用 | 剪贴板复制、Android 分享、Win 快捷键（快捷面板已于 2026-12-17 移除，改唤起主窗切表情库，见 `ux-fixes.md`） | 已实施（2026-12-15，见 `take-out.md` §11；剪贴板复制已随 click-copy 提前交付） |
-| M5 收尾 | 设置页、简中/英文 i18n、语言与字体选择、日志、打包发布、README/LICENSE | 待启动：先完成 `cleanup.md` 的 T-CL 清理项，发布版本 **v0.1.1-beta.0**（2026-12-17 由 v0.1.0 调整，`import-confirm.md` D-UX12） |
+| M5 收尾 | 设置页、简中/英文 i18n、语言与字体选择、日志、打包发布、README/LICENSE | ✅ 已完成（2026-12-25 发布 **v0.1.1-beta.1**；2026-12-24 由 v0.1.1-beta.0 调整；原口径 2026-12-17 由 v0.1.0 调整，`import-confirm.md` D-UX12） |
 
 ## 13. 字体与语言迭代（2026-12-12）
 
@@ -427,7 +428,7 @@ lib/app/
 
 ## 16. 桌面体验与界面修正（2026-12-17）
 
-> 需求、决策与验收见 [ux-fixes.md](./ux-fixes.md)（FR-UX01–07 / D-UX01–07 / T-UX01–08）。**状态：已定稿，待实施。**
+> 需求、决策与验收见 [ux-fixes.md](./ux-fixes.md)（FR-UX01–07 / D-UX01–07 / T-UX01–08）。**状态：已实施（2026-12-17）。**
 
 - **单实例**：`SingleInstanceService`（命名互斥量 + 命名事件 / 管道通知已有实例唤起，失败按多实例兜底记日志）；Android `singleTask`；启动流程 §4 已同步。
 - **窗口状态机**：`normal ↔ hidden`（panel 形态与失焦收盘移除）；快捷键 `onPressed` 契约改「显示主窗 + 切表情库 + 前置」，幂等不隐藏。
@@ -438,7 +439,7 @@ lib/app/
 
 ## 17. 导入确认弹窗修正与版本号（2026-12-17）
 
-> 需求、决策与验收见 [import-confirm.md](./import-confirm.md)（FR-UX08–12 / D-UX08–12 / T-UX09–13）。**状态：已定稿，待实施。**
+> 需求、决策与验收见 [import-confirm.md](./import-confirm.md)（FR-UX08–12 / D-UX08–12 / T-UX09–13）。**状态：已实施（2026-12-17）。**
 
 - **确认弹窗（步骤 2）**：去 title 与来源，信息区仅「已选 N 个文件 + 总大小」；目录流程保留「包含子目录」开关于信息区下方；按钮上下双排、居中、铺满内容区（重新选择在上、开始导入主按钮在下）；文件 / 目录、双端同一规格。
 - **重新选择**：重开系统选择器（文件 → 多选、目录 → 目录），重选后重新扫描刷新信息区；选择器内取消 → 返回原弹窗、原选择不变。

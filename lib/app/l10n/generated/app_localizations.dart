@@ -371,65 +371,47 @@ abstract class AppLocalizations {
   /// **'后台继续'**
   String get importBackground;
 
-  /// No description provided for @importResultTitle.
+  /// No description provided for @importToastImported.
   ///
   /// In zh, this message translates to:
-  /// **'导入完成'**
-  String get importResultTitle;
+  /// **'已导入 {count} 张'**
+  String importToastImported(int count);
 
-  /// No description provided for @importResultSummary.
+  /// No description provided for @importToastImportedSkipped.
   ///
   /// In zh, this message translates to:
-  /// **'成功 {succeeded} · 跳过 {skipped}'**
-  String importResultSummary(int succeeded, int skipped);
+  /// **'已导入 {count} 张，跳过 {skipped} 张重复'**
+  String importToastImportedSkipped(int count, int skipped);
 
-  /// No description provided for @importResultFailedCount.
+  /// No description provided for @importToastImportedFailed.
   ///
   /// In zh, this message translates to:
-  /// **'失败 {count} 个'**
-  String importResultFailedCount(int count);
+  /// **'已导入 {count} 张，{failed} 张未能导入'**
+  String importToastImportedFailed(int count, int failed);
 
-  /// No description provided for @importResultCanceled.
+  /// No description provided for @importToastImportedSkippedFailed.
   ///
   /// In zh, this message translates to:
-  /// **'已取消，已完成项已保留。'**
-  String get importResultCanceled;
+  /// **'已导入 {count} 张，跳过 {skipped} 张，{failed} 张失败'**
+  String importToastImportedSkippedFailed(int count, int skipped, int failed);
 
-  /// No description provided for @importResultAborted.
+  /// No description provided for @importToastAllSkipped.
   ///
   /// In zh, this message translates to:
-  /// **'已中止：磁盘空间不足或数据库写入失败，已完成项已保留。'**
-  String get importResultAborted;
+  /// **'这些表情已经在库里'**
+  String get importToastAllSkipped;
 
-  /// No description provided for @importFailedDetails.
+  /// No description provided for @importToastFailed.
   ///
   /// In zh, this message translates to:
-  /// **'失败详情'**
-  String get importFailedDetails;
+  /// **'导入失败：{failed} 张未能导入'**
+  String importToastFailed(int failed);
 
-  /// No description provided for @importMoreFailures.
+  /// No description provided for @importToastCanceled.
   ///
   /// In zh, this message translates to:
-  /// **'还有 {count} 个失败未展示'**
-  String importMoreFailures(int count);
-
-  /// No description provided for @importRetryFailed.
-  ///
-  /// In zh, this message translates to:
-  /// **'重试失败项（{count}）'**
-  String importRetryFailed(int count);
-
-  /// No description provided for @importViewLibrary.
-  ///
-  /// In zh, this message translates to:
-  /// **'查看表情库'**
-  String get importViewLibrary;
-
-  /// No description provided for @importDone.
-  ///
-  /// In zh, this message translates to:
-  /// **'完成'**
-  String get importDone;
+  /// **'已取消导入（已导入部分保留）'**
+  String get importToastCanceled;
 
   /// No description provided for @importErrorUnsupportedFormat.
   ///
@@ -563,6 +545,42 @@ abstract class AppLocalizations {
   /// **'主题色'**
   String get settingsThemeColor;
 
+  /// No description provided for @settingsPreviewTileSize.
+  ///
+  /// In zh, this message translates to:
+  /// **'预览图片框尺寸'**
+  String get settingsPreviewTileSize;
+
+  /// No description provided for @tileSizeExtraSmall.
+  ///
+  /// In zh, this message translates to:
+  /// **'特小'**
+  String get tileSizeExtraSmall;
+
+  /// No description provided for @tileSizeSmall.
+  ///
+  /// In zh, this message translates to:
+  /// **'小'**
+  String get tileSizeSmall;
+
+  /// No description provided for @tileSizeMedium.
+  ///
+  /// In zh, this message translates to:
+  /// **'标准'**
+  String get tileSizeMedium;
+
+  /// No description provided for @tileSizeLarge.
+  ///
+  /// In zh, this message translates to:
+  /// **'大'**
+  String get tileSizeLarge;
+
+  /// No description provided for @tileSizeExtraLarge.
+  ///
+  /// In zh, this message translates to:
+  /// **'特大'**
+  String get tileSizeExtraLarge;
+
   /// No description provided for @themeColorWarmOrange.
   ///
   /// In zh, this message translates to:
@@ -664,6 +682,66 @@ abstract class AppLocalizations {
   /// In zh, this message translates to:
   /// **'仅静态'**
   String get animationStatic;
+
+  /// No description provided for @settingsLaunchAtLogin.
+  ///
+  /// In zh, this message translates to:
+  /// **'开机自启动'**
+  String get settingsLaunchAtLogin;
+
+  /// No description provided for @settingsLaunchAtLoginHint.
+  ///
+  /// In zh, this message translates to:
+  /// **'开机后自动启动，关闭窗口后驻留托盘'**
+  String get settingsLaunchAtLoginHint;
+
+  /// No description provided for @settingsLaunchAtLoginFailed.
+  ///
+  /// In zh, this message translates to:
+  /// **'开机自启动设置失败，请重试'**
+  String get settingsLaunchAtLoginFailed;
+
+  /// No description provided for @settingsOngoingNotification.
+  ///
+  /// In zh, this message translates to:
+  /// **'常驻通知栏'**
+  String get settingsOngoingNotification;
+
+  /// No description provided for @settingsOngoingNotificationHint.
+  ///
+  /// In zh, this message translates to:
+  /// **'在通知栏保留入口，点按回到表情库'**
+  String get settingsOngoingNotificationHint;
+
+  /// No description provided for @settingsOngoingNotificationFailed.
+  ///
+  /// In zh, this message translates to:
+  /// **'无法开启通知，请在系统设置中允许通知'**
+  String get settingsOngoingNotificationFailed;
+
+  /// No description provided for @settingsBatteryOptimization.
+  ///
+  /// In zh, this message translates to:
+  /// **'电池优化白名单'**
+  String get settingsBatteryOptimization;
+
+  /// No description provided for @settingsBatteryOptimizationAdded.
+  ///
+  /// In zh, this message translates to:
+  /// **'已加入白名单'**
+  String get settingsBatteryOptimizationAdded;
+
+  /// No description provided for @settingsBatteryOptimizationNotAdded.
+  ///
+  /// In zh, this message translates to:
+  /// **'未加入白名单，点按前往系统设置（部分机型还需放行自启动 / 后台管理）'**
+  String get settingsBatteryOptimizationNotAdded;
+
+  /// No description provided for @settingsBatteryOptimizationOpenFailed.
+  ///
+  /// In zh, this message translates to:
+  /// **'无法打开电池优化设置页'**
+  String get settingsBatteryOptimizationOpenFailed;
 
   /// No description provided for @settingsShortcut.
   ///
@@ -1114,6 +1192,12 @@ abstract class AppLocalizations {
   /// In zh, this message translates to:
   /// **'点击复制到剪贴板'**
   String get copySemanticsHint;
+
+  /// No description provided for @shareSemanticsHint.
+  ///
+  /// In zh, this message translates to:
+  /// **'点按分享'**
+  String get shareSemanticsHint;
 
   /// No description provided for @gridComingSoon.
   ///

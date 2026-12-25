@@ -15,8 +15,8 @@ import '../application/library_grid.dart';
 import '../application/library_selection_controller.dart';
 import '../application/meme_actions.dart';
 
-/// 多选底部操作条（T-M3-04 / §2.3）：桌面底部居中悬浮，移动端位于 dock 上方
-/// 安全区；窄屏横向滚动。多选未激活时不占位。
+/// 多选底部操作条（D-UX24 / D-UX27）：通栏铺到内容区左右边缘，移动端位于
+/// dock 上方安全区；动作按钮等分，等分宽不足 44 dp 时横向滚动。多选未激活时不占位。
 ///
 /// 「分享」仅 Android 且恰好 1 张可用（FR-M4-06 / A-M4-02）。
 class MultiSelectBar extends ConsumerStatefulWidget {
@@ -46,142 +46,133 @@ class _MultiSelectBarState extends ConsumerState<MultiSelectBar> {
             platformServicesProvider.select((s) => s.supportsSystemShare),
         );
 
+        final actions = <Widget>[
+            _action(
+                context,
+                l10n.multiSelectTag,
+                () => unawaited(showTagPickerPanel(context, ids)),
+            ),
+            _action(
+                context,
+                l10n.memeActionFavorite,
+                () => unawaited(
+                    _run(
+                        context,
+                        () => ref.read(memeActionsProvider).favorite(ids),
+                    ),
+                ),
+            ),
+            _action(
+                context,
+                l10n.memeActionUnfavorite,
+                () => unawaited(
+                    _run(
+                        context,
+                        () => ref.read(memeActionsProvider).unfavorite(ids),
+                    ),
+                ),
+            ),
+            if (supportsShare)
+                _action(
+                    context,
+                    l10n.memeActionShare,
+                    singleMeme == null
+                        ? null
+                        : () => unawaited(_share(singleMeme)),
+                ),
+            _action(
+                context,
+                l10n.memeActionCopy,
+                singleMeme == null
+                    ? null
+                    : () => unawaited(
+                        showCopyFeedback(context, () async {
+                            await ref
+                                .read(platformServicesProvider)
+                                .copyImage(
+                                    ref
+                                        .read(appPathsProvider)
+                                        .memeFile(singleMeme.fileName)
+                                        .path,
+                                );
+                            return true;
+                        }),
+                    ),
+            ),
+            _action(
+                context,
+                l10n.memeActionDelete,
+                () => unawaited(_confirmDelete(context, ids)),
+            ),
+            _action(
+                context,
+                l10n.commonCancel,
+                () => ref
+                    .read(librarySelectionControllerProvider.notifier)
+                    .clear(),
+            ),
+        ];
+
         return Padding(
-            padding: const EdgeInsets.fromLTRB(16, 8, 16, 12),
-            child: Center(
-                child: ConstrainedBox(
-                    constraints: const BoxConstraints(maxWidth: 760),
-                    child: DecoratedBox(
-                        decoration: BoxDecoration(
-                            color: scheme.surfaceContainerHigh,
-                            borderRadius: BorderRadius.circular(16),
-                            boxShadow: const [
-                                BoxShadow(
-                                    color: Color(0x33000000),
-                                    blurRadius: 16,
-                                    offset: Offset(0, 6),
-                                ),
-                            ],
+            padding: const EdgeInsets.only(top: 8, bottom: 12),
+            child: DecoratedBox(
+                key: const ValueKey('multi_select_bar_surface'),
+                decoration: BoxDecoration(
+                    color: scheme.surfaceContainerHigh,
+                    borderRadius: BorderRadius.circular(16),
+                    boxShadow: const [
+                        BoxShadow(
+                            color: Color(0x33000000),
+                            blurRadius: 16,
+                            offset: Offset(0, 6),
                         ),
-                        child: Padding(
-                            padding: const EdgeInsets.symmetric(
-                                horizontal: 12,
-                                vertical: 4,
+                    ],
+                ),
+                child: Padding(
+                    padding: const EdgeInsets.symmetric(vertical: 4),
+                    child: Row(
+                        children: [
+                            Text(
+                                l10n.multiSelectCount(count),
+                                maxLines: 1,
                             ),
-                            child: Row(
-                                children: [
-                                    Flexible(
-                                        child: Text(
-                                            l10n.multiSelectCount(count),
-                                            maxLines: 1,
-                                            overflow: TextOverflow.ellipsis,
-                                        ),
-                                    ),
-                                    const SizedBox(width: 8),
-                                    Expanded(
-                                        child: SingleChildScrollView(
+                            const SizedBox(width: 8),
+                            Expanded(
+                                child: LayoutBuilder(
+                                    builder: (context, constraints) {
+                                        final equalWidth =
+                                            constraints.maxWidth /
+                                                actions.length;
+                                        if (equalWidth >= 44) {
+                                            return Row(
+                                                children: [
+                                                    for (final action in actions)
+                                                        Expanded(child: action),
+                                                ],
+                                            );
+                                        }
+                                        return SingleChildScrollView(
+                                            key: const ValueKey(
+                                                'multi_select_actions_scroll',
+                                            ),
                                             scrollDirection: Axis.horizontal,
                                             child: Row(
                                                 children: [
-                                                    _action(
-                                                        context,
-                                                        l10n.multiSelectTag,
-                                                        () => unawaited(
-                                                            showTagPickerPanel(
-                                                                context,
-                                                                ids,
-                                                            ),
-                                                        ),
-                                                    ),
-                                                    _action(
-                                                        context,
-                                                        l10n.memeActionFavorite,
-                                                        () => unawaited(
-                                                            _run(
-                                                                context,
-                                                                () => ref
-                                                                    .read(
-                                                                        memeActionsProvider,
-                                                                    )
-                                                                    .favorite(ids),
-                                                            ),
-                                                        ),
-                                                    ),
-                                                    _action(
-                                                        context,
-                                                        l10n.memeActionUnfavorite,
-                                                        () => unawaited(
-                                                            _run(
-                                                                context,
-                                                                () => ref
-                                                                    .read(
-                                                                        memeActionsProvider,
-                                                                    )
-                                                                    .unfavorite(ids),
-                                                            ),
-                                                        ),
-                                                    ),
-                                                    _action(
-                                                        context,
-                                                        l10n.memeActionCopy,
-                                                        singleMeme == null
-                                                            ? null
-                                                            : () => unawaited(
-                                                                showCopyFeedback(
-                                                                    context,
-                                                                    () async {
-                                                                        await ref
-                                                                            .read(
-                                                                                platformServicesProvider,
-                                                                            )
-                                                                            .copyImage(
-                                                                                ref.read(appPathsProvider).memeFile(singleMeme.fileName).path,
-                                                                            );
-                                                                        return true;
-                                                                    },
+                                                    for (final action in actions)
+                                                        ConstrainedBox(
+                                                            constraints:
+                                                                const BoxConstraints(
+                                                                    minWidth: 44,
                                                                 ),
-                                                            ),
-                                                    ),
-                                                    if (supportsShare)
-                                                        _action(
-                                                            context,
-                                                            l10n.memeActionShare,
-                                                            singleMeme == null
-                                                                ? null
-                                                                : () => unawaited(
-                                                                    _share(
-                                                                        singleMeme,
-                                                                    ),
-                                                                ),
+                                                            child: action,
                                                         ),
-                                                    _action(
-                                                        context,
-                                                        l10n.memeActionDelete,
-                                                        () => unawaited(
-                                                            _confirmDelete(
-                                                                context,
-                                                                ids,
-                                                            ),
-                                                        ),
-                                                    ),
                                                 ],
                                             ),
-                                        ),
-                                    ),
-                                    const SizedBox(width: 8),
-                                    _action(
-                                        context,
-                                        l10n.commonCancel,
-                                        () => ref
-                                            .read(
-                                                librarySelectionControllerProvider
-                                                    .notifier,
-                                            )
-                                            .clear(),
-                                    ),
-                                ],
+                                        );
+                                    },
+                                ),
                             ),
-                        ),
+                        ],
                     ),
                 ),
             ),
@@ -193,7 +184,11 @@ class _MultiSelectBarState extends ConsumerState<MultiSelectBar> {
         String label,
         VoidCallback? onPressed,
     ) {
-        return TextButton(onPressed: onPressed, child: Text(label));
+        return TextButton(
+            key: ValueKey('multi_select_action_$label'),
+            onPressed: onPressed,
+            child: Text(label),
+        );
     }
 
     /// Android 单张系统分享（FR-M4-06）：原图文件，失败分类提示；进行中守卫防重。

@@ -9,10 +9,9 @@ import '../domain/import_models.dart';
 import '../domain/import_source.dart';
 import 'import_confirm_view.dart';
 import 'import_progress_view.dart';
-import 'import_result_view.dart';
 
-/// 向导关闭方式（设计 D-P03：关闭 = 最小化，不取消）。
-enum ImportWizardResult { done, viewLibrary }
+/// 向导关闭方式：导入结束自动关闭（D-UX13），不再产出结果页。
+enum ImportWizardResult { done }
 
 /// 完整导入流程：直连系统多选文件选择器 → 控制器扫描 → 向导。
 ///
@@ -49,6 +48,58 @@ Future<ImportWizardResult?> pickFolderAndShowWizard(
   return showImportWizard(context);
 }
 
+/// 导入结束的 Toast 文案与级别（D-UX13）：导入结束不再弹结果页，只发一条
+/// 顶部居中 Toast；失败明细只进日志，不提供界面入口。
+///
+/// 返回 null 表示无可提示内容（成功 / 跳过 / 失败均为 0，理论上不会发生）。
+({String text, BannerLevel level})? importResultToast(
+  AppLocalizations l10n,
+  ImportResult? result,
+) {
+  if (result == null) {
+    return null;
+  }
+  if (result.status == ImportStatus.canceled) {
+    return (text: l10n.importToastCanceled, level: BannerLevel.info);
+  }
+  final succeeded = result.succeeded;
+  final skipped = result.skipped;
+  final failed = result.failed;
+  if (succeeded == 0 && failed > 0) {
+    // 全部失败 / 中止（成功 0 且失败 > 0）。
+    return (text: l10n.importToastFailed(failed), level: BannerLevel.error);
+  }
+  if (succeeded == 0 && skipped > 0) {
+    // 全部跳过（成功 0）。
+    return (text: l10n.importToastAllSkipped, level: BannerLevel.info);
+  }
+  if (succeeded == 0) {
+    return null;
+  }
+  if (skipped == 0 && failed == 0) {
+    return (
+      text: l10n.importToastImported(succeeded),
+      level: BannerLevel.success,
+    );
+  }
+  if (skipped > 0 && failed == 0) {
+    return (
+      text: l10n.importToastImportedSkipped(succeeded, skipped),
+      level: BannerLevel.info,
+    );
+  }
+  if (skipped == 0) {
+    return (
+      text: l10n.importToastImportedFailed(succeeded, failed),
+      level: BannerLevel.warning,
+    );
+  }
+  return (
+    text: l10n.importToastImportedSkippedFailed(succeeded, skipped, failed),
+    level: BannerLevel.warning,
+  );
+}
+
 /// 打开导入向导弹层（FormSheet，宽度固定 440）。
 Future<ImportWizardResult?> showImportWizard(BuildContext context) {
   return showFormSheet<ImportWizardResult>(
@@ -68,13 +119,25 @@ class ImportWizardView extends ConsumerWidget {
     final controller = ref.read(importControllerProvider.notifier);
     final isCompact = ScaffoldSurface.of(context).isCompact;
 
+    // 导入结束自动关闭弹层（D-UX13）：不再渲染结果页、无需用户点击。
+    ref.listen(importControllerProvider, (previous, next) {
+      if (next.phase == ImportPhase.finished) {
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          if (context.mounted) {
+            Navigator.of(context).pop(ImportWizardResult.done);
+          }
+        });
+      }
+    });
+
     final isConfirming = state.phase == ImportPhase.confirming;
     final title = switch (state.phase) {
       ImportPhase.idle => l10n.importScanFailedTitle,
       ImportPhase.scanning => l10n.importScanning,
       ImportPhase.confirming => l10n.importTitle,
       ImportPhase.importing => l10n.importProgressTitle,
-      ImportPhase.finished => l10n.importResultTitle,
+      // finished 由上方 ref.listen 自动关闭；此处不会实际展示。
+      ImportPhase.finished => l10n.importProgressTitle,
     };
 
     return PrismScaffold(
@@ -96,7 +159,8 @@ class ImportWizardView extends ConsumerWidget {
           onCancel: controller.cancel,
           onMinimize: () => Navigator.of(context).maybePop(),
         ),
-        ImportPhase.finished => _buildResult(context, l10n, state, controller),
+        // finished 已由上方 ref.listen 自动关闭；空占位避免闪屏。
+        ImportPhase.finished => const SizedBox.shrink(),
       },
     );
   }
@@ -133,24 +197,6 @@ class ImportWizardView extends ConsumerWidget {
     } else {
       await controller.chooseFiles();
     }
-  }
-
-  Widget _buildResult(
-    BuildContext context,
-    AppLocalizations l10n,
-    ImportState state,
-    ImportController controller,
-  ) {
-    return ImportResultView(
-      result: state.result!,
-      onRetry: () => controller.retryFailed(),
-      onViewLibrary: () =>
-          Navigator.of(context).pop(ImportWizardResult.viewLibrary),
-      onDone: () {
-        controller.dismiss();
-        Navigator.of(context).pop(ImportWizardResult.done);
-      },
-    );
   }
 }
 

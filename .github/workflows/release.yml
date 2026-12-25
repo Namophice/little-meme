@@ -1,7 +1,8 @@
 # 发布构建：推 tag（v*）触发，先执行测试门禁，再构建 Android APK（arm64-v8a）
 # 与 Windows zip 绿色版，最后自动创建 GitHub Release 挂载产物。
 # 全程在 GitHub 工作流内构建，不做本地构建。
-# 注意：首版 APK 为 debug 签名（未配置 keystore，Gradle 以 debug key 签名），签名正式化后续处理。
+# 签名：release 由 GitHub 机密变量（ANDROID_KEYSTORE_BASE64 等）注入签名，密钥不入库；
+# 机密变量缺失时「配置签名」步骤显式失败，不会静默产出 debug 签名的 Release APK。
 name: release
 
 on:
@@ -39,6 +40,42 @@ jobs:
 
       - name: Install dependencies
         run: flutter pub get
+
+      - name: 配置签名
+        env:
+          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          # 前置校验：任一机密变量缺失即失败，不允许回退 debug 签名
+          if [ -z "$ANDROID_KEYSTORE_BASE64" ]; then
+            echo "::error::机密变量 ANDROID_KEYSTORE_BASE64 缺失。Release 不得回退 debug 签名，请在仓库 Settings → Secrets and variables → Actions 中配置。"
+            exit 1
+          fi
+          if [ -z "$ANDROID_KEYSTORE_PASSWORD" ]; then
+            echo "::error::机密变量 ANDROID_KEYSTORE_PASSWORD 缺失。"
+            exit 1
+          fi
+          if [ -z "$ANDROID_KEY_ALIAS" ]; then
+            echo "::error::机密变量 ANDROID_KEY_ALIAS 缺失。"
+            exit 1
+          fi
+          if [ -z "$ANDROID_KEY_PASSWORD" ]; then
+            echo "::error::机密变量 ANDROID_KEY_PASSWORD 缺失。"
+            exit 1
+          fi
+
+          # 解码 base64 写出 keystore（不入库）
+          printf '%s' "$ANDROID_KEYSTORE_BASE64" | base64 --decode > android/keystore.jks
+
+          # 拼出 key.properties（storeFile 用 workspace 绝对路径）
+          cat > android/key.properties <<EOF
+          storeFile=${GITHUB_WORKSPACE}/android/keystore.jks
+          storePassword=${ANDROID_KEYSTORE_PASSWORD}
+          keyAlias=${ANDROID_KEY_ALIAS}
+          keyPassword=${ANDROID_KEY_PASSWORD}
+          EOF
 
       - name: Build APK (split per ABI)
         run: flutter build apk --release --split-per-abi
