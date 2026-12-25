@@ -1,9 +1,8 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
-    <!-- 常驻通知栏（FR-UX24 / FR-UX25 / D-UX22 / D-UX28）：Android 13+ 通知权限 +
-         前台服务类型声明：Android 16+ longRunning、Android 14/15 specialUse。 -->
+    <!-- 常驻通知栏（FR-UX24 / FR-UX25 / D-UX22 / D-UX29）：Android 13+ 通知权限 +
+         前台服务类型声明：API 34+ 统一 specialUse（longRunning 不存在，D-UX29）。 -->
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
-    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_LONG_RUNNING" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_SPECIAL_USE" />
     <application
         android:label="Little Meme"
@@ -40,8 +39,8 @@
         <service
             android:name=".OngoingNotificationService"
             android:exported="false"
-            android:foregroundServiceType="specialUse|longRunning">
-            <!-- specialUse 用途说明（D-UX28，Android 14/15 需此属性）：
+            android:foregroundServiceType="specialUse">
+            <!-- specialUse 用途说明（D-UX29，API 34+ 需此属性）：
                  常驻通知栏入口，点按进入应用，不承载网络 / 定位能力。 -->
             <property
                 android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"

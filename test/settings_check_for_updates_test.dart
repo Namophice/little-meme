@@ -47,7 +47,7 @@ void main() {
     final launcher = _RecordingUrlLauncher();
     await openSettings(tester, launcher);
 
-    expect(AppInfo.version, '0.1.1-beta.1');
+    expect(AppInfo.version, '0.1.1-beta.2');
     expect(find.text('版本 ${AppInfo.version}'), findsOneWidget);
   });
 
