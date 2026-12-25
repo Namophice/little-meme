@@ -7,10 +7,9 @@ import 'package:prism_ui/prism_ui.dart' show NavigationDock;
 import 'support/pump_prism_app.dart';
 
 class _FakeBatteryOptimizationService implements BatteryOptimizationService {
-  _FakeBatteryOptimizationService({this.ignoring = false, this.failOpen = false});
+  _FakeBatteryOptimizationService({this.ignoring = false});
 
   final bool ignoring;
-  final bool failOpen;
   final List<Object> openCalls = [];
 
   @override
@@ -22,7 +21,7 @@ class _FakeBatteryOptimizationService implements BatteryOptimizationService {
   @override
   Future<bool> openSettings() async {
     openCalls.add(ignoring);
-    return !failOpen;
+    return true;
   }
 }
 
