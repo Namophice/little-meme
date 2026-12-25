@@ -57,4 +57,9 @@ app.*.map.json
 /test_cache/
 /unit_test_assets/
 
+# 签名密钥（不入库）
+/android/key.properties
+*.keystore
+*.jks
+
 .vscode

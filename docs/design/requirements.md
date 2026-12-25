@@ -209,6 +209,7 @@ LittleMeme 是一个开源的表情包管理器，帮助用户把散落在本地
   - Windows：x64 构建（zip 绿色包 + 安装包，具体形态实现阶段定）
   - Android：通用 APK（`arm64-v8a` 为主，可按需补 `armeabi-v7a`）
   - **本次发布（v0.1.1-beta.1）构建范围**：仅构建 release 版 APK，不构建、不发布 debug 版 APK（2026-12-24，D-052）
+  - **签名（2026-12-25，D-053）**：release 优先使用自有密钥签名（`android/key.properties` 驱动 `signingConfigs.release`），密钥不入库、经 GitHub 机密变量注入 CI；本地无 `key.properties`（或字段不全）时回退 debug 签名、不阻断本地开发，CI 侧机密变量缺失则「配置签名」步骤显式失败（不回退 debug 签名）
 
 ## 5. 待确认问题清单
 
@@ -376,6 +377,7 @@ LittleMeme 是一个开源的表情包管理器，帮助用户把散落在本地
 | D-UX27 | 2026-12-24 | 通栏桌面仅覆盖内容区、不含侧栏；移动覆盖屏宽并位于 dock 上方，纵向位置与安全区不变 | 明确通栏边界，避免遮挡导航 |
 | D-051 | 2026-12-24 | 发布版本号由 `v0.1.1-beta.0` 调整为 `v0.1.1-beta.1`：只改「当前 / 待发布」口径（根 README、CONTRIBUTING、CHANGELOG 待发布标题、architecture §10 / §12、进展.md），历史决策与专题记录（D-050、`import-confirm.md`、architecture §17 等）保留原值 | 用户发版前指定版本号；一次性取代 D-050 的当前发布口径，D-050 作为历史记录保留 |
 | D-052 | 2026-12-24 | 本次发布（`v0.1.1-beta.1`）Android 仅构建 release 版 APK（`flutter build apk --release`），不构建、不发布 debug 版 APK | 用户发布前明确：这一版不再构建 debug 版本 APK；与 architecture §10 既有 release 口径一致，不改变构建配置与 debug 构建能力本身 |
+| D-053 | 2026-12-25 | release 优先使用自有密钥签名（`key.properties` 驱动 `signingConfigs.release`），密钥不入库、经 GitHub 机密变量注入；本地无 `key.properties` 时回退 debug 签名、不阻断开发；CI 机密变量缺失即失败、不回退 debug | 正式签名与“不静默产出 debug 签名 Release APK”双重要求：本地保留回退保开发体验，CI 侧缺失即报错保发布正确性 |
 
 ## 7. 设计推导（由已确认需求引出，待实现阶段细化）
 

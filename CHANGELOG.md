@@ -48,10 +48,10 @@ All notable changes to LittleMeme are documented here. Format based on [Keep a C
 
 ### 已知限制 · Known limitations
 
-- Android APK 为 **debug 签名**，且仅提供 **arm64-v8a** 一份；签名正式化与其它 ABI 后续版本处理
+- Android APK 为 **release 签名**（自有密钥，经 GitHub 机密变量注入），且仅提供 **arm64-v8a** 一份；其它 ABI 后续版本处理
 - Windows 交付为 zip 绿色版，暂无安装器
 - 手工验收遗留（Q88，不阻塞发布）：Windows M4 冒烟、Android 分享走查、点击即复制真机粘贴（T-CC06）
 
-- The Android APK is **debug-signed** and **arm64-v8a only**; proper signing and other ABIs will follow in later releases
+- The Android APK is **release-signed** (own key, injected via GitHub secrets) and **arm64-v8a only**; other ABIs will follow in later releases
 - Windows is shipped as a portable zip, no installer yet
 - Manual acceptance items remain open (Q88, not release-blocking): Windows M4 smoke test, Android share walkthrough, real-device paste for click-to-copy (T-CC06)
