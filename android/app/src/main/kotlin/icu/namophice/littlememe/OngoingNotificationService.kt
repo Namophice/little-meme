@@ -18,7 +18,8 @@ import androidx.core.app.NotificationCompat
  *
  * - 通知 ongoing（不可划掉），点按 = 打开 / 前置主窗；
  * - START_STICKY：被划掉后系统清理 → 服务与通知自动重建；
- * - 本服务无网络 / 定位能力，声明为 long-running 前台服务类型。
+ * - 本服务无网络 / 定位能力；前台服务类型按 D-UX28 分流：
+ *   Android 16+（API 36）用 longRunning，Android 14/15（API 34/35）用 specialUse。
  */
 class OngoingNotificationService : Service() {
 
@@ -64,11 +65,20 @@ class OngoingNotificationService : Service() {
             .setCategory(NotificationCompat.CATEGORY_SERVICE)
             .setContentIntent(pendingIntent)
             .build()
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
+        // D-UX28：Android 16（API 36）用 longRunning；Android 14/15（API 34/35）
+        // 用 specialUse（需 manifest 的 PROPERTY_SPECIAL_USE_FGS_SUBTYPE 说明用途）；
+        // 更低版本无需声明前台服务类型。
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.BAKLAVA) {
             startForeground(
                 NOTIFICATION_ID,
                 notification,
                 ServiceInfo.FOREGROUND_SERVICE_TYPE_LONG_RUNNING,
+            )
+        } else if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
+            startForeground(
+                NOTIFICATION_ID,
+                notification,
+                ServiceInfo.FOREGROUND_SERVICE_TYPE_SPECIAL_USE,
             )
         } else {
             startForeground(NOTIFICATION_ID, notification)
