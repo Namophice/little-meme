@@ -6,7 +6,7 @@ All notable changes to LittleMeme are documented here. Format based on [Keep a C
 
 ---
 
-## [0.1.1-beta.1] - 待发布
+## [0.1.1-beta.2] - 待发布
 
 首个版本。First release.
 
@@ -20,7 +20,7 @@ All notable changes to LittleMeme are documented here. Format based on [Keep a C
 - **深色模式与主题色**：浅色 / 深色 / 跟随系统，8 套预设主题色即点即用
 - **设置页「检查新版本」**：打开 GitHub Releases 页面，失败轻提示
 - **GitHub Actions**：仅 master push 检查（`flutter analyze` + `flutter test`）；推 tag 先测试再自动构建 APK 与 Windows 包并挂到 Releases
-- **桌面体验与导入确认弹窗修正**：设置页去页头、单实例（二次启动唤起已有实例）、窗口位置跨重启记忆、关窗固定进托盘、透明图浅色棋盘格、导入确认弹窗改版（去标题与来源、按钮双排、重新选择重开选择器、移动端高度自适应）；版本号 `0.1.1-beta.1`
+- **桌面体验与导入确认弹窗修正**：设置页去页头、单实例（二次启动唤起已有实例）、窗口位置跨重启记忆、关窗固定进托盘、透明图浅色棋盘格、导入确认弹窗改版（去标题与来源、按钮双排、重新选择重开选择器、移动端高度自适应）；版本号 `0.1.1-beta.2`
 
 - *M1 skeleton*: Flutter project, theme with 8 preset accent colors, drift data layer, zh/en localization, page scaffolds
 - *M2 import pipeline*: folder/file import, content-hash de-duplication, thumbnails
@@ -30,7 +30,7 @@ All notable changes to LittleMeme are documented here. Format based on [Keep a C
 - *Dark mode & accent colors*: light / dark / follow system; 8 preset accent colors
 - *Settings “Check for updates”*: opens the GitHub Releases page, with a light failure notice
 - *GitHub Actions*: checks on master push only (`flutter analyze` + `flutter test`); tag push runs tests first, then builds the APK and Windows package and attaches them to the Release
-- *Desktop UX & import dialog fixes*: settings header removal, single instance, window position memory, close-to-tray, checkerboard backdrop, import confirm dialog rework (no title/source, stacked full-width buttons, reselect reopens the picker, mobile height fits content); version `0.1.1-beta.1`
+- *Desktop UX & import dialog fixes*: settings header removal, single instance, window position memory, close-to-tray, checkerboard backdrop, import confirm dialog rework (no title/source, stacked full-width buttons, reselect reopens the picker, mobile height fits content); version `0.1.1-beta.2`
 
 ### 移除 · Removed
 

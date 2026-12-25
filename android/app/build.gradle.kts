@@ -24,9 +24,9 @@ fun releaseSigningConfigured(): Boolean {
 
 android {
     namespace = "icu.namophice.littlememe"
-    // FOREGROUND_SERVICE_TYPE_LONG_RUNNING 是 Android 16（API 36）新增常量，
-    // 而 flutter.compileSdkVersion 低于 36；根 build.gradle.kts 已把库模块抬到 36，
-    // 这里同样显式抬到 36 才能解析该常量。
+    // 前台服务类型统一为 specialUse（API 34+，D-UX29）。这里显式抬到 36，
+    // 与根 build.gradle.kts 把库模块抬到 36 保持一致（覆盖依赖对更高
+    // compileSdk 的要求），不再针对任何 longRunning 常量（该类型不存在）。
     compileSdk = 36
     ndkVersion = flutter.ndkVersion
 
