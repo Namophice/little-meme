@@ -64,7 +64,9 @@ class OngoingNotificationService : Service() {
             .setCategory(NotificationCompat.CATEGORY_SERVICE)
             .setContentIntent(pendingIntent)
             .build()
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
+        // longRunning 前台服务类型自 Android 16（API 36 / BAKLAVA）起才存在，
+        // 更低版本走无类型分支（Android 14 起才强制声明前台服务类型）。
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.BAKLAVA) {
             startForeground(
                 NOTIFICATION_ID,
                 notification,
