@@ -3,7 +3,7 @@
 > 日期：2026-12-18 · 状态：**已实施（2026-12-23，T-UX20–25 落地；Windows 自启动与 Android 常驻通知手工走查 2026-12-25 通过）** · 来源：用户 3 条新增需求（1 轮澄清 2 问）
 > 编号：**延续 UX 系列**——Q-UX10–11（澄清）、D-UX18–22（决策）、FR-UX19–25（需求）、T-UX20–25（实施拆分）、AC-UX20–25（验收）、A-UX18–23（假设）、R-UX12–15（风险）
 > 追加（2026-12-25）：设计问题单 **DQ-001** 裁定 → Q-UX18 / D-UX28 / T-UX30 / AC-UX30 / R-UX19（前台服务类型按 API 版本分支）；T-UX30 **已实施**（用户确认 2026-12-25）
-> 追加（2026-12-25）：设计问题单 **DQ-002** 裁定 → Q-UX19 / D-UX29 / T-UX31 / AC-UX30（改写）/ R-UX19（更新）：`longRunning` 并非任何 Android 版本真实存在的类型，**API 34+ 统一 `specialUse`、删除版本分支**；**D-UX28 / T-UX30 作废**，修正实施项 **T-UX31 待实施**
+> 追加（2026-12-25）：设计问题单 **DQ-002** 裁定 → Q-UX19 / D-UX29 / T-UX31 / AC-UX30（改写）/ R-UX19（更新）：`longRunning` 并非任何 Android 版本真实存在的类型，**API 34+ 统一 `specialUse`、删除版本分支**；**D-UX28 / T-UX30 作废**，修正实施项 **T-UX31 已实施并通过验证**（2026-12-25，用户确认）
 
 ## 1. 需求解析
 
@@ -76,7 +76,7 @@
 | FR-UX21 | 档位只改预览框尺寸，圆角 / 描边 / 棋盘格 / 斜线框 / cover 裁切不变 | P1 | 需求 1、D-UX19 | ✅ 已实施（2026-12-23） |
 | FR-UX22 | 桌面设置页「常规」分组新增「开机自启动」开关，默认关闭；开关即时生效并持久化 | P0 | 需求 2、D-UX21 | ✅ 已实施（2026-12-23） |
 | FR-UX23 | 开机自启动写入失败时开关回退为关闭并轻提示；程序路径变化后启动时重写启动项；Android 不显示该项 | P1 | 需求 2、D-UX21 | ✅ 已实施（2026-12-23） |
-| FR-UX24 | Android 前台服务 + 常驻通知（ongoing）；点按通知栏打开 / 前置主窗；设置页提供该功能开关；**服务类型统一 `specialUse`（API 34+，D-UX29 取代 D-UX28 的版本分支）** | P0 | 需求 3、D-UX22、D-UX29 | ✅ 已实施（2026-12-23；D-UX28 分支 2026-12-25 落地后经 DQ-002 作废，**T-UX31 待实施修正**） |
+| FR-UX24 | Android 前台服务 + 常驻通知（ongoing）；点按通知栏打开 / 前置主窗；设置页提供该功能开关；**服务类型统一 `specialUse`（API 34+，D-UX29 取代 D-UX28 的版本分支）** | P0 | 需求 3、D-UX22、D-UX29 | ✅ 已实施（2026-12-23；D-UX28 分支 2026-12-25 落地后经 DQ-002 作废；**T-UX31 修正已于 2026-12-25 实施并通过验证**） |
 | FR-UX25 | Android 13+ 通知权限申请与拒绝处理（开关回退关闭并提示）；应用被划掉后服务与通知自动重建（含电池优化白名单引导） | P1 | 需求 3、D-UX22 | ✅ 已实施（2026-12-23） |
 
 ## 4. 规格
@@ -200,11 +200,11 @@ lib/app/l10n/app_zh.arb / app_en.arb + 生成物  # 新增设置项与提示文�
 | T-UX24 | 测试：档位切换后网格尺寸断言、偏好持久化与缺键回退、自启动服务 fake 断言、通知权限拒 / 授两路断言 | T-UX20–22 |
 | T-UX25 | 验收：`flutter analyze` 干净、全量 `flutter test` 全绿、双端浅 / 深目检（五档 × 库页 / 导入向导）、Windows 自启动手工走查、Android 真机常驻通知与重建走查 | T-UX20–24 |
 | T-UX30（DQ-001 / D-UX28） | ~~Android 前台服务类型版本分支：manifest 新增 `FOREGROUND_SERVICE_SPECIAL_USE` 权限、`foregroundServiceType` 合并声明与 `PROPERTY_SPECIAL_USE_FGS_SUBTYPE` 属性；`OngoingNotificationService` 启动时按 `SDK_INT >= 36 ? longRunning : specialUse` 传类型；API 34/35 上启动失败走既有回退语义~~ **⛔ 已作废（2026-12-25，DQ-002 / D-UX29：`longRunning` 不存在）** | T-UX22 |
-| T-UX31（DQ-002 / D-UX29） | **修正实施**：`OngoingNotificationService.kt` 删除 `FOREGROUND_SERVICE_TYPE_LONG_RUNNING` 引用与 `SDK_INT` 分支，统一传 `specialUse`；`AndroidManifest.xml` 删除 `FOREGROUND_SERVICE_LONG_RUNNING` 权限与 `foregroundServiceType` 中的 `longRunning`，保留 `FOREGROUND_SERVICE_SPECIAL_USE`、`foregroundServiceType="specialUse"` 与 `PROPERTY_SPECIAL_USE_FGS_SUBTYPE`；修正 `build.gradle.kts` 中 `compileSdk=36` 的注释前提；验证 `:app:compileReleaseKotlin` 与 release APK 构建通过 | T-UX22（取代 T-UX30） |
+| T-UX31（DQ-002 / D-UX29） | **修正实施**：`OngoingNotificationService.kt` 删除 `FOREGROUND_SERVICE_TYPE_LONG_RUNNING` 引用与 `SDK_INT` 分支，统一传 `specialUse`；`AndroidManifest.xml` 删除 `FOREGROUND_SERVICE_LONG_RUNNING` 权限与 `foregroundServiceType` 中的 `longRunning`，保留 `FOREGROUND_SERVICE_SPECIAL_USE`、`foregroundServiceType="specialUse"` 与 `PROPERTY_SPECIAL_USE_FGS_SUBTYPE`；修正 `build.gradle.kts` 中 `compileSdk=36` 的注释前提；验证 `:app:compileReleaseKotlin` 与 release APK 构建通过；**✅ 已实施并通过验证（2026-12-25）** | T-UX22（取代 T-UX30） |
 
 优先级：T-UX20 / 21 / 22 可并行；T-UX23 依赖 22；最后 T-UX24 / 25。
 
-> 追加：T-UX30 依赖 T-UX22，曾于 2026-12-25 实施，**已由 DQ-002 / D-UX29 作废**；**T-UX31 待实施**（阻塞 GitHub release 工作流 `:app:compileReleaseKotlin`）。
+> 追加：T-UX30 依赖 T-UX22，曾于 2026-12-25 实施，**已由 DQ-002 / D-UX29 作废**；**T-UX31 已于 2026-12-25 实施并通过验证**（release 构建恢复）。
 
 ## 7. 验收标准（AC-UX）
 
@@ -216,7 +216,9 @@ lib/app/l10n/app_zh.arb / app_en.arb + 生成物  # 新增设置项与提示文�
 | AC-UX23 | Given 桌面设置页常规，Then 有「开机自启动」开关且默认关闭；开启后重启系统应用随系统启动；关闭后不再自启；Given 写入失败，Then 开关回退为关并轻提示；Given Android，Then 不显示该项 |
 | AC-UX24 | Given Android 应用运行，Then 通知栏有一条 ongoing 常驻通知，点按可打开 / 前置主窗；Given 应用被划掉，Then 服务与通知自动重建 |
 | AC-UX25 | Given Android 13+ 未授通知权限，Then 申请权限；拒绝后开关回退为关并提示；Given 关闭设置页「常驻通知栏」开关，Then 通知移除且服务停止 |
-| AC-UX30 | Given Android 14/15/16+（API 34+）任一设备，When 开启「常驻通知栏」，Then 以 `specialUse` 类型启动前台服务、ongoing 通知常驻、不抛 `IllegalArgumentException`（不再有版本分支，也不再有 `longRunning`）；Given 服务启动失败，Then 开关回退为关 + 轻提示 + 日志，不崩溃；受支持设备上开关可见、不降级；Given 构建 release，Then `:app:compileReleaseKotlin` 不再引用不存在的 `FOREGROUND_SERVICE_TYPE_LONG_RUNNING`，release APK 可产出 |
+| AC-UX30 | Given Android 14/15/16+（API 34+）任一设备，When 开启「常驻通知栏」，Then 以 `specialUse` 类型启动前台服务、ongoing 通知常驻、不抛 `IllegalArgumentException`（不再有版本分支，也不再有 `longRunning`）；Given 服务启动失败，Then 开关回退为关 + 轻提示 + 日志，不崩溃；受支持设备上开关可见、不降级；Given 构建 release，Then `:app:compileReleaseKotlin` 不再引用不存在的 `FOREGROUND_SERVICE_TYPE_LONG_RUNNING`，release APK 可产出（**2026-12-25 已验证通过**） |
+
+> AC-UX30：2026-12-25 经用户确认验证通过（T-UX31 实施后，release 构建恢复）。
 
 ## 8. 假设与风险（A-UX / R-UX）
 
@@ -236,7 +238,7 @@ lib/app/l10n/app_zh.arb / app_en.arb + 生成物  # 新增设置项与提示文�
 | R-UX14 | Android 12+ 后台启动与前台服务限制导致「划掉后重建」不稳定 | 引导电池优化白名单 + 告知用户；不承诺 100% 保活（文档已写「强行停止后不重建」） |
 | R-UX15 | 新增前台服务让「不做前台服务」的既有口径分裂，后续维护误读 | `import.md` 头部与 §2.1 已加注记：导入仍不做前台服务，本服务仅作入口常驻（D-UX22） |
 | R-UX19（DQ-001 / DQ-002） | `specialUse` 在所有受支持版本（API 34+）上启动仍可能因厂商 ROM 额外限制（后台启动 / 电池优化）失败；另若未来上架 Google Play，需提交 `specialUse` 前台服务用途声明 | 失败统一走开关回退 + 轻提示 + 日志（不崩溃）；电池优化白名单引导沿用 FR-UX25；当前分发通道为 GitHub Releases，Play 申报暂不阻塞 |
-| R-UX20（DQ-002） | 实施若遗漏清理 `longRunning` 残留（Kotlin 常量引用、manifest 权限 / 类型值、`build.gradle.kts` 注释前提），会再次阻塞 release 构建或留下无效声明 | 由 T-UX31 一次清理并经 AC-UX30 的构建断言（`:app:compileReleaseKotlin` + release APK 产出）收口 |
+| R-UX20（DQ-002） | 实施若遗漏清理 `longRunning` 残留（Kotlin 常量引用、manifest 权限 / 类型值、`build.gradle.kts` 注释前提），会再次阻塞 release 构建或留下无效声明 | 由 T-UX31 一次清理并经 AC-UX30 的构建断言（`:app:compileReleaseKotlin` + release APK 产出）收口 —— **✅ 2026-12-25 验证通过，风险关闭** |
 
 ## 9. 非范围
 
@@ -264,6 +266,7 @@ lib/app/l10n/app_zh.arb / app_en.arb + 生成物  # 新增设置项与提示文�
 - 2026-12-25：**DQ-001 裁定**（Q-UX18 → D-UX28）：§4.4 前台服务类型改为按系统版本分支（API 34/35 `specialUse`，API 36+ `longRunning`），补 Manifest 声明、失败语义、T-UX30、AC-UX30、R-UX19；FR-UX24 追注 D-UX28（分支待实施）。
 - 2026-12-25：**T-UX30 已实施**（用户确认）：前台服务类型按系统版本分支落地；FR-UX24 状态同步为已实施，AC-UX30 待实施侧补充验证记录（见 §11.3）。
 - 2026-12-25：**DQ-002 裁定**（Q-UX19 → D-UX29）：`longRunning` 在任何 Android 版本都不存在（AOSP android16 / android17 `ServiceInfo` 无此项），**D-UX28 / T-UX30 作废**；API 34+ 统一 `specialUse`、删除版本分支；§4.4 / FR-UX24 / §6（新增 T-UX31）/ AC-UX30（改写）/ R-UX19（更新）/ R-UX20（新增）同步回写；**未修改任何源码**。
+- 2026-12-25：**T-UX31 已实施并通过验证**（用户确认）：`longRunning` 残留清理完成，release 构建恢复；FR-UX24 / T-UX31 / AC-UX30 / R-UX20 状态同步为已验证通过（见 §11.3）。
 
 ### 11.1 实施记录（2026-12-23）
 
@@ -280,13 +283,13 @@ lib/app/l10n/app_zh.arb / app_en.arb + 生成物  # 新增设置项与提示文�
 - **Android 构建与真机走查**：已完结（2026-12-25）——Android 构建验证与常驻通知、划掉后重建、权限拒绝路径的真机走查（AC-UX24 / AC-UX25 手工部分）通过。
 - **Windows 开机自启动手工走查**：已完结（2026-12-25）——AC-UX23 的「重启系统后随系统启动」通过。
 - **电池优化白名单引导**（FR-UX25 后半句）：已实现并经用户确认验收（2026-12-25）。
-- **DQ-001（前台服务类型版本分支）**：2026-12-25 裁定选 A（D-UX28），已登记 T-UX30 / AC-UX30；**T-UX30 已于 2026-12-25 实施（用户确认）**，不影响既有 16+ 行为。**2026-12-25 DQ-002 修正**：`longRunning` 并非真实存在的类型，D-UX28 / T-UX30 作废；统一 `specialUse`（D-UX29），**修正实施 T-UX31 待实施**（当前阻塞 release 工作流 `:app:compileReleaseKotlin`）。
+- **DQ-001（前台服务类型版本分支）**：2026-12-25 裁定选 A（D-UX28），已登记 T-UX30 / AC-UX30；**T-UX30 已于 2026-12-25 实施（用户确认）**，不影响既有 16+ 行为。**2026-12-25 DQ-002 修正**：`longRunning` 并非真实存在的类型，D-UX28 / T-UX30 作废；统一 `specialUse`（D-UX29），**修正实施 T-UX31 已实施并通过验证（2026-12-25，用户确认）**，release 构建恢复。
 
 ### 11.3 实施记录（2026-12-25 · DQ-001 / T-UX30）
 
 - 用户确认 **T-UX30 已实施**：Android 前台服务类型按系统版本分支（API 34/35 `specialUse`，API 36+ `longRunning`），manifest 补 `FOREGROUND_SERVICE_SPECIAL_USE` 权限与 `PROPERTY_SPECIAL_USE_FGS_SUBTYPE` 用途属性。
 - 验收：**AC-UX30** 的 API 34/35 与 36+ 验证结果由实施侧记录（如需在本文补充具体验证细节，成交实施侧提供后回写）。
-- **DQ-002 修正（2026-12-25）**：上述 T-UX30 实施被证实引用了不存在的 `FOREGROUND_SERVICE_TYPE_LONG_RUNNING` / `FOREGROUND_SERVICE_LONG_RUNNING` / manifest 值 `longRunning`，导致 GitHub release 工作流 `:app:compileReleaseKotlin` 失败、APK 无法产出；按 D-UX29，**T-UX30 作废，T-UX31 待实施**（统一 `specialUse` 并清理全部 `longRunning` 残留与 `build.gradle.kts` 注释前提）。
+- **DQ-002 修正（2026-12-25）**：上述 T-UX30 实施被证实引用了不存在的 `FOREGROUND_SERVICE_TYPE_LONG_RUNNING` / `FOREGROUND_SERVICE_LONG_RUNNING` / manifest 值 `longRunning`，导致 GitHub release 工作流 `:app:compileReleaseKotlin` 失败、APK 无法产出；按 D-UX29，**T-UX30 作废，T-UX31 已实施并通过验证（2026-12-25，用户确认）**（统一 `specialUse` 并清理全部 `longRunning` 残留与 `build.gradle.kts` 注释前提）；**AC-UX30 验证通过**，R-UX20 关闭。
 
 ## 12. 恢复方式
 

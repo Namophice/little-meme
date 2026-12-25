@@ -379,7 +379,7 @@ LittleMeme 是一个开源的表情包管理器，帮助用户把散落在本地
 | D-052 | 2026-12-24 | 本次发布（`v0.1.1-beta.1`）Android 仅构建 release 版 APK（`flutter build apk --release`），不构建、不发布 debug 版 APK | 用户发布前明确：这一版不再构建 debug 版本 APK；与 architecture §10 既有 release 口径一致，不改变构建配置与 debug 构建能力本身 |
 | D-053 | 2026-12-25 | release 优先使用自有密钥签名（`key.properties` 驱动 `signingConfigs.release`），密钥不入库、经 GitHub 机密变量注入；本地无 `key.properties` 时回退 debug 签名、不阻断开发；CI 机密变量缺失即失败、不回退 debug | 正式签名与“不静默产出 debug 签名 Release APK”双重要求：本地保留回退保开发体验，CI 侧缺失即报错保发布正确性 |
 | D-054 | 2026-12-25 | 全部手工验收遗留项通过（双端浅 / 深目检、Windows M4 冒烟、Android 分享走查、点击即复制真机粘贴 T-CC06、Windows 自启动、Android 常驻通知、设置页目检、GitHub Actions 远端 CI）；Android 电池优化白名单引导（FR-UX25）经确认验收；T-GH06 仓库设置完成；M5 收尾完成并发布 `v0.1.1-beta.1` | 用户确认已验收；各专题与 `cleanup.md` 状态同步为已验收 |
-| D-055 | 2026-12-25 | 发布版本号由 `v0.1.1-beta.1` 调整为 `v0.1.1-beta.2`：只改「当前 / 待发布」口径（根 README / README.en、CONTRIBUTING、CHANGELOG 待发布标题与版本注、architecture §10 / §12、docs/design/README、进展.md）；历史决策与专题记录（D-051、D-052、D-054、§17 等）保留原值 | 用户 2026-12-25 指定：beta.1 的 Android release 构建受 DQ-002 阻塞、APK 未产出，以 beta.2 作为新的发布版本；一次性取代 D-051 的当前发布口径 |
+| D-055 | 2026-12-25 | 发布版本号由 `v0.1.1-beta.1` 调整为 `v0.1.1-beta.2`：只改「当前 / 待发布」口径（根 README / README.en、CONTRIBUTING、CHANGELOG 待发布标题与版本注、architecture §10 / §12、docs/design/README、进展.md）；历史决策与专题记录（D-051、D-052、D-054、§17 等）保留原值 | 用户 2026-12-25 指定：beta.1 的 Android release 构建受 DQ-002 阻塞、APK 未产出，以 beta.2 作为新的发布版本；一次性取代 D-051 的当前发布口径；**已实施（2026-12-25，用户确认）** |
 
 ## 7. 设计推导（由已确认需求引出，待实现阶段细化）
 
