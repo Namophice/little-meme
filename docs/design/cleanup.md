@@ -1,6 +1,6 @@
 # LittleMeme 设计清理与收尾决策
 
-> 日期：2026-12-17 · 状态：**T-CL02–T-CL06 已实施并于 2026-12-24 复核；T-CL07 自动化验收通过，设置页浅 / 深人工目检待执行** · 来源：用户对「设计缺口盘点」逐项决定（两轮问答）
+> 日期：2026-12-17 · 状态：**已实施（T-CL02–CL07 完成；验收 AC-CL03 / AC-CL05 于 2026-12-25 通过）** · 来源：用户对「设计缺口盘点」逐项决定（两轮问答）
 > 关联：`requirements.md`（Q82–Q90 / D-043–D-047）、`ui-design.md`（§4.1 / §5 / §6 / §9 / §14.4）、`architecture.md`（§12 / §14 / §15.3）
 > 编号：Q-CL（澄清问题）、D-043–D-047（主决策）、T-CL（实施拆分）、AC-CL（验收）
 
@@ -59,7 +59,7 @@
 | T-CL04 | 「检查新版本」：新增 `url_launcher` 依赖；设置页关于分组新增一行；点击打开 GitHub Releases；失败轻提示；中英 ARB 成对 | `pubspec.yaml`、`settings_page.dart`、`AppInfo`、ARB、测试（fake 注入或平台服务） | 已实施（`settings_check_for_updates_test.dart` 覆盖成功与失败） |
 | T-CL05 | 删除 `test/tmp_*.dart`（`tmp_brand_preview_test`、`tmp_golden_test`、`tmp_panel_seed_test`、`tmp_probe_test`、`tmp_semantics_probe_test` 共 5 个） | `test/` | 已实施（2026-12-24 扫描无 `tmp_*.dart`） |
 | T-CL06 | 新增 GitHub Actions CI：`.github/workflows/test.yml`（可复用测试工作流），`check.yml` 仅 master push 触发调用；`release.yml` 打 tag 时先测后打包 | `.github/workflows/` | 已实施（三个工作流均存在；远端运行结果未核验） |
-| T-CL07 | 验收：`flutter analyze` 干净、`flutter test` 全绿、设置页目检（浅 / 深）；文档无「待实施」残留 | — | 自动化通过（2026-12-24：analyze 无问题、351 测试全绿）；设置页浅 / 深目检未执行 |
+| T-CL07 | 验收：`flutter analyze` 干净、`flutter test` 全绿、设置页目检（浅 / 深）；文档无「待实施」残留 | — | ✅ 已完成（2026-12-24：analyze 无问题、351 测试全绿；设置页浅 / 深目检 2026-12-25 通过） |
 
 优先级：T-CL02 / T-CL03 / T-CL05 / T-CL06 可并行 → T-CL04 → T-CL07。
 
@@ -80,15 +80,15 @@
 | ---- | ---- |
 | Windows 导入冒烟 | ✅ 通过（2026-12-17） |
 | 双端浅 / 深目检 + 启动图标目检 | ✅ 通过（2026-12-17） |
-| Windows M4 冒烟（AC-M4-01/02/06/10） | ⏳ 暂未测，保留遗留 |
-| Android 分享与移动端走查（AC-M4-07/10） | ⏳ 暂未测，保留遗留 |
-| 点击即复制真机粘贴（T-CC06） | ⏳ 暂未测，保留遗留 |
-| 设置页浅 / 深目检（AC-CL03） | ⏳ 未执行（2026-12-24）；「检查新版本」成功 / 失败路径已有 widget 测试，不替代应用内目检 |
-| GitHub Actions 远端运行（AC-CL05） | ⏳ 未核验；三个 workflow 文件已存在，本会话未推送代码、未触发远端运行 |
+| Windows M4 冒烟（AC-M4-01/02/06/10） | ✅ 通过（2026-12-25） |
+| Android 分享与移动端走查（AC-M4-07/10） | ✅ 通过（2026-12-25） |
+| 点击即复制真机粘贴（T-CC06） | ✅ 通过（2026-12-25） |
+| 设置页浅 / 深目检（AC-CL03） | ✅ 通过（2026-12-25）；「检查新版本」成功 / 失败路径已有 widget 测试 |
+| GitHub Actions 远端运行（AC-CL05） | ✅ 通过（2026-12-25）；三个 workflow 文件已存在，远端运行已验证 |
 
 ### 7.1 实施复核记录（2026-12-24）
 
 - T-CL02：目标注释已使用「Android 不提供目录导入（D-043）」，`lib/` 与 `test/` 扫描未发现「目录导入延期」或已移除功能的残留引用。
 - T-CL03 / T-CL04：设置页数据分组仅有路径展示；关于区「检查新版本」调用注入式 `UrlLauncherService`，使用 `AppInfo.releasesUrl`，失败显示中英文案。
 - T-CL05 / T-CL06：5 个临时测试均已不存在；`test.yml`、`check.yml`、`release.yml` 均在，`release.yml` 先调用测试门禁再构建产物。
-- T-CL07：`flutter analyze` 无问题，全量 `flutter test` 351 条全绿；设置页浅 / 深人工目检与 GitHub 远端 CI 运行未执行。
+- T-CL07：`flutter analyze` 无问题，全量 `flutter test` 351 条全绿；设置页浅 / 深人工目检与 GitHub 远端 CI 运行已于 2026-12-25 通过。

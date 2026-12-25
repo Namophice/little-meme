@@ -1,7 +1,7 @@
 # LittleMeme 需求文档
 
 > 状态：草稿 · 访谈完成（Q1–Q95，含字体/语言、视觉、导入与点击即复制、主页视觉微调、M3 浏览与整理、M4 取用、标签管理页视觉优化、导入入口与标签交互细节调整、设计清理与收尾决策、桌面体验与界面修正、导入确认弹窗与版本号、库页工具条与多选操作条专题）
-> 最后更新：2026-12-24
+> 最后更新：2026-12-25
 
 ## 1. 项目概述
 
@@ -303,7 +303,7 @@ LittleMeme 是一个开源的表情包管理器，帮助用户把散落在本地
 - [x] Q85「检查新版本」跳转链接 → **实现**：关于区新增一行，点击打开 GitHub Releases；允许新增 `url_launcher` 依赖（2026-12-17，Q-CL04 → D-046）
 - [x] Q86 设计文档状态滞后（interaction-refine / requirements §3.15 / import.md / ui-design §14 / 根 README / docs/design/README）→ **全部按现状回写**（2026-12-17，Q-CL05 → D-047）
 - [x] Q87 test/ 下 5 个 tmp_*.dart 临时测试（含 tmp_golden_test 3 挂）→ **全部删除**（2026-12-17，Q-CL06 → D-047）
-- [x] Q88 手工验收结果 → **Windows 导入冒烟通过、双端浅 / 深目检 + 启动图标目检通过；Windows M4 冒烟、Android 分享与移动端走查、点击即复制真机粘贴（T-CC06）暂未测，保留遗留**（2026-12-17，Q-CL07 → D-047）
+- [x] Q88 手工验收结果 → **Windows 导入冒烟通过、双端浅 / 深目检 + 启动图标目检通过；Windows M4 冒烟、Android 分享与移动端走查、点击即复制真机粘贴（T-CC06）暂未测，保留遗留**（2026-12-17，Q-CL07 → D-047）。**2026-12-25 补验：遗留项全部通过（D-054）**
 - [x] Q89 发布前待办 → **英文 ARB 已审校可按现状定稿；安装包体积不实测、发布说明不注**（2026-12-17，Q-CL08 → D-047）
 - [x] Q90 M5 发布收尾时机与仓库配套 → **先完成本轮清理项再启动 M5；仓库配套只产出 GitHub Actions CI（analyze + test），CONTRIBUTING 与社交预览图暂不产出**（2026-12-17，Q-CL09 → D-047）
 - [x] Q91 关闭主界面后程序以什么形态常驻 → **收到系统托盘后台运行（托盘图标常驻，点图标或快捷键唤回）**（2026-12-17，Q-UX01=A → D-048 / D-UX06）
@@ -378,6 +378,7 @@ LittleMeme 是一个开源的表情包管理器，帮助用户把散落在本地
 | D-051 | 2026-12-24 | 发布版本号由 `v0.1.1-beta.0` 调整为 `v0.1.1-beta.1`：只改「当前 / 待发布」口径（根 README、CONTRIBUTING、CHANGELOG 待发布标题、architecture §10 / §12、进展.md），历史决策与专题记录（D-050、`import-confirm.md`、architecture §17 等）保留原值 | 用户发版前指定版本号；一次性取代 D-050 的当前发布口径，D-050 作为历史记录保留 |
 | D-052 | 2026-12-24 | 本次发布（`v0.1.1-beta.1`）Android 仅构建 release 版 APK（`flutter build apk --release`），不构建、不发布 debug 版 APK | 用户发布前明确：这一版不再构建 debug 版本 APK；与 architecture §10 既有 release 口径一致，不改变构建配置与 debug 构建能力本身 |
 | D-053 | 2026-12-25 | release 优先使用自有密钥签名（`key.properties` 驱动 `signingConfigs.release`），密钥不入库、经 GitHub 机密变量注入；本地无 `key.properties` 时回退 debug 签名、不阻断开发；CI 机密变量缺失即失败、不回退 debug | 正式签名与“不静默产出 debug 签名 Release APK”双重要求：本地保留回退保开发体验，CI 侧缺失即报错保发布正确性 |
+| D-054 | 2026-12-25 | 全部手工验收遗留项通过（双端浅 / 深目检、Windows M4 冒烟、Android 分享走查、点击即复制真机粘贴 T-CC06、Windows 自启动、Android 常驻通知、设置页目检、GitHub Actions 远端 CI）；T-GH06 仓库设置完成；M5 收尾完成并发布 `v0.1.1-beta.1` | 用户确认已验收；各专题与 `cleanup.md` 状态同步为已验收 |
 
 ## 7. 设计推导（由已确认需求引出，待实现阶段细化）
 
