@@ -20,6 +20,7 @@ import '../../common/widgets/font_ui_helpers.dart';
 import '../../takeout/application/hotkey_controller.dart';
 import '../application/settings_controller.dart';
 import '../domain/app_settings.dart';
+import 'battery_optimization_row.dart';
 import 'hotkey_recorder_dialog.dart';
 import 'theme_color_picker.dart';
 
@@ -162,6 +163,8 @@ class SettingsPage extends ConsumerWidget {
                     ),
                   ),
                 ),
+              // 电池优化白名单：仅 Android（FR-UX25 后半句），桌面不显示。
+              if (_isAndroidPlatform) const BatteryOptimizationRow(),
             ],
           ),
           _SettingsSection(

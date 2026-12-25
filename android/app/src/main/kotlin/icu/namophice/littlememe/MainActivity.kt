@@ -1,9 +1,12 @@
 package icu.namophice.littlememe
 
 import android.Manifest
+import android.content.ActivityNotFoundException
 import android.content.Intent
 import android.content.pm.PackageManager
+import android.net.Uri
 import android.os.Build
+import android.os.PowerManager
 import android.provider.Settings
 import androidx.core.app.ActivityCompat
 import androidx.core.content.ContextCompat
@@ -33,6 +36,55 @@ class MainActivity : FlutterActivity() {
                 "sync" -> handleSync(call.arguments as? Boolean ?: false, result)
                 "isActive" -> result.success(OngoingNotificationService.isActive(this))
                 else -> result.notImplemented()
+            }
+        }
+        MethodChannel(
+            flutterEngine.dartExecutor.binaryMessenger,
+            BATTERY_CHANNEL_NAME,
+        ).setMethodCallHandler { call, result ->
+            when (call.method) {
+                "isIgnoringBatteryOptimizations" ->
+                    result.success(isIgnoringBatteryOptimizations())
+                "openSettings" -> result.success(openBatteryOptimizationSettings())
+                else -> result.notImplemented()
+            }
+        }
+    }
+
+    /**
+     * 是否已加入「忽略电池优化」白名单（FR-UX25 后半句）。
+     * API 23 以下无电池优化概念，视为不受限。
+     */
+    private fun isIgnoringBatteryOptimizations(): Boolean {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.M) {
+            return true
+        }
+        val powerManager = getSystemService(POWER_SERVICE) as PowerManager
+        return powerManager.isIgnoringBatteryOptimizations(packageName)
+    }
+
+    /**
+     * 打开系统「忽略电池优化」列表页；打不开则回退到应用详情页，仍失败返回 false。
+     */
+    private fun openBatteryOptimizationSettings(): Boolean {
+        return try {
+            startActivity(
+                Intent(Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS).apply {
+                    addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                },
+            )
+            true
+        } catch (_: ActivityNotFoundException) {
+            try {
+                startActivity(
+                    Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS).apply {
+                        data = Uri.parse("package:$packageName")
+                        addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                    },
+                )
+                true
+            } catch (_: ActivityNotFoundException) {
+                false
             }
         }
     }
@@ -102,6 +154,7 @@ class MainActivity : FlutterActivity() {
 
     companion object {
         const val CHANNEL_NAME = "icu.namophice.littlememe/ongoing_notification"
+        const val BATTERY_CHANNEL_NAME = "icu.namophice.littlememe/battery_optimization"
         const val REQUEST_POST_NOTIFICATIONS = 1001
     }
 }

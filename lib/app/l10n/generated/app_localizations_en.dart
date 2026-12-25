@@ -360,6 +360,20 @@ class AppLocalizationsEn extends AppLocalizations {
       'Couldn\'t enable notifications; allow them in system settings';
 
   @override
+  String get settingsBatteryOptimization => 'Battery optimization';
+
+  @override
+  String get settingsBatteryOptimizationAdded => 'On the whitelist';
+
+  @override
+  String get settingsBatteryOptimizationNotAdded =>
+      'Not on the whitelist; tap to open system settings (some devices also need auto-start / background permissions)';
+
+  @override
+  String get settingsBatteryOptimizationOpenFailed =>
+      'Couldn\'t open battery optimization settings';
+
+  @override
   String get settingsShortcut => 'Shortcut';
 
   @override

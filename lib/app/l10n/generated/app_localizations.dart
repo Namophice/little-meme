@@ -719,6 +719,30 @@ abstract class AppLocalizations {
   /// **'无法开启通知，请在系统设置中允许通知'**
   String get settingsOngoingNotificationFailed;
 
+  /// No description provided for @settingsBatteryOptimization.
+  ///
+  /// In zh, this message translates to:
+  /// **'电池优化白名单'**
+  String get settingsBatteryOptimization;
+
+  /// No description provided for @settingsBatteryOptimizationAdded.
+  ///
+  /// In zh, this message translates to:
+  /// **'已加入白名单'**
+  String get settingsBatteryOptimizationAdded;
+
+  /// No description provided for @settingsBatteryOptimizationNotAdded.
+  ///
+  /// In zh, this message translates to:
+  /// **'未加入白名单，点按前往系统设置（部分机型还需放行自启动 / 后台管理）'**
+  String get settingsBatteryOptimizationNotAdded;
+
+  /// No description provided for @settingsBatteryOptimizationOpenFailed.
+  ///
+  /// In zh, this message translates to:
+  /// **'无法打开电池优化设置页'**
+  String get settingsBatteryOptimizationOpenFailed;
+
   /// No description provided for @settingsShortcut.
   ///
   /// In zh, this message translates to:

@@ -350,6 +350,19 @@ class AppLocalizationsZh extends AppLocalizations {
   String get settingsOngoingNotificationFailed => '无法开启通知，请在系统设置中允许通知';
 
   @override
+  String get settingsBatteryOptimization => '电池优化白名单';
+
+  @override
+  String get settingsBatteryOptimizationAdded => '已加入白名单';
+
+  @override
+  String get settingsBatteryOptimizationNotAdded =>
+      '未加入白名单，点按前往系统设置（部分机型还需放行自启动 / 后台管理）';
+
+  @override
+  String get settingsBatteryOptimizationOpenFailed => '无法打开电池优化设置页';
+
+  @override
   String get settingsShortcut => '快捷键';
 
   @override
