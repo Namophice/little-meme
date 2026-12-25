@@ -2,9 +2,9 @@
 
 > 中文 · English 见后半部分 / A bilingual guide: Chinese first, English below.
 
-感谢你对 Little Meme 的兴趣！项目目前处于 **v0.1.1-beta.1 发布收尾阶段，贡献入口暂未正式开放**；本文件先定义贡献流程，正式开放后所有贡献按此执行。在此之前，欢迎通过 [Issue](https://github.com/namophice/little-meme/issues) 提需求与建议。
+感谢你对 Little Meme 的兴趣！项目目前处于 **v0.1.1-beta.2 发布收尾阶段，贡献入口暂未正式开放**；本文件先定义贡献流程，正式开放后所有贡献按此执行。在此之前，欢迎通过 [Issue](https://github.com/namophice/little-meme/issues) 提需求与建议。
 
-Thanks for your interest in Little Meme! The project is in **v0.1.1-beta.1 release wrap-up; the contribution window is not officially open yet**. This document defines the process that all contributions will follow once it opens. Until then, feel free to open an [issue](https://github.com/namophice/little-meme/issues) with ideas.
+Thanks for your interest in Little Meme! The project is in **v0.1.1-beta.2 release wrap-up; the contribution window is not officially open yet**. This document defines the process that all contributions will follow once it opens. Until then, feel free to open an [issue](https://github.com/namophice/little-meme/issues) with ideas.
 
 请互相尊重，就事论事；维护者保留关闭不当内容的权利。
 

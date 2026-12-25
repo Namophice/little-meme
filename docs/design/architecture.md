@@ -220,9 +220,9 @@ flowchart LR
 ## 10. 构建与发布
 
 - **应用标识**：`icu.namophice.littlememe`（Android 包名、Windows 应用 ID 统一）；显示名 `Little Meme`（D-033）
-- **版本号**：`MAJOR.MINOR.PATCH+BUILD`，与 Git tag 对齐（本次发布 `v0.1.1-beta.1`，2026-12-24 由 `v0.1.1-beta.0` 调整；原口径见 `import-confirm.md` D-UX12）。
+- **版本号**：`MAJOR.MINOR.PATCH+BUILD`，与 Git tag 对齐（本次发布 `v0.1.1-beta.2`，2026-12-25 由 `v0.1.1-beta.1` 调整（D-055）；`v0.1.1-beta.1` 于 2026-12-24 由 `v0.1.1-beta.0` 调整；原口径见 `import-confirm.md` D-UX12）。
 - **Windows**：`flutter build windows --release`，产物为目录形态；打包为 zip 绿色版，后续再考虑安装器（Inno Setup / MSIX）。
-- **Android**：`flutter build apk --release --split-per-abi`，首版提供 `arm64-v8a`，必要时补 `armeabi-v7a`；使用自有签名密钥，密钥不入库。**本次发布（v0.1.1-beta.1）仅构建 release 版 APK，不构建、不发布 debug 版 APK（2026-12-24，D-052）**。
+- **Android**：`flutter build apk --release --split-per-abi`，首版提供 `arm64-v8a`，必要时补 `armeabi-v7a`；使用自有签名密钥，密钥不入库。**本次发布（v0.1.1-beta.2）仅构建 release 版 APK，不构建、不发布 debug 版 APK（2026-12-24，D-052；版本号 2026-12-25 由 D-055 调整为 beta.2）**。
 - **签名正式化（2026-12-25，D-053）**：release 优先用自有密钥签名（`android/key.properties` 驱动 `signingConfigs.release`），密钥不入库、经 GitHub 机密变量注入 CI；本地无 `key.properties`（或字段不全）时回退 debug 签名、不阻断本地开发，CI 侧机密变量缺失则「配置签名」步骤显式失败（不回退 debug 签名）。
 - **CI（可选）**：GitHub Actions 在打 tag 时构建双端产物并附加到 Release。
 - **GPL 合规**：Release 页面附源码链接；应用内"关于"页展示许可证与源码地址。
@@ -256,7 +256,7 @@ flowchart LR
 | M2 导入 | 目录（Windows）/ 文件导入、哈希去重、缩略图、进度与报告 | 已实施（2026-12-13，见 `import.md`） |
 | M3 浏览与整理 | 网格墙、标签 CRUD、批量打标签、筛选排序、收藏、删除 | 已实施（2026-12-15，见 `library-organize.md` §11） |
 | M4 取用 | 剪贴板复制、Android 分享、Win 快捷键（快捷面板已于 2026-12-17 移除，改唤起主窗切表情库，见 `ux-fixes.md`） | 已实施（2026-12-15，见 `take-out.md` §11；剪贴板复制已随 click-copy 提前交付） |
-| M5 收尾 | 设置页、简中/英文 i18n、语言与字体选择、日志、打包发布、README/LICENSE | ✅ 已完成（2026-12-25 发布 **v0.1.1-beta.1**；2026-12-24 由 v0.1.1-beta.0 调整；原口径 2026-12-17 由 v0.1.0 调整，`import-confirm.md` D-UX12） |
+| M5 收尾 | 设置页、简中/英文 i18n、语言与字体选择、日志、打包发布、README/LICENSE | ✅ 已完成（2026-12-25 发布 **v0.1.1-beta.2**；2026-12-25 由 v0.1.1-beta.1 调整，D-055；2026-12-24 由 v0.1.1-beta.0 调整；原口径 2026-12-17 由 v0.1.0 调整，`import-confirm.md` D-UX12） |
 
 ## 13. 字体与语言迭代（2026-12-12）
 
