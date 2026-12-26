@@ -26,7 +26,7 @@ LittleMeme keeps your memes in one place: import them once, organize them with t
 - [x] M4 Quick access: clipboard copy, Android share, Windows quick panel (implemented 2026-12-15; light/dark checks, Windows M4 smoke test and Android share walkthrough all passed 2026-12-25; the quick panel was removed 2026-12-17 in favor of the hotkey opening the main window)
 - [x] Desktop UX & import dialog fixes: settings header removal, single instance, hotkey opening the main window, window position memory, close-to-tray, checkerboard backdrop, import confirm dialog rework, version v0.1.1-beta.0 (implemented 2026-12-17, see `docs/design/ux-fixes.md` and `import-confirm.md`)
 - [x] M5 Wrap-up: settings, logging, packaging and release (completed 2026-12-25; v0.1.1-beta.2 published; current / upcoming v0.1.2-beta.0)
-- [ ] v0.1.2-beta.0 requirement batch: configurable meme files directory (desktop only), mobile hotkey settings removal, favorites-only entry adjustments, select all, floating capsule multi-select bar, Android notification watchdog, hide-from-recents option with confirmation (design finalized, pending implementation, `docs/design/v0.1.2-beta.0.md`)
+- [x] v0.1.2-beta.0 requirement batch: configurable meme files directory (desktop only), mobile hotkey settings removal, favorites-only entry adjustments, select all, floating capsule multi-select bar, Android notification watchdog, hide-from-recents option with confirmation, no-crop for non-square images (implemented and tests passed 2026-12-26, `docs/design/v0.1.2-beta.0.md`, `no-crop.md`)
 
 ### Planned features
 
