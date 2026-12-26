@@ -90,6 +90,8 @@ class AppSettings {
     this.previewTileSize = PreviewTileSize.defaultSize,
     this.launchAtLogin = false,
     this.ongoingNotification = true,
+    this.memeDir,
+    this.hideFromRecents = false,
     HotkeyCombo? hotkeyCombo,
   }) : hotkeyCombo = hotkeyCombo ?? defaultHotkeyCombo;
 
@@ -133,6 +135,14 @@ class AppSettings {
   /// 全局快捷键组合（FR-M4-02；持久化 `settings.hotkey_combo`）。
   final HotkeyCombo hotkeyCombo;
 
+  /// 自定义表情包文件目录（FR-UX33；持久化 `settings.meme_dir`，null / 空 = 默认
+  /// `<数据目录>/memes/`）。仅桌面端提供设置入口。
+  final String? memeDir;
+
+  /// 是否隐藏程序后台界面（FR-UX41；持久化 `settings.hide_from_recents`，
+  /// 默认关；仅 Android 生效）。
+  final bool hideFromRecents;
+
   FontPreference? get fontPreference {
     final source = fontSource;
     final family = fontFamily;
@@ -160,6 +170,8 @@ class AppSettings {
     PreviewTileSize? previewTileSize,
     bool? launchAtLogin,
     bool? ongoingNotification,
+    Object? memeDir = _unset,
+    bool? hideFromRecents,
     HotkeyCombo? hotkeyCombo,
   }) {
     return AppSettings(
@@ -187,6 +199,8 @@ class AppSettings {
       previewTileSize: previewTileSize ?? this.previewTileSize,
       launchAtLogin: launchAtLogin ?? this.launchAtLogin,
       ongoingNotification: ongoingNotification ?? this.ongoingNotification,
+      memeDir: identical(memeDir, _unset) ? this.memeDir : memeDir as String?,
+      hideFromRecents: hideFromRecents ?? this.hideFromRecents,
       hotkeyCombo: hotkeyCombo ?? this.hotkeyCombo,
     );
   }

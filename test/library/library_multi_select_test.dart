@@ -139,7 +139,7 @@ void main() {
         expect(multiCopy.onPressed, isNull, reason: '多于 1 张时复制禁用');
     });
 
-  testWidgets('操作条通栏、动作等分且取消贴右（AC-UX28）', (tester) async {
+  testWidgets('操作条悬浮居中胶囊且含全选（AC-UX38/39）', (tester) async {
     await _pump(tester);
     await tester.longPress(_tile(1));
     await tester.pumpAndSettle();
@@ -148,28 +148,24 @@ void main() {
       find.byKey(const ValueKey('multi_select_bar_surface')),
     );
     final pageRect = tester.getRect(find.byType(LibraryPage));
-    expect(surfaceRect.left, pageRect.left);
-    expect(surfaceRect.right, pageRect.right);
+    // 悬浮居中胶囊：不铺满内容区（左右留间距）。
+    expect(surfaceRect.left, greaterThan(pageRect.left));
+    expect(surfaceRect.right, lessThan(pageRect.right));
+    // 不再横向滚动。
     expect(
       find.byKey(const ValueKey('multi_select_actions_scroll')),
       findsNothing,
     );
 
-    const labels = ['标签', '收藏', '取消收藏', '复制', '删除', '取消'];
-    final actionRects = [
-      for (final label in labels)
-        tester.getRect(find.byKey(ValueKey('multi_select_action_$label'))),
-    ];
-    for (final rect in actionRects.skip(1)) {
-      expect(
-        rect.width,
-        moreOrLessEquals(actionRects.first.width, epsilon: 0.01),
-      );
+    // 动作按钮齐全（含全选），保留「已选 N 张」计数。
+    const labels = ['标签', '收藏', '取消收藏', '复制', '删除', '全选', '取消'];
+    for (final label in labels) {
+      expect(find.byKey(ValueKey('multi_select_action_$label')), findsOneWidget);
     }
-    expect(actionRects.last.right, surfaceRect.right);
+    expect(find.text('已选 1 张'), findsOneWidget);
   });
 
-  testWidgets('360 dp 七动作横向滚动，删除按钮可达并打开二次确认（AC-UX29）', (tester) async {
+  testWidgets('360 dp 动作按钮自动换行且删除可达（AC-UX39）', (tester) async {
     final fake = _RecordingPlatformServices(supportsSystemShare: true);
     await _pump(
       tester,
@@ -179,11 +175,12 @@ void main() {
     await tester.longPress(_tile(1));
     await tester.pumpAndSettle();
 
+    // 不再横向滚动，改为 Wrap 自动换行。
     expect(
       find.byKey(const ValueKey('multi_select_actions_scroll')),
-      findsOneWidget,
+      findsNothing,
     );
-    const labels = ['标签', '收藏', '取消收藏', '分享', '复制', '删除', '取消'];
+    const labels = ['标签', '收藏', '取消收藏', '分享', '复制', '删除', '全选', '取消'];
     for (final label in labels) {
       final action = find.byKey(ValueKey('multi_select_action_$label'));
       expect(action, findsOneWidget);
@@ -191,11 +188,28 @@ void main() {
     }
 
     final delete = find.byKey(const ValueKey('multi_select_action_删除'));
-    await tester.ensureVisible(delete);
-    await tester.pumpAndSettle();
     await tester.tap(delete);
     await tester.pumpAndSettle();
     expect(find.text('删除 1 张表情？'), findsOneWidget);
+  });
+
+  testWidgets('全选当前已加载项，全部已选时禁用（AC-UX38）', (tester) async {
+    await _pump(tester);
+    await tester.longPress(_tile(1));
+    await tester.pumpAndSettle();
+    expect(find.text('已选 1 张'), findsOneWidget);
+
+    final selectAll = find.byKey(const ValueKey('multi_select_action_全选'));
+    expect(selectAll, findsOneWidget);
+
+    await tester.tap(selectAll);
+    await tester.pumpAndSettle();
+    expect(find.text('已选 3 张'), findsOneWidget);
+
+    // 全部已选 → 全选禁用（再次点击无效，不重复触发）。
+    await tester.tap(selectAll);
+    await tester.pumpAndSettle();
+    expect(find.text('已选 3 张'), findsOneWidget);
   });
 
     testWidgets('取消退出多选、筛选变化清空选中（A-M3-03）', (tester) async {

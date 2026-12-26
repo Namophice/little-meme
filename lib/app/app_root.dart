@@ -11,8 +11,10 @@ import '../features/import/domain/import_models.dart';
 import '../features/import/presentation/import_wizard.dart';
 import '../features/library/application/library_filter_controller.dart';
 import '../platform/autostart_service.dart';
+import '../platform/hide_from_recents_service.dart';
 import '../platform/hotkey_service.dart';
 import '../platform/notification_service.dart';
+import '../platform/notification_watchdog.dart';
 import '../platform/single_instance_service.dart';
 import '../platform/tray_service.dart';
 import '../platform/window_mode_service.dart';
@@ -38,10 +40,19 @@ class AppRoot extends ConsumerStatefulWidget {
 class _AppRootState extends ConsumerState<AppRoot> {
   bool _servicesStarted = false;
 
+  /// Android 常驻通知定时检测（FR-UX40）；仅 Android 且开关开启时运行。
+  NotificationWatchdog? _watchdog;
+
   @override
   void initState() {
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) => _initDesktopServices());
+  }
+
+  @override
+  void dispose() {
+    _watchdog?.stop();
+    super.dispose();
   }
 
   void _initDesktopServices() {
@@ -63,6 +74,8 @@ class _AppRootState extends ConsumerState<AppRoot> {
     unawaited(_initTray());
     unawaited(_syncAutostart());
     unawaited(_syncOngoingNotification());
+    unawaited(_syncHideFromRecents());
+    _syncNotificationWatchdog();
     _initSingleInstance();
   }
 
@@ -81,6 +94,39 @@ class _AppRootState extends ConsumerState<AppRoot> {
     if (!ok) {
       AppLogger.warning('常驻通知启动失败，开关回退为关闭。');
       ref.read(settingsControllerProvider.notifier).markOngoingNotificationOff();
+    }
+  }
+
+  /// Android「隐藏程序后台界面」启动同步（FR-UX41 / D-UX42）：偏好为开时重新应用
+  /// 系统设置；失败回退偏好为关（设置页可再次开启）。
+  Future<void> _syncHideFromRecents() async {
+    final service = ref.read(hideFromRecentsServiceProvider);
+    if (!service.isSupported) {
+      return;
+    }
+    final settings = ref.read(settingsControllerProvider);
+    if (!settings.hideFromRecents) {
+      return;
+    }
+    final ok = await service.setEnabled(true);
+    if (!ok) {
+      AppLogger.warning('隐藏后台界面启动同步失败，回退为关闭。');
+      ref.read(settingsControllerProvider.notifier).markHideFromRecentsOff();
+    }
+  }
+
+  /// 常驻通知定时检测生命周期（FR-UX40）：开关开启时启动，关闭时停止。
+  void _syncNotificationWatchdog() {
+    final service = ref.read(notificationServiceProvider);
+    if (!service.isSupported) {
+      return;
+    }
+    final enabled = ref.read(settingsControllerProvider).ongoingNotification;
+    if (enabled) {
+      _watchdog ??= NotificationWatchdog(service: service);
+      _watchdog!.start();
+    } else {
+      _watchdog?.stop();
     }
   }
 
@@ -162,6 +208,12 @@ class _AppRootState extends ConsumerState<AppRoot> {
         _handleImportFinished(next.result);
       }
     });
+
+    // 常驻通知开关联动：开 → 启动定时检测，关 → 停止（FR-UX40）。
+    ref.listen(
+      settingsControllerProvider.select((s) => s.ongoingNotification),
+      (previous, next) => _syncNotificationWatchdog(),
+    );
 
     return settings.onboardingCompleted
         ? const AppShell()

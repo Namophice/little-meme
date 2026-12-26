@@ -1,9 +1,11 @@
 import 'dart:async';
+import 'dart:io';
 
 import 'package:flutter/foundation.dart'
     show defaultTargetPlatform, TargetPlatform;
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:path/path.dart' as p;
 import 'package:prism_ui/icons/icons.dart';
 import 'package:prism_ui/prism_ui.dart';
 
@@ -13,8 +15,11 @@ import '../../../app/shell/empty_scaffold_bar.dart';
 import '../../../app/l10n/generated/app_localizations.dart';
 import '../../../core/db/sort.dart';
 import '../../../core/fonts/font_family_info.dart';
+import '../../../core/storage/meme_directory_migrator.dart';
 import '../../../core/storage/storage_providers.dart';
+import '../../../platform/file_picker_service.dart';
 import '../../../platform/url_launcher_service.dart';
+import '../../library/application/library_grid.dart';
 import '../../common/widgets/font_picker_dialog.dart';
 import '../../common/widgets/font_ui_helpers.dart';
 import '../../takeout/application/hotkey_controller.dart';
@@ -165,17 +170,31 @@ class SettingsPage extends ConsumerWidget {
                 ),
               // 电池优化白名单：仅 Android（FR-UX25 后半句），桌面不显示。
               if (_isAndroidPlatform) const BatteryOptimizationRow(),
+              // 隐藏程序后台界面：仅 Android（FR-UX41 / D-UX42），开启需二次确认。
+              if (_isAndroidPlatform)
+                _SettingsRow(
+                  title: l10n.settingsHideFromRecents,
+                  subtitle: l10n.settingsHideFromRecentsHint,
+                  trailing: Checkbox(
+                    value: settings.hideFromRecents,
+                    onChanged: (value) => unawaited(
+                      _setHideFromRecents(context, ref, value ?? false),
+                    ),
+                  ),
+                ),
             ],
           ),
-          _SettingsSection(
-            title: l10n.settingsShortcut,
-            children: [
-              _SettingsChoice(
-                title: l10n.settingsShortcutCurrent,
-                child: _buildHotkeyChoice(context, ref),
-              ),
-            ],
-          ),
+          // 快捷键：仅桌面（Windows / Linux）；Android 不显示入口（FR-UX35 / D-UX37）。
+          if (_isDesktopPlatform)
+            _SettingsSection(
+              title: l10n.settingsShortcut,
+              children: [
+                _SettingsChoice(
+                  title: l10n.settingsShortcutCurrent,
+                  child: _buildHotkeyChoice(context, ref),
+                ),
+              ],
+            ),
           _SettingsSection(
             title: l10n.settingsData,
             children: [
@@ -183,6 +202,25 @@ class SettingsPage extends ConsumerWidget {
                 title: l10n.settingsDataDirectory,
                 subtitle: paths.root.path,
               ),
+              // 表情包文件目录：仅桌面（FR-UX33 / D-UX36）；Android 不显示。
+              if (_isDesktopPlatform) ...[
+                _SettingsRow(
+                  title: l10n.settingsMemeDirectory,
+                  subtitle: paths.memeDirUnavailable
+                      ? l10n.settingsMemeDirectoryUnavailable
+                      : paths.memes.path,
+                  trailing: TextButton(
+                    onPressed: () =>
+                        unawaited(_changeMemeDirectory(context, ref)),
+                    child: Text(l10n.settingsMemeDirectoryChange),
+                  ),
+                ),
+                _SettingsRow(
+                  title: l10n.settingsMemeDirectoryRestoreDefault,
+                  onTap: () =>
+                      unawaited(_restoreDefaultMemeDirectory(context, ref)),
+                ),
+              ],
             ],
           ),
           _SettingsSection(
@@ -357,6 +395,50 @@ class SettingsPage extends ConsumerWidget {
     }
   }
 
+  /// 隐藏程序后台界面切换（FR-UX41 / D-UX42）：开启前二次确认，关闭直接生效；
+  /// 平台调用失败时开关回退并提示。
+  Future<void> _setHideFromRecents(
+    BuildContext context,
+    WidgetRef ref,
+    bool enabled,
+  ) async {
+    final l10n = AppLocalizations.of(context);
+    if (enabled) {
+      final confirmed = await showFloatingDialog<bool>(
+        context: context,
+        child: Builder(
+          builder: (dialogContext) => AlertDialog(
+            title: l10n.settingsHideFromRecentsConfirmTitle,
+            actions: [
+              TextButton(
+                onPressed: () => Navigator.of(dialogContext).pop(false),
+                child: Text(l10n.commonCancel),
+              ),
+              TextButton(
+                onPressed: () => Navigator.of(dialogContext).pop(true),
+                child: Text(l10n.settingsHideFromRecentsConfirmAction),
+              ),
+            ],
+            child: Text(l10n.settingsHideFromRecentsConfirmBody),
+          ),
+        ),
+      );
+      if (confirmed != true || !context.mounted) {
+        return;
+      }
+    }
+    final ok = await ref
+        .read(settingsControllerProvider.notifier)
+        .setHideFromRecents(enabled);
+    if (!ok && context.mounted) {
+      _showBanner(
+        context,
+        AppLocalizations.of(context).settingsHideFromRecentsFailed,
+        level: BannerLevel.error,
+      );
+    }
+  }
+
   /// 检查新版本（T-CL04）：打开 GitHub Releases 页；打不开时轻提示，
   /// 不联网查询版本号、不做应用内更新。
   Future<void> _openReleasesPage(BuildContext context, WidgetRef ref) async {
@@ -372,6 +454,71 @@ class SettingsPage extends ConsumerWidget {
       level: BannerLevel.error,
     );
   }
+
+  /// 更改表情包文件目录（FR-UX33 / FR-UX34）：目录选择器 → 迁移 → 切换。
+  Future<void> _changeMemeDirectory(BuildContext context, WidgetRef ref) async {
+    final picked = await ref.read(filePickerServiceProvider).pickDirectory();
+    if (picked == null || !context.mounted) {
+      return;
+    }
+    final target = Directory(picked);
+    final paths = ref.read(appPathsProvider);
+    if (_samePath(paths.memes.path, target.path)) {
+      return; // 重选原目录 = 无操作。
+    }
+    await _runMigration(context, ref, target: target, isDefault: false);
+  }
+
+  /// 恢复默认目录 `<数据目录>/memes/`（FR-UX33）：已默认则无操作。
+  Future<void> _restoreDefaultMemeDirectory(
+    BuildContext context,
+    WidgetRef ref,
+  ) async {
+    final paths = ref.read(appPathsProvider);
+    final target = paths.defaultMemesDirectory;
+    if (_samePath(paths.memes.path, target.path)) {
+      return;
+    }
+    await _runMigration(context, ref, target: target, isDefault: true);
+  }
+
+  /// 运行迁移并处理结果：成功切换偏好并刷新，失败 / 取消保持原目录与原配置。
+  Future<void> _runMigration(
+    BuildContext context,
+    WidgetRef ref, {
+    required Directory target,
+    required bool isDefault,
+  }) async {
+    final migrator = ref.read(memeDirMigratorProvider);
+    final result = await showFloatingDialog<MemeDirMigrationResult>(
+      context: context,
+      child: _MemeDirMigrationDialog(migrator: migrator, target: target),
+    );
+    if (result == null || !context.mounted) {
+      return;
+    }
+    final l10n = AppLocalizations.of(context);
+    switch (result.status) {
+      case MemeDirMigrationStatus.success:
+        ref
+            .read(settingsControllerProvider.notifier)
+            .setMemeDir(isDefault ? null : target.path);
+        ref.invalidate(libraryGridProvider);
+        ref.invalidate(libraryResultCountProvider);
+        _showBanner(context, l10n.settingsMemeDirectoryMigrated);
+      case MemeDirMigrationStatus.cancelled:
+        _showBanner(context, l10n.settingsMemeDirectoryMigrateCancelled);
+      case MemeDirMigrationStatus.failed:
+        _showBanner(
+          context,
+          l10n.settingsMemeDirectoryMigrateFailed,
+          level: BannerLevel.error,
+        );
+    }
+  }
+
+  bool _samePath(String a, String b) =>
+      p.normalize(p.absolute(a)) == p.normalize(p.absolute(b));
 
   String _currentFontLabel(BuildContext context, WidgetRef ref) {
     final active = ref.watch(activeFontControllerProvider).preference;
@@ -558,5 +705,78 @@ class _PreviewTileSizeSelector extends StatelessWidget {
       PreviewTileSize.large => l10n.tileSizeLarge,
       PreviewTileSize.extraLarge => l10n.tileSizeExtraLarge,
     };
+  }
+}
+
+/// 目录迁移进度对话框（FR-UX34 / D-UX32）：显示已处理 / 总数与取消入口；
+/// 完成后自动关闭并返回 [MemeDirMigrationResult]。
+class _MemeDirMigrationDialog extends StatefulWidget {
+  const _MemeDirMigrationDialog({
+    required this.migrator,
+    required this.target,
+  });
+
+  final MemeDirMigrator migrator;
+  final Directory target;
+
+  @override
+  State<_MemeDirMigrationDialog> createState() =>
+      _MemeDirMigrationDialogState();
+}
+
+class _MemeDirMigrationDialogState extends State<_MemeDirMigrationDialog> {
+  int _processed = 0;
+  int _total = 0;
+  bool _cancelled = false;
+
+  @override
+  void initState() {
+    super.initState();
+    unawaited(_run());
+  }
+
+  Future<void> _run() async {
+    final result = await widget.migrator.migrate(
+      widget.target,
+      onProgress: (processed, total) {
+        if (!mounted) {
+          return;
+        }
+        setState(() {
+          _processed = processed;
+          _total = total;
+        });
+      },
+      isCancelled: () => _cancelled,
+    );
+    if (!mounted) {
+      return;
+    }
+    Navigator.of(context).pop(result);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    return AlertDialog(
+      title: l10n.settingsMemeDirectoryMigrating,
+      actions: [
+        TextButton(
+          onPressed: _cancelled
+              ? null
+              : () => setState(() => _cancelled = true),
+          child: Text(l10n.commonCancel),
+        ),
+      ],
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(l10n.settingsMemeDirectoryMigrateProgress(_processed, _total)),
+          const SizedBox(height: 12),
+          const ActivityIndicator(),
+        ],
+      ),
+    );
   }
 }

@@ -223,6 +223,12 @@
   "settingsOngoingNotification": "常驻通知栏",
   "settingsOngoingNotificationHint": "在通知栏保留入口，点按回到表情库",
   "settingsOngoingNotificationFailed": "无法开启通知，请在系统设置中允许通知",
+  "settingsHideFromRecents": "隐藏程序后台界面",
+  "settingsHideFromRecentsHint": "开启后本应用不再出现在系统最近任务列表",
+  "settingsHideFromRecentsConfirmTitle": "隐藏程序后台界面？",
+  "settingsHideFromRecentsConfirmBody": "开启后将隐藏本应用在系统最近任务中的界面。请先确认已在系统最近任务中锁定本应用后台；隐藏后可通过桌面图标或通知栏重新进入。",
+  "settingsHideFromRecentsConfirmAction": "已锁定，开启",
+  "settingsHideFromRecentsFailed": "设置失败，请重试",
   "settingsBatteryOptimization": "电池优化白名单",
   "settingsBatteryOptimizationAdded": "已加入白名单",
   "settingsBatteryOptimizationNotAdded": "未加入白名单，点按前往系统设置（部分机型还需放行自启动 / 后台管理）",
@@ -241,6 +247,25 @@
   "settingsHotkeyConflict": "快捷键被占用，请更换",
   "settingsData": "数据",
   "settingsDataDirectory": "数据目录",
+  "settingsMemeDirectory": "表情包文件目录",
+  "settingsMemeDirectoryChange": "更改目录",
+  "settingsMemeDirectoryRestoreDefault": "恢复默认目录",
+  "settingsMemeDirectoryUnavailable": "目录不可用，请重新选择或恢复默认",
+  "settingsMemeDirectoryMigrating": "正在迁移表情包",
+  "settingsMemeDirectoryMigrateProgress": "已处理 {processed} / {total}",
+  "@settingsMemeDirectoryMigrateProgress": {
+    "placeholders": {
+      "processed": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "settingsMemeDirectoryMigrated": "表情包目录已切换",
+  "settingsMemeDirectoryMigrateCancelled": "已取消迁移，原目录不变",
+  "settingsMemeDirectoryMigrateFailed": "迁移失败，原目录不变",
   "settingsHelp": "帮助",
   "settingsReplayOnboarding": "重新查看引导",
   "settingsLanguageFonts": "语言与字体",
@@ -340,6 +365,7 @@
     }
   },
   "multiSelectTag": "标签",
+  "multiSelectSelectAll": "全选",
   "memeActionCopy": "复制",
   "memeActionFavorite": "收藏",
   "memeActionUnfavorite": "取消收藏",

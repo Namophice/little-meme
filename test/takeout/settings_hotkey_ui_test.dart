@@ -1,3 +1,5 @@
+import 'package:flutter/foundation.dart'
+    show TargetPlatform, debugDefaultTargetPlatformOverride;
 import 'package:flutter/services.dart' show LogicalKeyboardKey;
 import 'package:flutter/widgets.dart' show Size;
 import 'package:flutter_test/flutter_test.dart';
@@ -16,6 +18,9 @@ void main() {
   });
 
   Future<SharedPreferences> pumpSettings(WidgetTester tester) async {
+    // 快捷键分区仅桌面显示（D-UX37）；widget 测试默认 Android，需切到 Windows。
+    debugDefaultTargetPlatformOverride = TargetPlatform.windows;
+    addTearDown(() => debugDefaultTargetPlatformOverride = null);
     // ListView 惰性构建：默认 800×600 下快捷键分区不挂载，加高视口。
     final preferences = await pumpPrismApp(
       tester,
@@ -118,6 +123,8 @@ void main() {
   });
 
   testWidgets('恢复默认：写回 Ctrl+Shift+M', (tester) async {
+    debugDefaultTargetPlatformOverride = TargetPlatform.windows;
+    addTearDown(() => debugDefaultTargetPlatformOverride = null);
     final preferences = await pumpPrismApp(
       tester,
       initialValues: {

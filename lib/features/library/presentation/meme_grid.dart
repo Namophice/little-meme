@@ -61,6 +61,9 @@ class MemeGrid extends ConsumerWidget {
     final tileExtent = ref.watch(
       settingsControllerProvider.select((settings) => settings.previewTileSize.extent),
     );
+    // 表情包文件目录切换（FR-UX34）：memeDir 变化时重建网格，重新按新根目录
+    // 解析原图 / 缩略图路径。
+    ref.watch(settingsControllerProvider.select((settings) => settings.memeDir));
     return CustomScrollView(
       controller: scrollController,
       slivers: [
@@ -186,10 +189,12 @@ class _MemeTileState extends ConsumerState<_MemeTile> {
             child: Stack(
               fit: StackFit.expand,
               children: [
-                // 斜线纹底（D-UX17）：图片框语义，垫在最底层。
+                // 斜线纹底（D-UX17）：整格图片框语义，垫在最底层；
+                // 非正方形图 contain 后的留边露出斜线（D-UX31）。
                 const DiagonalStripes(),
-                // 透明图棋盘格垫底（D-UX07）；不透明图完全覆盖、占位亦覆盖。
-                const Checkerboard(),
+                // 棋盘格限定在图片显示矩形内（D-UX31）：contain 后的图片 rect，
+                // 管 PNG 透明；留边不铺棋盘格。
+                _buildCheckerboardLayer(),
                 _buildImage(context, playing),
                 // 右上角动图 `GIF` 角标（★ 收藏角标已由右下角按钮取代，D-UX16）。
                 if (meme.isAnimated)
@@ -240,7 +245,41 @@ class _MemeTileState extends ConsumerState<_MemeTile> {
     return content;
   }
 
+  /// 棋盘格层：限定在图片 contain 显示矩形内（D-UX31）；宽高非法时回退整格。
+  Widget _buildCheckerboardLayer() {
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final side = constraints.biggest.shortestSide;
+        final rect = _containRect(side);
+        return Align(
+          alignment: Alignment.center,
+          child: SizedBox(
+            width: rect.width,
+            height: rect.height,
+            child: const Checkerboard(),
+          ),
+        );
+      },
+    );
+  }
+
+  /// 图片 contain 显示矩形（相对瓦片边长 [side]）；宽高非法（<= 0）回退正方形
+  /// （整格，与现状一致）。横图左右贴边上下留边、竖图上下贴边左右留边。
+  Size _containRect(double side) {
+    final width = meme.width;
+    final height = meme.height;
+    if (width <= 0 || height <= 0) {
+      return Size(side, side);
+    }
+    final aspect = width / height;
+    if (aspect > 1) {
+      return Size(side, side / aspect);
+    }
+    return Size(side * aspect, side);
+  }
+
   /// 图层：动图播放时加载原图；非播放只加载缩略图；静态图保持既有回退链。
+  /// 图片统一 `BoxFit.contain` 居中完整显示（FR-UX30 / D-UX30）。
   Widget _buildImage(BuildContext context, bool playing) {
     final paths = ref.watch(appPathsProvider);
     final thumbName = meme.thumbName;
@@ -253,7 +292,7 @@ class _MemeTileState extends ConsumerState<_MemeTile> {
         }
         return Image.file(
           paths.thumbFile(thumbName),
-          fit: BoxFit.cover,
+          fit: BoxFit.contain,
           errorBuilder: (context, error, stackTrace) =>
               const _MemePlaceholder(),
         );
@@ -261,7 +300,7 @@ class _MemeTileState extends ConsumerState<_MemeTile> {
       final decodeCap = _decodeCap(context);
       return Image.file(
         paths.memeFile(meme.fileName),
-        fit: BoxFit.cover,
+        fit: BoxFit.contain,
         cacheWidth: decodeCap,
         cacheHeight: decodeCap,
         gaplessPlayback: true,
@@ -273,7 +312,7 @@ class _MemeTileState extends ConsumerState<_MemeTile> {
           }
           return Image.file(
             paths.thumbFile(thumbName),
-            fit: BoxFit.cover,
+            fit: BoxFit.contain,
             errorBuilder: (context, error, stackTrace) =>
                 const _MemePlaceholder(),
           );
@@ -286,14 +325,14 @@ class _MemeTileState extends ConsumerState<_MemeTile> {
       thumbName != null
           ? paths.thumbFile(thumbName)
           : paths.memeFile(meme.fileName),
-      fit: BoxFit.cover,
+      fit: BoxFit.contain,
       errorBuilder: (context, error, stackTrace) {
         if (thumbName == null) {
           return const _MemePlaceholder();
         }
         return Image.file(
           paths.memeFile(meme.fileName),
-          fit: BoxFit.cover,
+          fit: BoxFit.contain,
           errorBuilder: (context, error, stackTrace) =>
               const _MemePlaceholder(),
         );

@@ -350,6 +350,25 @@ class AppLocalizationsZh extends AppLocalizations {
   String get settingsOngoingNotificationFailed => '无法开启通知，请在系统设置中允许通知';
 
   @override
+  String get settingsHideFromRecents => '隐藏程序后台界面';
+
+  @override
+  String get settingsHideFromRecentsHint => '开启后本应用不再出现在系统最近任务列表';
+
+  @override
+  String get settingsHideFromRecentsConfirmTitle => '隐藏程序后台界面？';
+
+  @override
+  String get settingsHideFromRecentsConfirmBody =>
+      '开启后将隐藏本应用在系统最近任务中的界面。请先确认已在系统最近任务中锁定本应用后台；隐藏后可通过桌面图标或通知栏重新进入。';
+
+  @override
+  String get settingsHideFromRecentsConfirmAction => '已锁定，开启';
+
+  @override
+  String get settingsHideFromRecentsFailed => '设置失败，请重试';
+
+  @override
   String get settingsBatteryOptimization => '电池优化白名单';
 
   @override
@@ -403,6 +422,35 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get settingsDataDirectory => '数据目录';
+
+  @override
+  String get settingsMemeDirectory => '表情包文件目录';
+
+  @override
+  String get settingsMemeDirectoryChange => '更改目录';
+
+  @override
+  String get settingsMemeDirectoryRestoreDefault => '恢复默认目录';
+
+  @override
+  String get settingsMemeDirectoryUnavailable => '目录不可用，请重新选择或恢复默认';
+
+  @override
+  String get settingsMemeDirectoryMigrating => '正在迁移表情包';
+
+  @override
+  String settingsMemeDirectoryMigrateProgress(int processed, int total) {
+    return '已处理 $processed / $total';
+  }
+
+  @override
+  String get settingsMemeDirectoryMigrated => '表情包目录已切换';
+
+  @override
+  String get settingsMemeDirectoryMigrateCancelled => '已取消迁移，原目录不变';
+
+  @override
+  String get settingsMemeDirectoryMigrateFailed => '迁移失败，原目录不变';
 
   @override
   String get settingsHelp => '帮助';
@@ -662,6 +710,9 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get multiSelectTag => '标签';
+
+  @override
+  String get multiSelectSelectAll => '全选';
 
   @override
   String get memeActionCopy => '复制';

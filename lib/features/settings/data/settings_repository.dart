@@ -33,6 +33,8 @@ class SettingsRepository {
   static const _ongoingNotificationKey = 'settings.ongoing_notification';
   static const _hotkeyComboKey = 'settings.hotkey_combo';
   static const _windowBoundsKey = 'settings.window_bounds';
+  static const _memeDirKey = 'settings.meme_dir';
+  static const _hideFromRecentsKey = 'settings.hide_from_recents';
 
   /// [systemLanguageCode] 供测试注入；默认读取当前系统语言。
   AppSettings load({String? systemLanguageCode}) {
@@ -71,6 +73,8 @@ class SettingsRepository {
       launchAtLogin: _preferences.getBool(_launchAtLoginKey) ?? false,
       ongoingNotification:
           _preferences.getBool(_ongoingNotificationKey) ?? true,
+      memeDir: _readMemeDir(),
+      hideFromRecents: _preferences.getBool(_hideFromRecentsKey) ?? false,
       hotkeyCombo: _readHotkeyCombo(),
     );
   }
@@ -146,6 +150,20 @@ class SettingsRepository {
     await _preferences.setBool(_ongoingNotificationKey, value);
   }
 
+  /// 保存表情包文件目录；null / 空串 = 恢复默认（移除键，避免数据目录变动后失效）。
+  Future<void> saveMemeDir(String? path) async {
+    if (path == null || path.trim().isEmpty) {
+      await _preferences.remove(_memeDirKey);
+      return;
+    }
+    await _preferences.setString(_memeDirKey, path);
+  }
+
+  /// 保存「隐藏程序后台界面」开关（FR-UX41）。
+  Future<void> saveHideFromRecents(bool value) async {
+    await _preferences.setBool(_hideFromRecentsKey, value);
+  }
+
   Future<void> saveHotkeyCombo(HotkeyCombo value) async {
     await _preferences.setString(_hotkeyComboKey, value.serialized);
   }
@@ -213,6 +231,15 @@ class SettingsRepository {
     }
     AppLogger.warning('侧栏折叠偏好类型损坏，回退为展开状态。');
     return false;
+  }
+
+  /// 读取表情包文件目录；缺键 / 空串 = 默认（null）。
+  String? _readMemeDir() {
+    final raw = _preferences.getString(_memeDirKey);
+    if (raw == null || raw.trim().isEmpty) {
+      return null;
+    }
+    return raw;
   }
 
   T? _readEnumOrNull<T extends Enum>(String key, List<T> values) {

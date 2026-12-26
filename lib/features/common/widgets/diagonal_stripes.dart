@@ -4,8 +4,9 @@ import 'package:flutter/widgets.dart';
 /// 模式变化，与透明棋盘格（`Checkerboard`）在语义上区分开——斜线 = 图片框、
 /// 棋盘格 = PNG 透明。
 ///
-/// 按 D-UX17 层次垫在棋盘格之下（图片框语义兜底）；`BoxFit.cover` 铺满 +
-/// 不透明棋盘格下通常不可见（Q-UX08），仅在未来非铺满或棋盘格缺席场景露出。
+/// 按 D-UX17 / D-UX31 层次垫在棋盘格之下（整格图片框语义兜底）；图片改为
+/// `BoxFit.contain` 完整显示后，非正方形图的上下 / 左右留边稳定露出斜线纹
+/// （Q-UX08 由此关闭），正方形图仍被图片完全覆盖、斜线不可见。
 class DiagonalStripes extends StatelessWidget {
   const DiagonalStripes({super.key});
 

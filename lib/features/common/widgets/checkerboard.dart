@@ -1,10 +1,11 @@
 import 'package:flutter/widgets.dart';
 
-/// 透明图棋盘格垫底（D-UX07）：8 px 见方双色棋盘（16×16 双格交替），
+/// 透明图棋盘格垫底（D-UX07 / D-UX31）：8 px 见方双色棋盘（16×16 双格交替），
 /// 固定浅色 `#FFFFFF` / `#E8E8E8`，不随主题 / 深浅模式变化。
 ///
-/// 垫在图片下层；图片按 `BoxFit.cover` 裁切，不透明图完全覆盖、视觉无变化，
-/// 透明 PNG / APNG 的透明区露出格子。
+/// 限定在图片 contain 显示矩形内（D-UX31）；图片按 `BoxFit.contain` 完整显示，
+/// 不透明图完全覆盖棋盘格、视觉无变化，透明 PNG / APNG 的透明区露出格子；
+/// 图片留边（contain 未铺到处）露出斜线纹而非棋盘格。
 class Checkerboard extends StatelessWidget {
   const Checkerboard({super.key});
 
