@@ -6,7 +6,37 @@ All notable changes to LittleMeme are documented here. Format based on [Keep a C
 
 ---
 
-## [0.1.1-beta.2] - 待发布
+## [0.1.2-beta.0] - 待发布
+
+### 新增 · Added
+
+- **表情包文件目录（仅桌面）**：设置页「数据」分组可更改表情包文件目录（默认数据目录下 `memes/`）；更改时迁移已有表情包文件，成功后才切换，失败 / 取消保留原目录与原配置；数据目录仍不可修改
+- **多选全选**：所有可多选图片的界面（库页网格，双端）新增「全选」，选择当前已加载的全部图片（与桌面 `Ctrl+A` 同口径）
+- **移动端隐藏程序后台界面**：Android 设置页「常规」新增开关（默认关），开启前弹框提醒确认已锁定程序后台，二次确认后从系统最近任务列表移除本应用
+- **移动端通知定时检测**：常驻通知栏开关开启时定时检测自身通知与服务是否存活，缺失即重建；应用回前台补检
+- **非正方形图片不裁切**：图片改为 `BoxFit.contain` 居中完整显示，留边露出斜线纹图片框背景，棋盘格只垫在图片显示矩形下方
+
+- **Meme files directory (desktop only)**: change the meme files directory in Settings → Data (defaults to `memes/` under the data directory); existing files are migrated before switching, and failures/cancellations keep the original directory and setting; the data directory itself stays fixed
+- **Select all in multi-select**: every multi-select image surface (library grid, both platforms) gets a “Select all” action for the currently loaded items (same scope as desktop `Ctrl+A`)
+- **Android hide-from-recents option**: new switch in Settings → General (off by default); turning it on shows a confirmation dialog reminding you to lock the app in the background, then removes the app from the system recents list
+- **Android notification watchdog**: while the persistent notification switch is on, periodically checks the app's own notification and service and recreates them if missing; also checks when the app returns to foreground
+- **No cropping for non-square images**: images now render with `BoxFit.contain` centered and fully visible, with the hatched frame showing in the letterbox area and the checkerboard limited to the image rect
+
+### 变更 · Changed
+
+- 桌面端表情库主界面移除「仅收藏」按钮（侧栏「★ 收藏」入口保留）；移动端「仅收藏」移到筛选胶囊「全部」与「未打标签」之间
+- 多选操作条改为底部居中悬浮胶囊样式：保留「已选 N 张」，按钮从左到右排列，超出屏幕宽度自动换行
+- 移动端移除快捷键设置入口与相关唤起逻辑（桌面端不变）
+- 版本号调整为 `v0.1.2-beta.0`
+
+- Desktop library toolbar loses the “Favorites only” button (sidebar “★ Favorites” entry remains); on mobile, “Favorites only” moves into the filter chips between “All” and “Untagged”
+- Multi-select action bar becomes a centered floating capsule: keeps “N selected”, lays buttons out left to right and wraps to the next line when the screen width is exceeded
+- Mobile removes the hotkey settings entry and related wake logic (desktop unchanged)
+- Version bumped to `v0.1.2-beta.0`
+
+---
+
+## [0.1.1-beta.2] - 2026-12-25
 
 首个版本。First release.
 

@@ -38,9 +38,14 @@ class HotkeyController extends Notifier<HotkeyState> {
   @override
   HotkeyState build() {
     // 热键按下 → 唤起主窗 + 切表情库页（FR-UX04，取代 M4 面板 toggle）。
-    ref.read(hotkeyServiceProvider).onPressed = () {
-      unawaited(_invokeHotkey());
-    };
+    // 仅支持平台绑定回调（Android 为 UnsupportedHotkeyService，不绑定，
+    // D-UX37）。
+    final service = ref.read(hotkeyServiceProvider);
+    if (service.isSupported) {
+      service.onPressed = () {
+        unawaited(_invokeHotkey());
+      };
+    }
     return const HotkeyState();
   }
 

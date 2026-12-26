@@ -719,6 +719,42 @@ abstract class AppLocalizations {
   /// **'无法开启通知，请在系统设置中允许通知'**
   String get settingsOngoingNotificationFailed;
 
+  /// No description provided for @settingsHideFromRecents.
+  ///
+  /// In zh, this message translates to:
+  /// **'隐藏程序后台界面'**
+  String get settingsHideFromRecents;
+
+  /// No description provided for @settingsHideFromRecentsHint.
+  ///
+  /// In zh, this message translates to:
+  /// **'开启后本应用不再出现在系统最近任务列表'**
+  String get settingsHideFromRecentsHint;
+
+  /// No description provided for @settingsHideFromRecentsConfirmTitle.
+  ///
+  /// In zh, this message translates to:
+  /// **'隐藏程序后台界面？'**
+  String get settingsHideFromRecentsConfirmTitle;
+
+  /// No description provided for @settingsHideFromRecentsConfirmBody.
+  ///
+  /// In zh, this message translates to:
+  /// **'开启后将隐藏本应用在系统最近任务中的界面。请先确认已在系统最近任务中锁定本应用后台；隐藏后可通过桌面图标或通知栏重新进入。'**
+  String get settingsHideFromRecentsConfirmBody;
+
+  /// No description provided for @settingsHideFromRecentsConfirmAction.
+  ///
+  /// In zh, this message translates to:
+  /// **'已锁定，开启'**
+  String get settingsHideFromRecentsConfirmAction;
+
+  /// No description provided for @settingsHideFromRecentsFailed.
+  ///
+  /// In zh, this message translates to:
+  /// **'设置失败，请重试'**
+  String get settingsHideFromRecentsFailed;
+
   /// No description provided for @settingsBatteryOptimization.
   ///
   /// In zh, this message translates to:
@@ -826,6 +862,60 @@ abstract class AppLocalizations {
   /// In zh, this message translates to:
   /// **'数据目录'**
   String get settingsDataDirectory;
+
+  /// No description provided for @settingsMemeDirectory.
+  ///
+  /// In zh, this message translates to:
+  /// **'表情包文件目录'**
+  String get settingsMemeDirectory;
+
+  /// No description provided for @settingsMemeDirectoryChange.
+  ///
+  /// In zh, this message translates to:
+  /// **'更改目录'**
+  String get settingsMemeDirectoryChange;
+
+  /// No description provided for @settingsMemeDirectoryRestoreDefault.
+  ///
+  /// In zh, this message translates to:
+  /// **'恢复默认目录'**
+  String get settingsMemeDirectoryRestoreDefault;
+
+  /// No description provided for @settingsMemeDirectoryUnavailable.
+  ///
+  /// In zh, this message translates to:
+  /// **'目录不可用，请重新选择或恢复默认'**
+  String get settingsMemeDirectoryUnavailable;
+
+  /// No description provided for @settingsMemeDirectoryMigrating.
+  ///
+  /// In zh, this message translates to:
+  /// **'正在迁移表情包'**
+  String get settingsMemeDirectoryMigrating;
+
+  /// No description provided for @settingsMemeDirectoryMigrateProgress.
+  ///
+  /// In zh, this message translates to:
+  /// **'已处理 {processed} / {total}'**
+  String settingsMemeDirectoryMigrateProgress(int processed, int total);
+
+  /// No description provided for @settingsMemeDirectoryMigrated.
+  ///
+  /// In zh, this message translates to:
+  /// **'表情包目录已切换'**
+  String get settingsMemeDirectoryMigrated;
+
+  /// No description provided for @settingsMemeDirectoryMigrateCancelled.
+  ///
+  /// In zh, this message translates to:
+  /// **'已取消迁移，原目录不变'**
+  String get settingsMemeDirectoryMigrateCancelled;
+
+  /// No description provided for @settingsMemeDirectoryMigrateFailed.
+  ///
+  /// In zh, this message translates to:
+  /// **'迁移失败，原目录不变'**
+  String get settingsMemeDirectoryMigrateFailed;
 
   /// No description provided for @settingsHelp.
   ///
@@ -1336,6 +1426,12 @@ abstract class AppLocalizations {
   /// In zh, this message translates to:
   /// **'标签'**
   String get multiSelectTag;
+
+  /// No description provided for @multiSelectSelectAll.
+  ///
+  /// In zh, this message translates to:
+  /// **'全选'**
+  String get multiSelectSelectAll;
 
   /// No description provided for @memeActionCopy.
   ///

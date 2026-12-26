@@ -360,6 +360,26 @@ class AppLocalizationsEn extends AppLocalizations {
       'Couldn\'t enable notifications; allow them in system settings';
 
   @override
+  String get settingsHideFromRecents => 'Hide from recents';
+
+  @override
+  String get settingsHideFromRecentsHint =>
+      'When enabled, this app won\'t appear in the system recent apps list';
+
+  @override
+  String get settingsHideFromRecentsConfirmTitle => 'Hide from recents?';
+
+  @override
+  String get settingsHideFromRecentsConfirmBody =>
+      'This hides the app from the system recent apps list. Please make sure you\'ve pinned this app\'s background in the system recents first; afterwards you can re-enter via the launcher icon or the notification bar.';
+
+  @override
+  String get settingsHideFromRecentsConfirmAction => 'Locked, enable';
+
+  @override
+  String get settingsHideFromRecentsFailed => 'Failed to apply, please retry';
+
+  @override
   String get settingsBatteryOptimization => 'Battery optimization';
 
   @override
@@ -416,6 +436,38 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get settingsDataDirectory => 'Data directory';
+
+  @override
+  String get settingsMemeDirectory => 'Meme directory';
+
+  @override
+  String get settingsMemeDirectoryChange => 'Change';
+
+  @override
+  String get settingsMemeDirectoryRestoreDefault => 'Restore default';
+
+  @override
+  String get settingsMemeDirectoryUnavailable =>
+      'Directory unavailable; reselect or restore default';
+
+  @override
+  String get settingsMemeDirectoryMigrating => 'Migrating memes';
+
+  @override
+  String settingsMemeDirectoryMigrateProgress(int processed, int total) {
+    return '$processed / $total processed';
+  }
+
+  @override
+  String get settingsMemeDirectoryMigrated => 'Meme directory switched';
+
+  @override
+  String get settingsMemeDirectoryMigrateCancelled =>
+      'Migration canceled; original directory kept';
+
+  @override
+  String get settingsMemeDirectoryMigrateFailed =>
+      'Migration failed; original directory kept';
 
   @override
   String get settingsHelp => 'Help';
@@ -685,6 +737,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get multiSelectTag => 'Tags';
+
+  @override
+  String get multiSelectSelectAll => 'Select all';
 
   @override
   String get memeActionCopy => 'Copy';

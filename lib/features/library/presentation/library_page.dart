@@ -345,11 +345,12 @@ class _LibraryPageState extends ConsumerState<LibraryPage> {
                           ),
                         ),
                       ),
-                    // 多选底部操作条（D-UX24）：通栏铺到内容区，移动位于 dock 上方。
+                    // 多选底部操作条（FR-UX39 / D-UX40）：底部居中悬浮胶囊，
+                    // 左右各留 16 间距，移动位于 dock 上方。
                     Positioned(
-                      left: 0,
-                      right: 0,
-                      bottom: 0,
+                      left: 16,
+                      right: 16,
+                      bottom: 8,
                       child: MultiSelectBar(),
                     ),
                   ],
@@ -398,12 +399,6 @@ class _LibraryPageState extends ConsumerState<LibraryPage> {
                   _buildSortMenu(context, l10n),
                   const SizedBox(width: 8),
                   _buildRandomButton(context, l10n),
-                  const SizedBox(width: 8),
-                  _outlinedChip(
-                    selected: _onlyFavorites,
-                    onPressed: _onlyFavorites ? _selectAll : _selectFavorites,
-                    label: l10n.libraryOnlyFavorites,
-                  ),
                 ],
               ),
             ),
@@ -541,6 +536,13 @@ class _LibraryPageState extends ConsumerState<LibraryPage> {
             selected: _isAllSelected,
             onPressed: _selectAll,
             label: l10n.libraryAll,
+          ),
+          const SizedBox(width: 8),
+          // 仅收藏（D-UX38）：位于「全部」与「未打标签」之间；与 onlyFavorites 同源。
+          _outlinedChip(
+            selected: _onlyFavorites,
+            onPressed: _onlyFavorites ? _selectAll : _selectFavorites,
+            label: l10n.libraryOnlyFavorites,
           ),
           const SizedBox(width: 8),
           _outlinedChip(

@@ -1,6 +1,7 @@
 package icu.namophice.littlememe
 
 import android.Manifest
+import android.app.ActivityManager
 import android.content.ActivityNotFoundException
 import android.content.Intent
 import android.content.pm.PackageManager
@@ -49,6 +50,17 @@ class MainActivity : FlutterActivity() {
                 else -> result.notImplemented()
             }
         }
+        MethodChannel(
+            flutterEngine.dartExecutor.binaryMessenger,
+            HIDE_FROM_RECENTS_CHANNEL_NAME,
+        ).setMethodCallHandler { call, result ->
+            when (call.method) {
+                "setEnabled" -> result.success(
+                    setHideFromRecents(call.arguments as? Boolean ?: false),
+                )
+                else -> result.notImplemented()
+            }
+        }
     }
 
     /**
@@ -86,6 +98,28 @@ class MainActivity : FlutterActivity() {
             } catch (_: ActivityNotFoundException) {
                 false
             }
+        }
+    }
+
+    /**
+     * 隐藏程序后台界面（FR-UX41 / D-UX42）：从系统最近任务列表移除本应用任务卡片。
+     * 调用 [android.app.ActivityManager.AppTask.setExcludeFromRecents]；成功返回 true，
+     * 异常 / 无任务返回 false。
+     */
+    private fun setHideFromRecents(enabled: Boolean): Boolean {
+        return try {
+            val activityManager = getSystemService(Context.ACTIVITY_SERVICE) as ActivityManager
+            val tasks = activityManager.appTasks
+            if (tasks.isEmpty()) {
+                false
+            } else {
+                for (task in tasks) {
+                    task.setExcludeFromRecents(enabled)
+                }
+                true
+            }
+        } catch (_: Exception) {
+            false
         }
     }
 
@@ -155,6 +189,7 @@ class MainActivity : FlutterActivity() {
     companion object {
         const val CHANNEL_NAME = "icu.namophice.littlememe/ongoing_notification"
         const val BATTERY_CHANNEL_NAME = "icu.namophice.littlememe/battery_optimization"
+        const val HIDE_FROM_RECENTS_CHANNEL_NAME = "icu.namophice.littlememe/hide_from_recents"
         const val REQUEST_POST_NOTIFICATIONS = 1001
     }
 }

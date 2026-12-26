@@ -19,7 +19,11 @@ import 'platform/single_instance_service.dart';
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
 
-  final paths = await AppPaths.resolve();
+  // 先读偏好再解析路径（FR-UX33）：`settings.meme_dir` 决定表情包文件根目录。
+  final preferences = await SharedPreferences.getInstance();
+  final paths = await AppPaths.resolve(
+    memeDir: preferences.getString('settings.meme_dir'),
+  );
   await AppLogger.init(paths.logs);
   await paths.clearTmp();
 
@@ -27,7 +31,6 @@ Future<void> main() async {
   // 失败只记录日志，不阻塞启动。
   await _preloadDefaultFont();
 
-  final preferences = await SharedPreferences.getInstance();
   AppLogger.info(
     '${AppInfo.name} ${AppInfo.version} starting; data root: ${paths.root.path}',
   );

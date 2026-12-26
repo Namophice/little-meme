@@ -7,6 +7,7 @@ import '../../../core/db/sort.dart';
 import '../../../core/fonts/font_preference.dart';
 import '../../../core/logging/app_logger.dart';
 import '../../../platform/autostart_service.dart';
+import '../../../platform/hide_from_recents_service.dart';
 import '../../../platform/hotkey_service.dart';
 import '../../../platform/notification_service.dart';
 import '../data/settings_repository.dart';
@@ -95,6 +96,29 @@ class SettingsController extends Notifier<AppSettings> {
     return true;
   }
 
+  /// Android「隐藏程序后台界面」（FR-UX41 / D-UX42）：平台调用成功才写入偏好；
+  /// 失败返回 false 且不改变状态（UI 回退开关并提示）。
+  Future<bool> setHideFromRecents(bool enabled) async {
+    final service = ref.read(hideFromRecentsServiceProvider);
+    final ok = await service.setEnabled(enabled);
+    if (!ok) {
+      AppLogger.warning('隐藏后台界面设置失败，开关回退。');
+      return false;
+    }
+    state = state.copyWith(hideFromRecents: enabled);
+    await ref.read(settingsRepositoryProvider).saveHideFromRecents(enabled);
+    return true;
+  }
+
+  /// 启动同步失败时的偏好回退（FR-UX41：平台调用失败 → 回退为关）。
+  void markHideFromRecentsOff() {
+    if (!state.hideFromRecents) {
+      return;
+    }
+    state = state.copyWith(hideFromRecents: false);
+    unawaited(ref.read(settingsRepositoryProvider).saveHideFromRecents(false));
+  }
+
   /// 启动同步失败时的偏好回退（FR-UX25：拒绝 → 开关回退为关）。
   void markOngoingNotificationOff() {
     if (!state.ongoingNotification) {
@@ -170,5 +194,16 @@ class SettingsController extends Notifier<AppSettings> {
     }
     state = state.copyWith(hotkeyCombo: combo);
     unawaited(ref.read(settingsRepositoryProvider).saveHotkeyCombo(combo));
+  }
+
+  /// 表情包文件目录（FR-UX33 / FR-UX34）：迁移成功后才调用；[path] 为 null /
+  /// 空表示恢复默认 `<数据目录>/memes/`。同时更新状态并持久化。
+  void setMemeDir(String? path) {
+    final normalized = (path == null || path.trim().isEmpty) ? null : path;
+    if (state.memeDir == normalized) {
+      return;
+    }
+    state = state.copyWith(memeDir: normalized);
+    unawaited(ref.read(settingsRepositoryProvider).saveMemeDir(normalized));
   }
 }

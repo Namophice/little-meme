@@ -23,8 +23,9 @@ class MemeStorage {
 
   /// 把中转文件移动到库目录，返回相对 `memes/` 的 POSIX 路径。
   ///
-  /// tmp 与 memes 位于同一数据卷，`rename` 不会跨盘；
-  /// 失败时中转文件保留在 tmp，由启动清理兜底。
+  /// 默认 tmp 与 memes 同卷，`rename` 不跨盘；自定义表情包目录可能在另一磁盘，
+  /// `rename` 抛 `FileSystemException`（跨盘）时回退为复制 + 删除中转文件
+  /// （FR-UX34 / D-UX32 跨盘兼容）；失败时中转文件保留在 tmp，由启动清理兜底。
   Future<String> moveIntoLibrary(
     File temp,
     String code,
@@ -33,7 +34,12 @@ class MemeStorage {
     final relative = AppPaths.shardedRelativePath(code, extension);
     final target = paths.memeFile(relative);
     await target.parent.create(recursive: true);
-    await temp.rename(target.path);
+    try {
+      await temp.rename(target.path);
+    } on FileSystemException {
+      await temp.copy(target.path);
+      await temp.delete();
+    }
     return relative;
   }
 

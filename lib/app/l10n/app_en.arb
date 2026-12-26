@@ -223,6 +223,12 @@
   "settingsOngoingNotification": "Keep in notification bar",
   "settingsOngoingNotificationHint": "Keep an entry in the notification bar; tap to return to the library",
   "settingsOngoingNotificationFailed": "Couldn't enable notifications; allow them in system settings",
+  "settingsHideFromRecents": "Hide from recents",
+  "settingsHideFromRecentsHint": "When enabled, this app won't appear in the system recent apps list",
+  "settingsHideFromRecentsConfirmTitle": "Hide from recents?",
+  "settingsHideFromRecentsConfirmBody": "This hides the app from the system recent apps list. Please make sure you've pinned this app's background in the system recents first; afterwards you can re-enter via the launcher icon or the notification bar.",
+  "settingsHideFromRecentsConfirmAction": "Locked, enable",
+  "settingsHideFromRecentsFailed": "Failed to apply, please retry",
   "settingsBatteryOptimization": "Battery optimization",
   "settingsBatteryOptimizationAdded": "On the whitelist",
   "settingsBatteryOptimizationNotAdded": "Not on the whitelist; tap to open system settings (some devices also need auto-start / background permissions)",
@@ -241,6 +247,25 @@
   "settingsHotkeyConflict": "Hotkey is in use, choose another",
   "settingsData": "Data",
   "settingsDataDirectory": "Data directory",
+  "settingsMemeDirectory": "Meme directory",
+  "settingsMemeDirectoryChange": "Change",
+  "settingsMemeDirectoryRestoreDefault": "Restore default",
+  "settingsMemeDirectoryUnavailable": "Directory unavailable; reselect or restore default",
+  "settingsMemeDirectoryMigrating": "Migrating memes",
+  "settingsMemeDirectoryMigrateProgress": "{processed} / {total} processed",
+  "@settingsMemeDirectoryMigrateProgress": {
+    "placeholders": {
+      "processed": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "settingsMemeDirectoryMigrated": "Meme directory switched",
+  "settingsMemeDirectoryMigrateCancelled": "Migration canceled; original directory kept",
+  "settingsMemeDirectoryMigrateFailed": "Migration failed; original directory kept",
   "settingsHelp": "Help",
   "settingsReplayOnboarding": "Replay onboarding",
   "settingsLanguageFonts": "Language & font",
@@ -340,6 +365,7 @@
     }
   },
   "multiSelectTag": "Tags",
+  "multiSelectSelectAll": "Select all",
   "memeActionCopy": "Copy",
   "memeActionFavorite": "Favorite",
   "memeActionUnfavorite": "Unfavorite",

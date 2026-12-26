@@ -137,8 +137,8 @@ void main() {
       final outlined = tester
           .widgetList<OutlinedShape>(find.byType(OutlinedShape))
           .toList();
-      // 搜索框 + 仅收藏 chip + 2 个瓦片。
-      expect(outlined, hasLength(4));
+      // 搜索框 + 2 个瓦片（仅收藏已移出桌面工具条，D-UX38）。
+      expect(outlined, hasLength(3));
 
       final tiles = outlined
           .where((widget) => widget.shape is RoundedRectangleBorder)
@@ -156,23 +156,19 @@ void main() {
       final toolbar = outlined
           .where((widget) => widget.shape is! RoundedRectangleBorder)
           .toList();
-      expect(toolbar, hasLength(2), reason: '搜索框与仅收藏 chip');
+      expect(toolbar, hasLength(1), reason: '仅搜索框');
       for (final item in toolbar) {
         expect(item.color, toolbarOutline);
         expect(item.width, 1);
       }
-      // 输入框控件圆角 12（superellipse），chips 保持胶囊。
+      // 输入框控件圆角 12（superellipse）。
       expect(
         (toolbar.first.shape as RoundedSuperellipseBorder).borderRadius,
         AppShape.all(12).borderRadius,
       );
-      expect(
-        (toolbar.last.shape as RoundedSuperellipseBorder).borderRadius,
-        AppShape.full.borderRadius,
-      );
     });
 
-    testWidgets('搜索独占首行，排序、随机一张、仅收藏依次位于第二行（AC-UX26）', (tester) async {
+    testWidgets('搜索独占首行，排序、随机一张依次位于第二行（AC-UX26）', (tester) async {
       await pumpPrismApp(
         tester,
         viewSize: const Size(1400, 900),
@@ -189,7 +185,6 @@ void main() {
       final randomRect = tester.getRect(
         find.byKey(const ValueKey('library_random_button')),
       );
-      final favoritesRect = tester.getRect(find.text('仅收藏'));
       final actionsScroll = find.byKey(
         const ValueKey('library_toolbar_actions_scroll'),
       );
@@ -198,13 +193,13 @@ void main() {
       expect(searchRect.left, sortRect.left);
       expect(searchRect.width, tester.getSize(actionsScroll).width);
       expect(sortRect.right, lessThanOrEqualTo(randomRect.left));
-      expect(randomRect.right, lessThanOrEqualTo(favoritesRect.left));
       expect(sortRect.center.dy, randomRect.center.dy);
-      expect(randomRect.center.dy, favoritesRect.center.dy);
       expect(
         tester.widget<SingleChildScrollView>(actionsScroll).scrollDirection,
         Axis.horizontal,
       );
+      // 桌面工具条不再有「仅收藏」（D-UX38）。
+      expect(find.text('仅收藏'), findsNothing);
     });
 
     testWidgets('排序按钮走描边令牌与控件圆角（AC-L03）', (tester) async {
@@ -296,7 +291,7 @@ void main() {
       expect(find.byType(OutlinedShape), findsNWidgets(6));
     });
 
-    testWidgets('移动筛选胶囊无收藏项，第二行仅收藏开关读写同一状态（AC-UX27）', (tester) async {
+    testWidgets('移动筛选胶囊顺序为 全部 → 仅收藏 → 未打标签（AC-UX37）', (tester) async {
       await pumpPrismApp(
         tester,
         viewSize: const Size(400, 800),
@@ -306,11 +301,11 @@ void main() {
 
       final filterBar = find.byKey(const ValueKey('library_mobile_filter_bar'));
       expect(
-        find.descendant(of: filterBar, matching: find.text('收藏')),
-        findsNothing,
+        find.descendant(of: filterBar, matching: find.text('全部')),
+        findsOneWidget,
       );
       expect(
-        find.descendant(of: filterBar, matching: find.text('全部')),
+        find.descendant(of: filterBar, matching: find.text('仅收藏')),
         findsOneWidget,
       );
       expect(
@@ -318,6 +313,20 @@ void main() {
         findsOneWidget,
       );
 
+      // 顺序：全部 → 仅收藏 → 未打标签（D-UX38）。
+      final allRect = tester.getRect(
+        find.descendant(of: filterBar, matching: find.text('全部')),
+      );
+      final favRect = tester.getRect(
+        find.descendant(of: filterBar, matching: find.text('仅收藏')),
+      );
+      final untaggedRect = tester.getRect(
+        find.descendant(of: filterBar, matching: find.text('未打标签')),
+      );
+      expect(allRect.right, lessThanOrEqualTo(favRect.left));
+      expect(favRect.right, lessThanOrEqualTo(untaggedRect.left));
+
+      // 仅收藏胶囊与 onlyFavorites 同源：点击选中 / 再点取消。
       final favoritesChip = find.ancestor(
         of: find.text('仅收藏'),
         matching: find.byType(Chip),
