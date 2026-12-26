@@ -15,7 +15,7 @@
 
 LittleMeme keeps your memes in one place: import them once, organize them with tags, and grab them whenever you need them.
 
-**Status: M1–M5 are complete — import, tag organizing, grid browsing and quick access (copy / share / hotkey) all work today; `v0.1.1-beta.2` has been published on [GitHub Releases](https://github.com/namophice/little-meme/releases).** See [`docs/design/`](./docs/design/) for requirements and design docs (written in Chinese), and [`CHANGELOG.md`](./CHANGELOG.md) for the change log.
+**Status: M1–M5 are complete — import, tag organizing, grid browsing and quick access (copy / share / hotkey) all work today; current / upcoming version is `v0.1.2-beta.0` (previous release `v0.1.1-beta.2`), available on [GitHub Releases](https://github.com/namophice/little-meme/releases).** See [`docs/design/`](./docs/design/) for requirements and design docs (written in Chinese), and [`CHANGELOG.md`](./CHANGELOG.md) for the change log.
 
 ### Progress
 
@@ -25,7 +25,8 @@ LittleMeme keeps your memes in one place: import them once, organize them with t
 - [x] M3 Browsing and organizing: grid, tag management, batch actions, filters (implemented 2026-12-15)
 - [x] M4 Quick access: clipboard copy, Android share, Windows quick panel (implemented 2026-12-15; light/dark checks, Windows M4 smoke test and Android share walkthrough all passed 2026-12-25; the quick panel was removed 2026-12-17 in favor of the hotkey opening the main window)
 - [x] Desktop UX & import dialog fixes: settings header removal, single instance, hotkey opening the main window, window position memory, close-to-tray, checkerboard backdrop, import confirm dialog rework, version v0.1.1-beta.0 (implemented 2026-12-17, see `docs/design/ux-fixes.md` and `import-confirm.md`)
-- [x] M5 Wrap-up: settings, logging, packaging and release (completed 2026-12-25; v0.1.1-beta.2 published)
+- [x] M5 Wrap-up: settings, logging, packaging and release (completed 2026-12-25; v0.1.1-beta.2 published; current / upcoming v0.1.2-beta.0)
+- [ ] v0.1.2-beta.0 requirement batch: configurable meme files directory (desktop only), mobile hotkey settings removal, favorites-only entry adjustments, select all, floating capsule multi-select bar, Android notification watchdog, hide-from-recents option with confirmation (design finalized, pending implementation, `docs/design/v0.1.2-beta.0.md`)
 
 ### Planned features
 
@@ -44,13 +45,13 @@ LittleMeme keeps your memes in one place: import them once, organize them with t
 
 | Platform | Status |
 | ---- | ---- |
-| Windows 10/11 (x64) | Supported (v0.1.1-beta.2) |
-| Android | Supported (v0.1.1-beta.2) |
+| Windows 10/11 (x64) | Supported (v0.1.2-beta.0) |
+| Android | Supported (v0.1.2-beta.0) |
 | macOS / Linux / iOS | Not planned |
 
 ### Download
 
-`v0.1.1-beta.2` has been released. The Windows package and Android APK are available on [GitHub Releases](https://github.com/namophice/little-meme/releases).
+`v0.1.2-beta.0` is the current / upcoming version. The Windows package and Android APK are available on [GitHub Releases](https://github.com/namophice/little-meme/releases).
 
 > Note: the Android APK is arm64-v8a only and release-signed.
 
@@ -86,7 +87,7 @@ flutter build apk --release --split-per-abi
 | Windows | `%APPDATA%\LittleMeme\` |
 | Android | App-private storage |
 
-Imported files are copied into the app directory, so deleting the originals does not affect your library.
+Imported files are copied into `memes/` under the data directory, so deleting the originals does not affect your library. On desktop you can change the “meme files directory” in Settings (defaults to a folder under the data directory; the data directory itself is fixed).
 
 ### Roadmap
 
@@ -97,7 +98,7 @@ Imported files are copied into the app directory, so deleting the originals does
 
 ### Contributing
 
-Little Meme has published v0.1.1-beta.2; the contribution window is not officially open yet. See [CONTRIBUTING.md](./CONTRIBUTING.md) for the process, ask usage questions in [Discussions](https://github.com/namophice/little-meme/discussions), report security issues via [SECURITY.md](./SECURITY.md), and open an [issue](https://github.com/namophice/little-meme/issues) with ideas or feature requests.
+Little Meme's current / upcoming version is v0.1.2-beta.0; the contribution window is not officially open yet. See [CONTRIBUTING.md](./CONTRIBUTING.md) for the process, ask usage questions in [Discussions](https://github.com/namophice/little-meme/discussions), report security issues via [SECURITY.md](./SECURITY.md), and open an [issue](https://github.com/namophice/little-meme/issues) with ideas or feature requests.
 
 ### License
 
