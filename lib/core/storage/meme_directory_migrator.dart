@@ -85,7 +85,7 @@ class MemeDirMigrator {
         return MemeDirMigrationResult.cancelled();
       }
       final file = files[i];
-      final relative = p.posix.relative(file.path, from: current.path);
+      final relative = AppPaths.toPosixRelative(file.path, current.path);
       final targetFile = File(p.join(target.path, relative));
       try {
         await targetFile.parent.create(recursive: true);

@@ -48,10 +48,25 @@ class ThumbnailQueue {
     unawaited(drain());
   }
 
-  /// 启动补跑：读取 `thumb_name IS NULL` 的记录并入队。
+  /// 启动补跑：读取 `thumb_name IS NULL` 的记录，并检测已记录缩略图路径但
+  /// 文件缺失（如被历史版本启动自检误删）的记录，一并入队重建。
   Future<void> backfillMissing() async {
     final missing = await dao.pendingThumbs();
     for (final meme in missing) {
+      if (_queuedOrInFlight.add(meme.id)) {
+        _queue.add(_ThumbTask(meme, 0));
+      }
+    }
+    // 缩略图文件丢失但 thumb_name 仍在时，缩略图不会自动重建（网格回退原图），
+    // 这里逐条检查并补入队，恢复历史误删造成的空白。
+    for (final meme in await dao.withThumbName()) {
+      final thumbName = meme.thumbName;
+      if (thumbName == null) {
+        continue;
+      }
+      if (await storage.paths.thumbFile(thumbName).exists()) {
+        continue;
+      }
       if (_queuedOrInFlight.add(meme.id)) {
         _queue.add(_ThumbTask(meme, 0));
       }

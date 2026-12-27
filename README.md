@@ -17,7 +17,7 @@
 
 LittleMeme 帮你把散落在硬盘、下载目录和聊天记录里的表情包集中管理起来：一次导入，用标签整理，需要时随手复制或分享。
 
-M1–M5 已完成：导入、标签整理、网格浏览与取用（复制 / 分享 / 快捷键唤起）均已可用；当前 / 待发布版本为 `v0.1.2-beta.0`，上一发布 `v0.1.1-beta.2` 已通过 [GitHub Releases](https://github.com/namophice/little-meme/releases) 发布。需求与设计文档见 [`docs/design/`](./docs/design/)，变更记录见 [`CHANGELOG.md`](./CHANGELOG.md)。
+M1–M5 已完成：导入、标签整理、网格浏览与取用（复制 / 分享 / 快捷键唤起）均已可用；当前 / 待发布版本为 `v0.1.2-beta.1`，上一发布 `v0.1.1-beta.2` 已通过 [GitHub Releases](https://github.com/namophice/little-meme/releases) 发布。需求与设计文档见 [`docs/design/`](./docs/design/)，变更记录见 [`CHANGELOG.md`](./CHANGELOG.md)。
 
 ### 开发进度
 
@@ -29,7 +29,7 @@ M1–M5 已完成：导入、标签整理、网格浏览与取用（复制 / 分
 - [x] M3 浏览与整理：网格墙、标签管理、批量操作、筛选排序（已实施 2026-12-15）
 - [x] M4 取用：Android 分享、Windows 快捷面板（已实施 2026-12-15；双端浅 / 深目检、Windows M4 冒烟与 Android 分享走查均通过（2026-12-25）；快捷面板已于 2026-12-17 移除，改快捷键唤起主窗）
 - [x] 桌面体验与导入确认弹窗修正：设置页去页头、单实例、快捷面板移除改快捷键唤起主窗、窗口记忆、关窗固定托盘、棋盘格、导入确认弹窗改版、版本号 v0.1.1-beta.0（已实施 2026-12-17，`docs/design/ux-fixes.md`、`import-confirm.md`）
-- [x] M5 收尾：设置、日志、打包与发布（已完成 2026-12-25，v0.1.1-beta.2 已发布；当前 / 待发布 v0.1.2-beta.0）
+- [x] M5 收尾：设置、日志、打包与发布（已完成 2026-12-25，v0.1.1-beta.2 已发布；当前 / 待发布 v0.1.2-beta.1）
 - [x] v0.1.2-beta.0 需求批次：表情包文件目录可选（仅桌面）、移动端去快捷键入口、仅收藏入口调整、全选、多选悬浮胶囊操作条、移动端通知定时检测、隐藏程序后台界面选项与二次确认、非正方形图片不裁切（已实施并通过测试 2026-12-26，`docs/design/v0.1.2-beta.0.md`、`no-crop.md`）
 
 ### 特性（规划）
@@ -57,7 +57,7 @@ M1–M5 已完成：导入、标签整理、网格浏览与取用（复制 / 分
 
 ### 下载
 
-`v0.1.2-beta.0` 当前 / 待发布版本，Windows 包与 Android APK 可从 [GitHub Releases](https://github.com/namophice/little-meme/releases) 下载。
+`v0.1.2-beta.1` 当前 / 待发布版本，Windows 包与 Android APK 可从 [GitHub Releases](https://github.com/namophice/little-meme/releases) 下载。
 
 > 注：Android APK 仅提供 arm64-v8a 一份，使用 release 签名。
 
@@ -104,7 +104,7 @@ flutter build apk --release --split-per-abi
 
 ### 贡献
 
-项目当前 / 待发布 v0.1.2-beta.0，贡献流程暂未正式开放。贡献规范见 [CONTRIBUTING.md](./CONTRIBUTING.md)；使用问题请到 [Discussions](https://github.com/namophice/little-meme/discussions) 提问；安全问题见 [SECURITY.md](./SECURITY.md)；需求与建议欢迎开 [Issue](https://github.com/namophice/little-meme/issues)。
+项目当前 / 待发布 v0.1.2-beta.1，贡献流程暂未正式开放。贡献规范见 [CONTRIBUTING.md](./CONTRIBUTING.md)；使用问题请到 [Discussions](https://github.com/namophice/little-meme/discussions) 提问；安全问题见 [SECURITY.md](./SECURITY.md)；需求与建议欢迎开 [Issue](https://github.com/namophice/little-meme/issues)。
 
 ### 许可证
 

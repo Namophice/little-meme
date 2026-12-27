@@ -66,6 +66,11 @@ class MemeDao extends DatabaseAccessor<AppDatabase> with _$MemeDaoMixin {
         .get();
   }
 
+  /// 读取已记录缩略图路径的记录（用于检测缩略图文件缺失，T-IM-08 兜底）。
+  Future<List<Meme>> withThumbName() {
+    return (select(memes)..where((table) => table.thumbName.isNotNull())).get();
+  }
+
   /// 更新缩略图相对路径；NULL 表示生成失败（保留空缺）。
   Future<int> setThumbName(int id, String? thumbName) {
     return (update(memes)..where((table) => table.id.equals(id))).write(
