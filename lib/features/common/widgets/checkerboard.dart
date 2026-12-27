@@ -26,6 +26,9 @@ class _CheckerboardPainter extends CustomPainter {
 
   @override
   void paint(Canvas canvas, Size size) {
+    // 裁切到绘制尺寸：`ceil` 算出的最后一列 / 行可能超过实际尺寸（最多 ~7 px），
+    // 超出部分会落在 contain 留边区域形成“一截棋盘格”（D-UX31）。
+    canvas.clipRect(Offset.zero & size);
     final cell = Checkerboard.cellSize;
     final cols = (size.width / cell).ceil();
     final rows = (size.height / cell).ceil();

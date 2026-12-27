@@ -110,14 +110,29 @@ void main() {
     expect(updated.thumbName, isNull);
   });
 
-  test('backfillMissing 只补缺缩略图的记录', () async {
+  test('backfillMissing 只补缺缩略图的记录（已有缩略图文件不重建）', () async {
     final missing = await insertMeme('ab/cd/missing123456789.png');
     final done = await insertMeme('ab/cd/done1234567890.png');
-    await database.memeDao.setThumbName(done.id, 'ab/cd/done1234567890.webp');
+    final thumbName = 'ab/cd/done1234567890.webp';
+    await database.memeDao.setThumbName(done.id, thumbName);
+    await paths.thumbFile(thumbName).create(recursive: true);
 
     await queue.backfillMissing();
 
     expect(generatedThumbs, hasLength(1));
     expect(generatedThumbs.single, contains(missing.fileName));
+  });
+
+  test('backfillMissing 重建 thumb_name 存在但文件缺失的缩略图', () async {
+    final lost = await insertMeme('ab/cd/lost123456789.png');
+    // 记录已指向缩略图，但文件被删除（模拟历史版本启动自检误删）。
+    await database.memeDao.setThumbName(lost.id, 'ab/cd/lost123456789.webp');
+
+    await queue.backfillMissing();
+
+    expect(generatedThumbs, hasLength(1));
+    expect(generatedThumbs.single, contains(lost.fileName));
+    final updated = (await database.memeDao.all()).single;
+    expect(await paths.thumbFile(updated.thumbName!).exists(), isTrue);
   });
 }

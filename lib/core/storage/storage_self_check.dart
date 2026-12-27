@@ -1,7 +1,5 @@
 import 'dart:io';
 
-import 'package:path/path.dart' as p;
-
 import '../db/daos/meme_dao.dart';
 import '../logging/app_logger.dart';
 import 'app_paths.dart';
@@ -80,7 +78,7 @@ class StorageSelfCheck {
       if (entity is! File) {
         continue;
       }
-      final relative = p.posix.relative(entity.path, from: directory.path);
+      final relative = AppPaths.toPosixRelative(entity.path, directory.path);
       if (referenced.contains(relative)) {
         continue;
       }

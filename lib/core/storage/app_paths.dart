@@ -107,6 +107,18 @@ class AppPaths {
     await tmp.create(recursive: true);
   }
 
+  /// 计算 [path] 相对 [from] 的 POSIX 相对路径。
+  ///
+  /// Windows 上 [p.posix.relative] 只认正斜杠，直接传入反斜杠路径会得到
+  /// `../C:\Users\...` 这类非法结果，进而导致目录迁移复制失败、启动自检把
+  /// 被引用文件误判为孤儿。先统一为 POSIX 分隔符再计算，保证结果与数据库内
+  /// 存储的 `a1/b2/<code>.gif` 形式一致。
+  static String toPosixRelative(String path, String from) {
+    final posixPath = path.replaceAll(r'\', '/');
+    final posixFrom = from.replaceAll(r'\', '/');
+    return p.posix.relative(posixPath, from: posixFrom);
+  }
+
   /// 将随机编码按前 4 位分成两级目录，例如 `a1/b2/<code>.gif`。
   static String shardedRelativePath(String code, String extension) {
     if (code.length < 4) {
