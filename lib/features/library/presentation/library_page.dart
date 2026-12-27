@@ -30,6 +30,11 @@ import '../application/meme_actions.dart';
 import 'meme_grid.dart';
 import 'multi_select_bar.dart';
 
+/// 手机形态判定断点（A-UX38 / Q-UX33）：窗口短边 < 600 dp 视为手机（工具条第二
+/// 行等分铺满），≥ 600 dp 视为 Pad / 宽屏（保持现状）。与 [ViewScope.isMobileOf]
+/// 的宽度 < 840 口径不同，勿混用。
+const double _kPhoneShortestSideBreakpoint = 600.0;
+
 class LibraryPage extends ConsumerStatefulWidget {
   const LibraryPage({super.key});
 
@@ -376,6 +381,8 @@ class _LibraryPageState extends ConsumerState<LibraryPage> {
   }
 
   Widget _buildHeader(BuildContext context, AppLocalizations l10n) {
+    final isPhone = MediaQuery.sizeOf(context).shortestSide <
+        _kPhoneShortestSideBreakpoint;
     return Semantics(
       // 视觉移除页面标题后保留不可见语义标题（FR-L02 可访问性）。
       key: const ValueKey('library_page_heading'),
@@ -391,20 +398,35 @@ class _LibraryPageState extends ConsumerState<LibraryPage> {
           children: [
             _buildSearchField(l10n),
             const SizedBox(height: 12),
-            SingleChildScrollView(
-              key: const ValueKey('library_toolbar_actions_scroll'),
-              scrollDirection: Axis.horizontal,
-              child: Row(
-                children: [
-                  _buildSortMenu(context, l10n),
-                  const SizedBox(width: 8),
-                  _buildRandomButton(context, l10n),
-                ],
+            if (isPhone)
+              _buildPhoneActionsRow(context, l10n)
+            else
+              SingleChildScrollView(
+                key: const ValueKey('library_toolbar_actions_scroll'),
+                scrollDirection: Axis.horizontal,
+                child: Row(
+                  children: [
+                    _buildSortMenu(context, l10n),
+                    const SizedBox(width: 8),
+                    _buildRandomButton(context, l10n),
+                  ],
+                ),
               ),
-            ),
           ],
         ),
       ),
+    );
+  }
+
+  /// 手机端工具条第二行（D-UX46）：排序控件与「随机一张」同行左右等分铺满，
+  /// 各占一半宽度、中间保留 8 间距；不再横向滚动。
+  Widget _buildPhoneActionsRow(BuildContext context, AppLocalizations l10n) {
+    return Row(
+      children: [
+        Expanded(child: _buildSortMenu(context, l10n)),
+        const SizedBox(width: 8),
+        Expanded(child: _buildRandomButton(context, l10n)),
+      ],
     );
   }
 
@@ -470,7 +492,11 @@ class _LibraryPageState extends ConsumerState<LibraryPage> {
         ref.read(libraryFilterControllerProvider.notifier).setSort(selected);
       },
       icon: const GlyphIcon(Glyphs.sort),
-      label: Text(_sortLabel(l10n, _sort)),
+      label: Text(
+        _sortLabel(l10n, _sort),
+        maxLines: 1,
+        overflow: TextOverflow.ellipsis,
+      ),
     );
   }
 
@@ -513,7 +539,11 @@ class _LibraryPageState extends ConsumerState<LibraryPage> {
               )
             : null,
         icon: const GlyphIcon(appRandomGlyph),
-        label: Text(l10n.libraryRandomMeme),
+        label: Text(
+          l10n.libraryRandomMeme,
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+        ),
       ),
     );
   }

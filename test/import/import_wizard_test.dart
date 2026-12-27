@@ -1,3 +1,5 @@
+import 'package:flutter/foundation.dart'
+    show debugDefaultTargetPlatformOverride, TargetPlatform;
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:little_meme/features/import/application/import_controller.dart';
@@ -6,7 +8,8 @@ import 'package:little_meme/features/import/domain/import_source.dart';
 import 'package:little_meme/features/import/presentation/import_progress_view.dart';
 import 'package:little_meme/features/import/presentation/import_wizard.dart';
 import 'package:little_meme/platform/file_picker_service.dart';
-import 'package:prism_ui/prism_ui.dart' show FilledButton, OutlinedButton, PrismScaffold;
+import 'package:prism_ui/prism_ui.dart'
+    show FilledButton, OutlinedButton, PrismScaffold, SheetDragHandle;
 
 import '../support/pump_prism_app.dart';
 
@@ -80,11 +83,17 @@ Future<FakeImportController> pumpWithState(
   WidgetTester tester,
   ImportState state, {
   bool settle = true,
+  Size viewSize = const Size(1400, 1000), // FormSheet 高 720，默认 600 视口装不下。
+  TargetPlatform? platform,
 }) async {
+  if (platform != null) {
+    debugDefaultTargetPlatformOverride = platform;
+  }
+  addTearDown(() => debugDefaultTargetPlatformOverride = null);
   final fake = FakeImportController(state);
   await pumpPrismApp(
     tester,
-    viewSize: const Size(1400, 1000), // FormSheet 高 720，默认 600 视口装不下。
+    viewSize: viewSize,
     extraOverrides: [
       importControllerProvider.overrideWith(() => fake),
       filePickerServiceProvider.overrideWithValue(_NullPicker()),
@@ -223,6 +232,81 @@ void main() {
     expect(find.textContaining('目录不存在'), findsOneWidget);
     await tester.tap(find.text('关闭'));
     await tester.pumpAndSettle();
+  });
+
+  testWidgets('Android 确认弹框为贴底悬浮卡片且无拖拽指示条（AC-UX44 / AC-UX45）', (tester) async {
+    // 模拟底部手势条（安全区）24 dp。
+    tester.view.padding = const FakeViewPadding(bottom: 24);
+    addTearDown(tester.view.reset);
+    await pumpWithState(
+      tester,
+      const ImportState(
+        phase: ImportPhase.confirming,
+        source: DirectoryImportSource('/pics'),
+        scan: _scan,
+      ),
+      viewSize: const Size(400, 800),
+      platform: TargetPlatform.android,
+    );
+    showImportWizard(_viewContext(tester));
+    await tester.pumpAndSettle();
+
+    final card = find.byKey(const ValueKey('import_wizard_card'));
+    expect(card, findsOneWidget);
+    final cardRect = tester.getRect(card);
+
+    // 水平居中。
+    expect(cardRect.center.dx, moreOrLessEquals(200, epsilon: 0.01));
+    // 底部距屏底 = 安全区(24) + 16 = 40。
+    expect(cardRect.bottom, moreOrLessEquals(800 - 40, epsilon: 0.01));
+    // 宽度不铺满：左右各 16 边距，400 - 32 = 368。
+    expect(cardRect.width, moreOrLessEquals(368, epsilon: 0.01));
+    // 无拖拽指示条（D-UX45）。
+    expect(find.byType(SheetDragHandle), findsNothing);
+  });
+
+  testWidgets('Android 小屏确认弹框按钮仍可见且无溢出（AC-UX44）', (tester) async {
+    await pumpWithState(
+      tester,
+      const ImportState(
+        phase: ImportPhase.confirming,
+        source: DirectoryImportSource('/pics'),
+        scan: _scan,
+      ),
+      viewSize: const Size(360, 480),
+      platform: TargetPlatform.android,
+    );
+    showImportWizard(_viewContext(tester));
+    await tester.pumpAndSettle();
+
+    // 双排按钮固定可见（内容区滚动不挤压按钮）。
+    expect(find.text('重新选择'), findsOneWidget);
+    expect(find.text('开始导入'), findsOneWidget);
+    expect(find.byType(SingleChildScrollView), findsWidgets);
+    expect(find.byType(SheetDragHandle), findsNothing);
+  });
+
+  testWidgets('Windows 确认弹框仍为居中卡片，宽度 440（AC-UX44）', (tester) async {
+    await pumpWithState(
+      tester,
+      const ImportState(
+        phase: ImportPhase.confirming,
+        source: FilesImportSource(['/a.png']),
+        scan: _scan,
+      ),
+      viewSize: const Size(1400, 1000),
+      platform: TargetPlatform.windows,
+    );
+    showImportWizard(_viewContext(tester));
+    await tester.pumpAndSettle();
+
+    // 非 Android 不渲染贴底卡片，仍走 FormSheet 居中。
+    expect(find.byKey(const ValueKey('import_wizard_card')), findsNothing);
+    expect(find.byType(SheetDragHandle), findsNothing);
+
+    final wizardRect = tester.getRect(find.byType(ImportWizardView));
+    expect(wizardRect.width, moreOrLessEquals(440, epsilon: 0.01));
+    expect(wizardRect.center.dx, moreOrLessEquals(700, epsilon: 0.01));
   });
 }
 

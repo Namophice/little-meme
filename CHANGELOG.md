@@ -6,6 +6,20 @@ All notable changes to LittleMeme are documented here. Format based on [Keep a C
 
 ---
 
+## [0.1.2-beta.1] - 待发布
+
+### 变更 · Changed
+
+- 移动端导入确认弹框改为贴底悬浮卡片（保留左右边距、垂直贴屏底、随内容自适应），移除弹框顶部的拖拽指示条；桌面端保持居中弹窗
+- 手机端表情库主界面工具条第二行「最新导入」与「随机一张」同行左右等分铺满屏幕宽度；Pad / 宽屏保持现状
+- 版本号调整为 `v0.1.2-beta.1`
+
+- Mobile import confirm dialog becomes a bottom-aligned floating card (keeps side margins, sits at the bottom, sizes to content) and drops the drag handle; desktop keeps the centered dialog
+- On phones, the library toolbar's second row (“Latest import” and “Random one”) split the width evenly; tablets / wide screens stay unchanged
+- Version bumped to `v0.1.2-beta.1`
+
+---
+
 ## [0.1.2-beta.0] - 待发布
 
 ### 新增 · Added

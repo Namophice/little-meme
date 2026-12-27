@@ -354,5 +354,58 @@ void main() {
       final searchRect = tester.getRect(find.byType(SearchField));
       expect(searchRect.top, greaterThanOrEqualTo(24));
     });
+
+    testWidgets('手机端工具条第二行排序与随机一张等分铺满（AC-UX46）', (tester) async {
+      await pumpPrismApp(
+        tester,
+        viewSize: const Size(360, 800),
+        memeCount: 2,
+        gridMemes: _memes(2),
+      );
+
+      final searchRect = tester.getRect(
+        find.byKey(const ValueKey('library_search_field')),
+      );
+      final sortRect = tester.getRect(
+        find.byKey(const ValueKey('library_sort_button')),
+      );
+      final randomRect = tester.getRect(
+        find.byKey(const ValueKey('library_random_button')),
+      );
+
+      // 同行同高。
+      expect(sortRect.center.dy, randomRect.center.dy);
+      // 左右等分：等宽。
+      expect(sortRect.width, moreOrLessEquals(randomRect.width, epsilon: 0.01));
+      // 整行铺满：左贴内容区左、右贴内容区右。
+      expect(sortRect.left, moreOrLessEquals(searchRect.left, epsilon: 0.01));
+      expect(
+        randomRect.right,
+        moreOrLessEquals(searchRect.right, epsilon: 0.01),
+      );
+      // 不再横向滚动。
+      expect(
+        find.byKey(const ValueKey('library_toolbar_actions_scroll')),
+        findsNothing,
+      );
+    });
+
+    testWidgets('Pad/宽屏工具条第二行保持自然宽度与横向滚动（AC-UX46）', (tester) async {
+      await pumpPrismApp(
+        tester,
+        viewSize: const Size(768, 1024),
+        memeCount: 2,
+        gridMemes: _memes(2),
+      );
+
+      final scroll = find.byKey(
+        const ValueKey('library_toolbar_actions_scroll'),
+      );
+      expect(scroll, findsOneWidget);
+      expect(
+        tester.widget<SingleChildScrollView>(scroll).scrollDirection,
+        Axis.horizontal,
+      );
+    });
   });
 }

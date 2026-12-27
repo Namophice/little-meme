@@ -1,3 +1,5 @@
+import 'package:flutter/foundation.dart'
+    show defaultTargetPlatform, TargetPlatform;
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:prism_ui/prism_ui.dart';
@@ -100,12 +102,79 @@ Future<ImportWizardResult?> pickFolderAndShowWizard(
   );
 }
 
-/// 打开导入向导弹层（FormSheet，宽度固定 440）。
+/// 打开导入向导弹层：桌面居中卡片（FormSheet，宽度固定 440）；Android 贴底
+/// 悬浮卡片（D-UX44）。平台判定用 [defaultTargetPlatform]，非宽度断点。
 Future<ImportWizardResult?> showImportWizard(BuildContext context) {
+  if (defaultTargetPlatform == TargetPlatform.android) {
+    return _showMobileImportWizard(context);
+  }
   return showFormSheet<ImportWizardResult>(
     context: context,
     builder: (sheetContext) => const ImportWizardView(),
   );
+}
+
+/// Android 贴底悬浮卡片（D-UX44）：保留左右边距与 440 上限、水平居中、垂直贴
+/// 屏底（系统安全区 + 16 dp）。不再走 prism_ui 通栏 SnapSheet，因此顶部不渲染
+/// 拖拽指示条（D-UX45），也无需全局改动其他业务弹层。
+Future<ImportWizardResult?> _showMobileImportWizard(BuildContext context) {
+  return showGeneralDialog<ImportWizardResult>(
+    context: context,
+    barrierDismissible: true,
+    barrierLabel: AppLocalizations.of(context).commonClose,
+    barrierColor: Theme.of(context).colorScheme.modalScrim,
+    transitionDuration: const Duration(milliseconds: 250),
+    pageBuilder: (context, animation, secondaryAnimation) =>
+        const _MobileImportSheet(child: ImportWizardView()),
+    transitionBuilder: (context, animation, secondaryAnimation, child) {
+      final curved = CurvedAnimation(
+        parent: animation,
+        curve: Curves.easeOutCubic,
+      );
+      return SlideTransition(
+        position: Tween<Offset>(
+          begin: const Offset(0, 0.15),
+          end: Offset.zero,
+        ).animate(curved),
+        child: FadeTransition(opacity: curved, child: child),
+      );
+    },
+  );
+}
+
+/// Android 贴底悬浮卡片容器：水平居中、垂直贴屏底，左右各留 16 边距、上限 440。
+/// 用 [SheetProvider] 以 `formSheet` 类型包裹内容，使内部 [PrismScaffold] 走紧凑
+/// 布局且不渲染拖拽指示条（`hasDragHandle` 仅对 `bottomSheet` 为真）。
+class _MobileImportSheet extends StatelessWidget {
+  const _MobileImportSheet({required this.child});
+
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    return Align(
+      alignment: Alignment.bottomCenter,
+      child: SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 440),
+            child: Surface(
+              key: const ValueKey('import_wizard_card'),
+              color: SurfaceLevel.page.colorOf(scheme),
+              shape: formSheetShape,
+              clipBehavior: Clip.antiAlias,
+              child: SheetProvider(
+                type: SheetType.formSheet,
+                child: child,
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
 }
 
 /// 按控制器 phase 切换视图的向导容器。
