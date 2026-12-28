@@ -55,10 +55,11 @@
 20. `v0.1.2-beta.0.md`：v0.1.2-beta.0 需求批次（目录设置、入口收敛、多选全选与胶囊操作条、移动端通知与后台隐藏、版本号）。
 21. `v0.1.2-beta.1.md`：v0.1.2-beta.1 需求批次（移动端确认弹框贴底悬浮卡片 + 去小白条、手机端工具条两按钮等分铺满、版本号）。
 22. `macos-linux-packaging.md`：Issue #19（macOS 与 Linux 打包支持）——已实施（T-PKG-01–08，2026-12-28）。
-23. `cloud-sync.md`：Issue #20（表情库 WebDAV 备份与恢复，原云同步）——需求梳理草稿，待确认。
+23. `cloud-sync.md`：Issue #20（表情库 WebDAV 备份与恢复，原云同步）——已实施并通过测试（2026-12-29）。
 
 ## 实现状态
 
+- **Issue #20 表情库 WebDAV 备份与恢复（2026-12-29 已实施并通过测试）**：`cloud-sync.md`（SYNC 系列，S-SYNC / D-SYNC-01–11 / FR-SYNC-01–07 / AC-SYNC-01–07 / T-SYNC）——设置页「备份与恢复」区（WebDAV 地址 / 凭据存系统安全存储 / 用户自填目录）、手动备份（每次新快照保留多份，含库内元数据 + 原图，不含缩略图与应用设置）、恢复（列目录任选备份文件 → 强警告二次确认 → 先自动备份当前库 → 全量覆盖本地 → 重建缩略图）、四平台统一支持、不端到端加密；验证：`flutter analyze` 通过、全量 408 测试通过（含新增 `test/backup/` 22 项）。
 - **发布版本口径（2026-12-28）**：版本号调整为 `v0.1.2`（正式版），已发布。
 - **macOS / Linux 打包支持（2026-12-28 已实施）**：Issue #19（`macos-linux-packaging.md`，T-PKG-01–08）——新增 `macos/` 平台工程（`flutter create --platforms=macos` 标准 SPM 模板 + 配置）、平台工厂扩展到 macOS、CI 打包（Linux x64 tar.gz / macOS universal .dmg）与发布接入、文档回写；平台定位为实验性支持，验收以 CI 构建 + 自动化测试为准，真机项列为「未验证 / 待补」（D-PKG-07 / D-PKG-08）。验证：经 WSL 内 Flutter 3.50.3 实测——`flutter analyze` 干净、全量 386 测试全绿、`flutter build linux --release` 成功、`package_linux.sh` 端到端产出 tar.gz；macOS 构建待 macOS 环境未运行。
 - **v0.1.2-beta.1 需求批次（2026-12-27 已实施并发布）**：`v0.1.2-beta.1.md`（FR-UX43–46 / D-UX44–48 / T-UX46–48 / AC-UX44–47）；2 条调整（Android 整个导入向导全部 phase 共用贴底悬浮卡片 + 移除左上角小白条；手机端「最新导入」「随机一张」同行左右等分铺满，Pad 端不变）+ 版本号口径 → `v0.1.2-beta.1`；T-UX46–48 完成并通过验证，版本已发布（2026-12-27）。
