@@ -6,7 +6,19 @@ All notable changes to LittleMeme are documented here. Format based on [Keep a C
 
 ---
 
-## [0.1.2-beta.1] - 待发布
+## [0.1.2] - 待发布
+
+### 变更 · Changed
+
+- 版本号调整为 `v0.1.2`（首个正式版）
+- README 移除进度、规划与路线图章节，新增主要功能点介绍
+
+- Version bumped to `v0.1.2` (first stable release)
+- README drops the progress, planned features and roadmap sections and adds an overview of main features
+
+---
+
+## [0.1.2-beta.1] - 2026-12-27
 
 ### 变更 · Changed
 

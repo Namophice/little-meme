@@ -17,47 +17,36 @@
 
 LittleMeme 帮你把散落在硬盘、下载目录和聊天记录里的表情包集中管理起来：一次导入，用标签整理，需要时随手复制或分享。
 
-M1–M5 已完成：导入、标签整理、网格浏览与取用（复制 / 分享 / 快捷键唤起）均已可用；当前 / 待发布版本为 `v0.1.2-beta.1`，上一发布 `v0.1.1-beta.2` 已通过 [GitHub Releases](https://github.com/namophice/little-meme/releases) 发布。需求与设计文档见 [`docs/design/`](./docs/design/)，变更记录见 [`CHANGELOG.md`](./CHANGELOG.md)。
+当前版本为 `v0.1.2`，可从 [GitHub Releases](https://github.com/namophice/little-meme/releases) 下载。需求与设计文档见 [`docs/design/`](./docs/design/)，变更记录见 [`CHANGELOG.md`](./CHANGELOG.md)。
 
-### 开发进度
-
-- [x] M1 项目骨架：Flutter 工程、主题、数据层、本地化、页面框架
-- [x] 语言与字体（M5 提前）：首启语言/字体选择、开发者字体加载与缺字回退、设置页切换
-- [x] 视觉迭代：`prism_ui` 外观重构、8 套预设主题色、桌面分组侧栏 / 移动 dock、二次元 Logo
-- [x] M2 导入流水线：目录 / 文件导入、哈希去重、缩略图（已实施；Windows 导入冒烟 2026-12-17 通过）
-- [x] 点击即复制（优先）：网格单击 / 点按复制原图到剪贴板、移除库页顶栏导入按钮（`docs/design/click-copy.md`，已实施；手工验收 2026-12-25 通过）
-- [x] M3 浏览与整理：网格墙、标签管理、批量操作、筛选排序（已实施 2026-12-15）
-- [x] M4 取用：Android 分享、Windows 快捷面板（已实施 2026-12-15；双端浅 / 深目检、Windows M4 冒烟与 Android 分享走查均通过（2026-12-25）；快捷面板已于 2026-12-17 移除，改快捷键唤起主窗）
-- [x] 桌面体验与导入确认弹窗修正：设置页去页头、单实例、快捷面板移除改快捷键唤起主窗、窗口记忆、关窗固定托盘、棋盘格、导入确认弹窗改版、版本号 v0.1.1-beta.0（已实施 2026-12-17，`docs/design/ux-fixes.md`、`import-confirm.md`）
-- [x] M5 收尾：设置、日志、打包与发布（已完成 2026-12-25，v0.1.1-beta.2 已发布；当前 / 待发布 v0.1.2-beta.1）
-- [x] v0.1.2-beta.0 需求批次：表情包文件目录可选（仅桌面）、移动端去快捷键入口、仅收藏入口调整、全选、多选悬浮胶囊操作条、移动端通知定时检测、隐藏程序后台界面选项与二次确认、非正方形图片不裁切（已实施并通过测试 2026-12-26，`docs/design/v0.1.2-beta.0.md`、`no-crop.md`）
-
-### 特性（规划）
+### 特性
 
 - **本地优先**：所有图片保存在你自己的设备上，不联网也能用
 - **批量导入**：从目录（默认递归子目录）或单个文件导入，按内容哈希自动跳过重复
 - **标签整理**：以标签为唯一组织维度，多选批量打标签；标签支持颜色、重命名合并、自动清理空标签
-- **网格墙浏览**：并集展示 + 交集优先的标签筛选，动图可见即播、滑出即停
+- **网格墙浏览**：并集展示 + 交集优先的标签筛选，支持全选与多选操作条；动图可见即播、滑出即停；非正方形图片完整显示不裁切
 - **快速取用**
   - 点击网格中的图片即复制到剪贴板（Windows / Android / Linux），轻提示确认
   - Windows：全局快捷键（默认 `Ctrl+Shift+M`）唤起主窗并切到表情库页
   - Android：调用系统分享，直接发送到微信/QQ 等应用
-- **收藏与置顶**：常用表情优先展示
+- **收藏**：标记常用表情，可从侧栏 / 筛选胶囊只看收藏
 - **深色模式**：浅色 / 深色 / 跟随系统
 - **主题色预设**：8 套预设主题色（默认天青 sky），即点即用并持久化
 - **语言与自定义字体**：首版提供简体中文 / English；可选择开发者内置字体或系统通用字体，默认使用随包 Noto Sans SC
+- **桌面端设置**：开机自启动、表情包文件目录可选、常驻托盘、窗口位置记忆
+- **移动端设置**：前台服务常驻通知栏、隐藏后台界面选项
 
 ### 平台
 
 | 平台 | 状态 |
 | ---- | ---- |
-| Windows 10/11 (x64) | 已支持（v0.1.2-beta.0） |
-| Android | 已支持（v0.1.2-beta.0） |
+| Windows 10/11 (x64) | 已支持（v0.1.2） |
+| Android | 已支持（v0.1.2） |
 | macOS / Linux / iOS | 暂不考虑 |
 
 ### 下载
 
-`v0.1.2-beta.1` 当前 / 待发布版本，Windows 包与 Android APK 可从 [GitHub Releases](https://github.com/namophice/little-meme/releases) 下载。
+`v0.1.2` 是当前版本，Windows 包与 Android APK 可从 [GitHub Releases](https://github.com/namophice/little-meme/releases) 下载。
 
 > 注：Android APK 仅提供 arm64-v8a 一份，使用 release 签名。
 
@@ -95,16 +84,9 @@ flutter build apk --release --split-per-abi
 
 导入的文件会被复制到数据目录下的 `memes/` 统一管理（桌面端可在设置页更改「表情包文件目录」，默认在数据目录下；数据目录本身不可修改），删除原文件不会影响库内表情。
 
-### 路线图
-
-| 阶段 | 内容 |
-| ---- | ---- |
-| v0.1 | 导入、标签管理、网格浏览、复制/分享、快捷面板、语言与自定义字体 |
-| 后续 | WebDAV 多端同步、更多语言、系统字体全量枚举、更多平台 |
-
 ### 贡献
 
-项目当前 / 待发布 v0.1.2-beta.1，贡献流程暂未正式开放。贡献规范见 [CONTRIBUTING.md](./CONTRIBUTING.md)；使用问题请到 [Discussions](https://github.com/namophice/little-meme/discussions) 提问；安全问题见 [SECURITY.md](./SECURITY.md)；需求与建议欢迎开 [Issue](https://github.com/namophice/little-meme/issues)。
+贡献流程暂未正式开放。贡献规范见 [CONTRIBUTING.md](./CONTRIBUTING.md)；使用问题请到 [Discussions](https://github.com/namophice/little-meme/discussions) 提问；安全问题见 [SECURITY.md](./SECURITY.md)；需求与建议欢迎开 [Issue](https://github.com/namophice/little-meme/issues)。
 
 ### 许可证
 
