@@ -48,6 +48,30 @@ void main() {
       expect(services.supportsSystemShare, isFalse);
     });
 
+    test('macOS → MacosPlatformServices（剪贴板可用，分享未支持）', () {
+      final services = platformServicesFor(
+        isWindows: false,
+        isAndroid: false,
+        isLinux: false,
+        isMacOS: true,
+      );
+      expect(services, isA<MacosPlatformServices>());
+      expect(services.supportsSystemShare, isFalse);
+    });
+
+    test('macOS shareImage：抛 UnsupportedError（对标 Linux 口径）', () async {
+      final services = platformServicesFor(
+        isWindows: false,
+        isAndroid: false,
+        isLinux: false,
+        isMacOS: true,
+      );
+      expect(
+        () => services.shareImage('/some/meme.png'),
+        throwsA(isA<UnsupportedError>()),
+      );
+    });
+
     test('其他平台 → UnsupportedPlatformServices', () {
       final services = platformServicesFor(
         isWindows: false,

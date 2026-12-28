@@ -16,7 +16,8 @@ LittleMeme 是一个开源的表情包管理器，帮助用户把散落在本地
 | ---- | ---- | ---- |
 | Windows | P0 | 桌面端 |
 | Android | P0 | 移动端 |
-| 其他（macOS / Linux / iOS） | 后续 | 架构保持可扩展，本期不实现 |
+| macOS / Linux | 实验性支持 | 由 Issue #19 纳入（`macos-linux-packaging.md`，D-PKG-01–08）；交付打包与平台工程，验收以 CI 构建 + 自动化测试为准，未经真机验证（D-PKG-07 / D-PKG-08）；待真机验收后升级为与 Windows 同等的正式支持 |
+| iOS | 后续 | 本期不实现 |
 
 ## 3. 功能范围
 
@@ -52,7 +53,7 @@ LittleMeme 是一个开源的表情包管理器，帮助用户把散落在本地
 ### 3.3 明确不在本期范围
 
 - WebDAV 多端同步（后续版本规划，本期不做任何实现）
-- macOS / Linux / iOS 平台
+- iOS 平台（macOS / Linux 已由 Issue #19 纳入为实验性支持，见 `macos-linux-packaging.md`）
 - 视频类文件（GIF/动图以外的动态内容）
 - 表情命名、来源、备注等自定义元数据编辑
 - 回收站与删除恢复

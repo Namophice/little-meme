@@ -8,7 +8,7 @@
 </p>
 
 [![License: GPL-3.0](https://img.shields.io/badge/license-GPL--3.0-FF7A45.svg)](./LICENSE)
-![Platform](https://img.shields.io/badge/platform-Windows%20%7C%20Android-informational)
+![Platform](https://img.shields.io/badge/platform-Windows%20%7C%20Android%20%7C%20macOS%20%7C%20Linux-informational)
 ![Status](https://img.shields.io/badge/status-early%20development-yellow)
 
 ---
@@ -42,13 +42,21 @@ LittleMeme 帮你把散落在硬盘、下载目录和聊天记录里的表情包
 | ---- | ---- |
 | Windows 10/11 (x64) | 已支持（v0.1.2） |
 | Android | 已支持（v0.1.2） |
-| macOS / Linux / iOS | 暂不考虑 |
+| macOS (x64 / arm64) | 实验性支持（未经真机验证，欢迎反馈） |
+| Linux (x64) | 实验性支持（未经真机验证，欢迎反馈） |
+| iOS | 暂不考虑 |
 
 ### 下载
 
-`v0.1.2` 是当前版本，Windows 包与 Android APK 可从 [GitHub Releases](https://github.com/namophice/little-meme/releases) 下载。
+`v0.1.2` 是当前版本，各平台产物可从 [GitHub Releases](https://github.com/namophice/little-meme/releases) 下载。
 
-> 注：Android APK 仅提供 arm64-v8a 一份，使用 release 签名。
+> 注：Android APK 仅提供 arm64-v8a 一份，使用 release 签名。macOS 与 Linux 产物为实验性支持（未经真机验证），首次打开与运行说明见下。
+
+### macOS 与 Linux 说明（实验性支持）
+
+**macOS**：从 Releases 下载 `.dmg`，打开后把 `Little Meme` 拖入 `Applications` 即可。产物未签名、未公证，首次打开可能被 Gatekeeper 拦截：请在访达中右键应用 →「打开」，或在「系统设置 → 隐私与安全性」中点击「仍要打开」。托盘、全局快捷键、剪贴板粘贴、开机自启动等桌面能力尚未在真机验收，欢迎通过 Issue 反馈。
+
+**Linux**：从 Releases 下载 `tar.gz` 绿色包，解压后进入目录，执行 `chmod +x little_meme && ./little_meme` 启动。运行依赖系统库 `libgtk-3-0` 与 `libayatana-appindicator3-1`（多数发行版已内置，缺失时用包管理器安装）。托盘在无 AppIndicator 的桌面环境、Wayland 下的全局快捷键 / 单实例等行为未经真机验证，欢迎反馈。
 
 ### 技术栈
 
@@ -73,6 +81,8 @@ flutter test             # 运行单元与界面测试
 ```bash
 flutter build windows --release
 flutter build apk --release --split-per-abi
+flutter build linux --release        # Linux x64（实验性支持）
+flutter build macos --release        # macOS（实验性支持）
 ```
 
 ### 数据存储
@@ -81,6 +91,8 @@ flutter build apk --release --split-per-abi
 | ---- | ---- |
 | Windows | `%APPDATA%\LittleMeme\` |
 | Android | 应用私有目录 |
+| macOS | `~/Library/Application Support/icu.namophice.littlememe/` |
+| Linux | `~/.local/share/icu.namophice.littlememe/` |
 
 导入的文件会被复制到数据目录下的 `memes/` 统一管理（桌面端可在设置页更改「表情包文件目录」，默认在数据目录下；数据目录本身不可修改），删除原文件不会影响库内表情。
 

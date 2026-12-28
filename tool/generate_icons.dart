@@ -74,8 +74,18 @@ void main() {
         tone: _Tone.monoWhite,
     );
 
+    // macOS 应用图标（16/32/64/128/256/512/1024 各档，复用 _renderIcon；
+    // Contents.json 里 16@2x/32@1x 共用 32、128@2x/256@1x 共用 256、
+    // 256@2x/512@1x 共用 512、512@2x 用 1024）。
+    for (final size in [16, 32, 64, 128, 256, 512, 1024]) {
+        _writePng(
+            'macos/Runner/Assets.xcassets/AppIcon.appiconset/app_icon_$size.png',
+            size,
+        );
+    }
+
     stdout.writeln(
-        '已生成 Android 5 档、Windows ICO 7 档、Web、README 徽标与单色版品牌图标。',
+        '已生成 Android 5 档、Windows ICO 7 档、Web、macOS AppIcon、README 徽标与单色版品牌图标。',
     );
 }
 

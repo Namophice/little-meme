@@ -35,6 +35,24 @@ final class LinuxPlatformServices implements PlatformServices {
   }
 }
 
+/// macOS 端实现：剪贴板复用 `writeImageToClipboard`（实验性支持，未经真机
+/// 验证）；系统分享未支持（对标 Linux 口径）。
+final class MacosPlatformServices implements PlatformServices {
+  const MacosPlatformServices();
+
+  @override
+  bool get supportsSystemShare => false;
+
+  @override
+  Future<void> copyImage(String absolutePath) =>
+      writeImageToClipboard(absolutePath);
+
+  @override
+  Future<void> shareImage(String absolutePath) async {
+    throw UnsupportedError('macOS uses the clipboard, not system share.');
+  }
+}
+
 final class UnsupportedPlatformServices implements PlatformServices {
   const UnsupportedPlatformServices();
 
@@ -59,6 +77,7 @@ PlatformServices platformServicesFor({
   required bool isWindows,
   required bool isAndroid,
   required bool isLinux,
+  bool isMacOS = false,
 }) {
   if (isWindows) {
     return const WindowsPlatformServices();
@@ -69,6 +88,9 @@ PlatformServices platformServicesFor({
   if (isLinux) {
     return const LinuxPlatformServices();
   }
+  if (isMacOS) {
+    return const MacosPlatformServices();
+  }
   return const UnsupportedPlatformServices();
 }
 
@@ -77,5 +99,6 @@ final platformServicesProvider = Provider<PlatformServices>(
     isWindows: Platform.isWindows,
     isAndroid: Platform.isAndroid,
     isLinux: Platform.isLinux,
+    isMacOS: Platform.isMacOS,
   ),
 );

@@ -14,12 +14,15 @@ enum HotkeyModifierToken {
   shift,
   meta;
 
-  /// 显示串片段（设置页与录制控件）。
-  String get displayLabel => switch (this) {
+  /// 显示串片段（设置页与录制控件）；meta 在 Windows / Linux 显示 `Win`。
+  String get displayLabel => displayLabelFor(isMacOS: false);
+
+  /// 平台感知显示名：meta 在 macOS 显示 `Cmd`（Command），其余平台 `Win`。
+  String displayLabelFor({required bool isMacOS}) => switch (this) {
     HotkeyModifierToken.ctrl => 'Ctrl',
     HotkeyModifierToken.alt => 'Alt',
     HotkeyModifierToken.shift => 'Shift',
-    HotkeyModifierToken.meta => 'Win',
+    HotkeyModifierToken.meta => isMacOS ? 'Cmd' : 'Win',
   };
 }
 
@@ -165,9 +168,15 @@ class HotkeyCombo {
   String get serialized =>
       [...modifiers.map((modifier) => modifier.name), keyToken].join('+');
 
-  /// 设置页显示串，如 `Ctrl + Shift + M`。
-  String get displayLabel => [
-    for (final modifier in modifiers) modifier.displayLabel,
+  /// 设置页显示串，如 `Ctrl + Shift + M`；meta 在 macOS 显示 `Cmd`。
+  String get displayLabel => displayLabelFor(
+    isMacOS: defaultTargetPlatform == TargetPlatform.macOS,
+  );
+
+  /// 平台感知显示串；[isMacOS] 为 true 时 meta 显示 `Cmd`。
+  String displayLabelFor({required bool isMacOS}) => [
+    for (final modifier in modifiers)
+      modifier.displayLabelFor(isMacOS: isMacOS),
     _keyTokenDisplayNames[keyToken] ?? keyToken.toUpperCase(),
   ].join(' + ');
 
@@ -345,13 +354,18 @@ final class UnsupportedHotkeyService implements HotkeyService {
 HotkeyService hotkeyServiceFor({
   required bool isWindows,
   required bool isLinux,
+  bool isMacOS = false,
 }) {
-  if (isWindows || isLinux) {
+  if (isWindows || isLinux || isMacOS) {
     return DesktopHotkeyService();
   }
   return UnsupportedHotkeyService();
 }
 
 final hotkeyServiceProvider = Provider<HotkeyService>(
-  (ref) => hotkeyServiceFor(isWindows: Platform.isWindows, isLinux: Platform.isLinux),
+  (ref) => hotkeyServiceFor(
+    isWindows: Platform.isWindows,
+    isLinux: Platform.isLinux,
+    isMacOS: Platform.isMacOS,
+  ),
 );
