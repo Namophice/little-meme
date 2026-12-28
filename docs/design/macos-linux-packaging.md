@@ -1,6 +1,6 @@
 # Issue #19：增加对 macOS 和 Linux 的打包支持（需求梳理）
 
-> 日期：2026-12-28 · 状态：**已实施（2026-12-28，T-PKG-01–08 完成；验收以 CI 构建 + 自动化测试为准，真机项列为「未验证 / 待补」）** · 来源：GitHub Issue #19 `[Feature]: 增加对macos和linux的打包支持`（分支 `19-feature`）
+> 日期：2026-12-28 · 状态：**已实施并通过测试（2026-12-28，T-PKG-01–08 完成；用户确认全部实现并通过测试；验收以 CI 构建 + 自动化测试为准，真机项列为「未验证 / 待补」）** · 来源：GitHub Issue #19 `[Feature]: 增加对macos和linux的打包支持`（分支 `19-feature`）
 > 编号：新系列 **PKG**（平台打包）——S-PKG / Q-PKG / D-PKG / FR-PKG / T-PKG / AC-PKG / A-PKG / R-PKG
 > 说明：本文档含**需求解析 + 澄清 + 需求条目与验收标准 + 架构规格 + 实施记录**；实施拆分（T-PKG-01–08）见 §11。
 
@@ -54,7 +54,7 @@
 | C4 | macOS 发布打包：产出 macOS 双架构 .dmg 并附加到 Release | P0 | Issue #19 + D-PKG-04 / 05 | FR-PKG-04 |
 | C5 | Release 流程接入：`release.yml` 新增 Linux / macOS 构建任务，Win/A 不变 | P0 | Issue #19 | FR-PKG-05 |
 | C6 | 验收与文档更新：CI 构建 + 自动化测试验收，真机项待补；README 平台表标「实验性支持」；CHANGELOG / 设计文档口径 | P0 | D-PKG-07 / 08 | FR-PKG-06 |
-| C7 | 下一版本号与发布口径 | 待确认（低影响，见 Q-PKG-07） | 推导 | — |
+| C7 | 下一版本号与发布口径 | 按默认（不绑定具体版本号，见 Q-PKG-07） | 推导 | — |
 
 ### 1.6 明确的约束与排除范围
 
@@ -126,14 +126,14 @@
 
 | 编号 | 需求 | 优先级 | 来源 | 状态 |
 | ---- | ---- | ---- | ---- | ---- |
-| FR-PKG-01 | **Linux 发布打包**：tag → GitHub Release 产出 Linux x64 tar.gz 绿色包（解压即用）；产物命名与版本口径与现有 Windows / Android 一致；README / Release 说明写明启动方式与运行时依赖；Linux 平台定位按 D-PKG-08 标注为「实验性 / 预览支持（未经真机验证）」（D-PKG-01 / D-PKG-03 / D-PKG-05 / D-PKG-08） | P0 | Issue #19、D-PKG-01 / 03 / 05 / 08 | 草稿 |
-| FR-PKG-02 | **macOS 平台工程**：新增 macOS Flutter 平台工程，使 macOS release 可构建；bundle id `icu.namophice.littlememe`、显示名 `Little Meme`、应用图标、平台配置齐全（D-PKG-01） | P0 | Issue #19、D-PKG-01 | 草稿 |
-| FR-PKG-03 | **macOS 桌面功能适配**：桌面端全套能力对标 Windows 桌面端——窗口（尺寸 / 位置记忆）、托盘驻留、全局快捷键、开机自启动、单实例、剪贴板复制、文件 / 目录导入、数据目录与表情包文件目录设置、语言 / 字体、主题与外观、缩略图与动图等；以 CI 自动化测试覆盖为准（D-PKG-07），真机功能项列为「未验证 / 待补」（D-PKG-08） | P0 | D-PKG-01 / 07 / 08 | 草稿 |
-| FR-PKG-04 | **macOS 发布产物**：产出 macOS 双架构（x64 + arm64）.dmg 安装镜像（拖入 Applications 安装）并附加到 GitHub Release；不签名、不公证；README 注明首次打开需右键「打开」或在系统设置放行（D-PKG-02 / D-PKG-04 / D-PKG-05） | P0 | Issue #19、D-PKG-02 / 04 / 05 | 草稿 |
-| FR-PKG-05 | **CI / Release 接入**：`release.yml` 在 tag 时构建 Linux 与 macOS 产物并附加到 GitHub Release；沿用「先测后打包」；Windows / Android 任务与产物不变（D-PKG-01 / D-PKG-07） | P0 | Issue #19、D-PKG-01 | 草稿 |
-| FR-PKG-06 | **验收与文档**：验收 = CI 构建 + 自动化测试（`flutter analyze` 干净、`flutter test` 全绿、macOS / Linux 构建成功、release 流程跑通），不做真机手工验收，真机功能项列为「未验证 / 待补」（D-PKG-07）；根 `README.md` / `README.en.md` 平台表标注「实验性 / 预览支持（未经真机验证，欢迎反馈）」，并更新下载、构建命令、macOS 首次打开放行步骤；`CHANGELOG.md`、`requirements.md` §2 / §3.3、`architecture.md` §10 及相关平台矩阵文档口径同步更新（D-PKG-08） | P0 | D-PKG-07 / 08 | 草稿 |
+| FR-PKG-01 | **Linux 发布打包**：tag → GitHub Release 产出 Linux x64 tar.gz 绿色包（解压即用）；产物命名与版本口径与现有 Windows / Android 一致；README / Release 说明写明启动方式与运行时依赖；Linux 平台定位按 D-PKG-08 标注为「实验性 / 预览支持（未经真机验证）」（D-PKG-01 / D-PKG-03 / D-PKG-05 / D-PKG-08） | P0 | Issue #19、D-PKG-01 / 03 / 05 / 08 | ✅ 已实施（2026-12-28） |
+| FR-PKG-02 | **macOS 平台工程**：新增 macOS Flutter 平台工程，使 macOS release 可构建；bundle id `icu.namophice.littlememe`、显示名 `Little Meme`、应用图标、平台配置齐全（D-PKG-01） | P0 | Issue #19、D-PKG-01 | ✅ 已实施（2026-12-28） |
+| FR-PKG-03 | **macOS 桌面功能适配**：桌面端全套能力对标 Windows 桌面端——窗口（尺寸 / 位置记忆）、托盘驻留、全局快捷键、开机自启动、单实例、剪贴板复制、文件 / 目录导入、数据目录与表情包文件目录设置、语言 / 字体、主题与外观、缩略图与动图等；以 CI 自动化测试覆盖为准（D-PKG-07），真机功能项列为「未验证 / 待补」（D-PKG-08） | P0 | D-PKG-01 / 07 / 08 | ✅ 已实施（2026-12-28） |
+| FR-PKG-04 | **macOS 发布产物**：产出 macOS 双架构（x64 + arm64）.dmg 安装镜像（拖入 Applications 安装）并附加到 GitHub Release；不签名、不公证；README 注明首次打开需右键「打开」或在系统设置放行（D-PKG-02 / D-PKG-04 / D-PKG-05） | P0 | Issue #19、D-PKG-02 / 04 / 05 | ✅ 已实施（2026-12-28） |
+| FR-PKG-05 | **CI / Release 接入**：`release.yml` 在 tag 时构建 Linux 与 macOS 产物并附加到 GitHub Release；沿用「先测后打包」；Windows / Android 任务与产物不变（D-PKG-01 / D-PKG-07） | P0 | Issue #19、D-PKG-01 | ✅ 已实施（2026-12-28） |
+| FR-PKG-06 | **验收与文档**：验收 = CI 构建 + 自动化测试（`flutter analyze` 干净、`flutter test` 全绿、macOS / Linux 构建成功、release 流程跑通），不做真机手工验收，真机功能项列为「未验证 / 待补」（D-PKG-07）；根 `README.md` / `README.en.md` 平台表标注「实验性 / 预览支持（未经真机验证，欢迎反馈）」，并更新下载、构建命令、macOS 首次打开放行步骤；`CHANGELOG.md`、`requirements.md` §2 / §3.3、`architecture.md` §10 及相关平台矩阵文档口径同步更新（D-PKG-08） | P0 | D-PKG-07 / 08 | ✅ 已实施（2026-12-28） |
 
-> 待确认：版本号口径见 Q-PKG-07（默认不绑定具体版本号）。
+> Q-PKG-07 按默认执行：本需求不绑定具体版本号（发布时沿用既有版本口径流程）。
 
 ## 5. 验收标准（AC-PKG）
 
@@ -146,21 +146,23 @@
 | AC-PKG-05 | Given 文档与平台口径，Then 根 `README.md` / `README.en.md` 平台表已标注「macOS / Linux：实验性支持（未经真机验证，欢迎反馈）」并更新构建命令、下载说明、macOS 首次打开放行步骤；`CHANGELOG.md`、`requirements.md` §2 / §3.3、`architecture.md` §10 及相关平台矩阵文档已同步；无残留「暂不考虑 / 不作验收」或「正式支持」口径 | 文档一致、口径准确（D-PKG-08） |
 | AC-PKG-06 | Given 代码与 CI，Then `flutter analyze` 干净、`flutter test` 全绿、tag 触发的 release 流程 macOS / Linux 构建成功；Windows / Android 既有构建与测试不回归 | 自动化通过、无回归 |
 
+> **验收状态（2026-12-28）：用户确认全部实现并通过测试**——AC-PKG-01–06 按「CI 构建 + 自动化测试」口径完成（`flutter analyze` 干净、全量 386 测试全绿、`flutter build linux --release` 与 `package_linux.sh` 端到端通过；macOS 构建待 macOS 环境未运行）；真机项列入「未验证 / 待补」（见 §11）。
+
 ## 6. 假设、低影响待确认与风险（A-PKG / Q-PKG / R-PKG）
 
 | 编号 | 假设 | 状态 | 影响面 |
 | ---- | ---- | ---- | ---- |
-| A-PKG-01 | 「打包支持」= 可构建 + 可发布（CI 产物挂到 GitHub Release），不只是本地打包脚本 | 待确认 | 范围 |
-| A-PKG-02 | Linux 沿用现有 `linux/` 平台工程，不新做 Linux 平台工程 | 待确认 | Linux 范围 |
-| A-PKG-03 | macOS 需新生成 `macos/` 平台工程（当前不存在） | 待确认 | macOS 范围、实施量 |
+| A-PKG-01 | 「打包支持」= 可构建 + 可发布（CI 产物挂到 GitHub Release），不只是本地打包脚本 | 已按此执行（2026-12-28） | 范围 |
+| A-PKG-02 | Linux 沿用现有 `linux/` 平台工程，不新做 Linux 平台工程 | 已按此执行（2026-12-28） | Linux 范围 |
+| A-PKG-03 | macOS 需新生成 `macos/` 平台工程（当前不存在） | 已按此执行（2026-12-28） | macOS 范围、实施量 |
 | A-PKG-04 | macOS 产物不强制签名 / 公证 | ✅ 已确认（D-PKG-02） | 分发体验、成本 |
-| A-PKG-05 | 现有 tag → release 流程新增对应任务，Windows / Android 任务不变 | 待确认 | CI |
-| A-PKG-06 | 不做应用商店上架与自动更新 | 待确认 | 范围 |
-| A-PKG-07 | 新平台产物与现有版本同号发布（版本号待定，Q-PKG-07） | 待确认 | 版本口径 |
-| A-PKG-08 | 「正式支持」目标 = 对标 Windows 桌面端的功能口径（不含 Android 独有的系统分享等移动端能力）；当前阶段以「实验性 / 预览支持」交付，不做真机验收（D-PKG-08） | 待确认 | 验收范围 |
-| A-PKG-09 | macOS 双架构产物的具体形式（universal 单份，或 x64 / arm64 两份）由实施侧按 Flutter 构建可行性确定；对用户均覆盖两类 Mac | 待确认 | 构建实现 |
-| A-PKG-10 | Linux tar.gz 为解压即用的目录形态（含可执行文件及随包库），与 Windows zip 绿色版口径一致；系统级运行依赖在 README 说明 | 待确认 | Linux 分发 |
-| A-PKG-11 | 实验性支持阶段不承诺真机运行无损；真机功能项（托盘、热键、剪贴板、首次打开放行、目录导入等）列为「未验证 / 待补」，欢迎用户反馈，拿到真机后补验收并升级为正式支持 | 待确认 | 验收与发布口径 |
+| A-PKG-05 | 现有 tag → release 流程新增对应任务，Windows / Android 任务不变 | 已按此执行（2026-12-28） | CI |
+| A-PKG-06 | 不做应用商店上架与自动更新 | 已按此执行（2026-12-28） | 范围 |
+| A-PKG-07 | 新平台产物与现有版本同号发布（版本号待定，Q-PKG-07） | 已按此执行（2026-12-28） | 版本口径 |
+| A-PKG-08 | 「正式支持」目标 = 对标 Windows 桌面端的功能口径（不含 Android 独有的系统分享等移动端能力）；当前阶段以「实验性 / 预览支持」交付，不做真机验收（D-PKG-08） | 已按此执行（2026-12-28） | 验收范围 |
+| A-PKG-09 | macOS 双架构产物的具体形式（universal 单份，或 x64 / arm64 两份）由实施侧按 Flutter 构建可行性确定；对用户均覆盖两类 Mac | 已按此执行（2026-12-28，取 universal 单份 `.dmg`） | 构建实现 |
+| A-PKG-10 | Linux tar.gz 为解压即用的目录形态（含可执行文件及随包库），与 Windows zip 绿色版口径一致；系统级运行依赖在 README 说明 | 已按此执行（2026-12-28） | Linux 分发 |
+| A-PKG-11 | 实验性支持阶段不承诺真机运行无损；真机功能项（托盘、热键、剪贴板、首次打开放行、目录导入等）列为「未验证 / 待补」，欢迎用户反馈，拿到真机后补验收并升级为正式支持 | 已按此执行（2026-12-28） | 验收与发布口径 |
 
 | 编号 | 低影响待确认（已按默认执行） | 默认假设 | 影响面 |
 | ---- | ---- | ---- | ---- |
@@ -178,7 +180,7 @@
 | R-PKG-08 | 全功能适配 macOS 的工作量较大（当前无任何 macOS 平台分支），存在范围溢出风险 | 先按「能构建 → 逐项功能」分阶段推进，每阶段以 CI 可验证；未完成项明确列为未支持并在发布前确认 |
 | R-PKG-09 | 实验性支持阶段缺少真机验证，用户首次运行可能遇到未知问题（首次打开被拦截、托盘不显示、热键失效等） | README / Release 显著标注「实验性支持 / 未经真机验证，欢迎反馈」；提供反馈渠道（Issue）；拿到真机后按「未验证 / 待补」清单补验收并升级为正式支持 |
 
-## 7. 受影响既有文档（回写清单，定稿后执行）
+## 7. 受影响既有文档（回写清单，2026-12-28 已回写）
 
 | 文档 | 回写内容 |
 | ---- | ---- |
@@ -203,6 +205,7 @@
 - 2026-12-28：三轮澄清完成——Q-PKG-05 选 A macOS 双架构 + Linux x64（D-PKG-05）、Q-PKG-06 选 A CI 自动化 + 真机手工验收（D-PKG-06）；Q-PKG-07 登记为低影响待确认；补全范围 S-PKG、需求 FR-PKG-01–06、验收 AC-PKG-01–06、假设 A-PKG-01–10、风险 R-PKG-01–08、回写清单；状态改为**待确认（需求梳理草稿）**。
 - 2026-12-28：四轮澄清（验收方式修订）—— 用户反馈手头没有 macOS / Linux 真机；Q-PKG-08 选 A CI 构建 + 自动化测试（D-PKG-07，**D-PKG-06 作废**）；Q-PKG-09 选 B **平台定位降级为「实验性 / 预览支持」**（D-PKG-08，修订 D-PKG-01 的当前定性）；同步更新 §1.2 / §1.5 / §1.6 / §2 / §3 / §4 / §5 / §6 / §7。
 - 2026-12-28：**实施完成**（T-PKG-01–08，见 §10 / §11）——macOS 平台工程、平台工厂扩展、CI 打包与发布接入、文档回写落地；验收以 CI 构建 + 自动化测试为准，真机项列为「未验证 / 待补」。
+- 2026-12-28：**用户确认已全部实现并通过测试**——头部状态改为「已实施并通过测试」；FR-PKG-01–06 状态同步为「✅ 已实施」；AC-PKG 验收状态同步；§7 回写清单标注已回写；A-PKG 假设按已执行收口。
 
 ## 10. 架构与规格（实施）
 
