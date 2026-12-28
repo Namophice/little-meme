@@ -23,6 +23,7 @@ import '../../library/application/library_grid.dart';
 import '../../common/widgets/font_picker_dialog.dart';
 import '../../common/widgets/font_ui_helpers.dart';
 import '../../takeout/application/hotkey_controller.dart';
+import '../../backup/presentation/backup_section.dart';
 import '../application/settings_controller.dart';
 import '../domain/app_settings.dart';
 import 'battery_optimization_row.dart';
@@ -223,6 +224,7 @@ class SettingsPage extends ConsumerWidget {
               ],
             ],
           ),
+          const BackupSection(),
           _SettingsSection(
             title: l10n.settingsHelp,
             children: [

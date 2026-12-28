@@ -1,0 +1,293 @@
+import 'dart:async';
+import 'dart:convert';
+import 'dart:io';
+
+import 'package:xml/xml.dart';
+
+import '../domain/backup_error_code.dart';
+import '../domain/webdav_config.dart';
+
+/// 备份目录中的一项备份文件。
+class BackupListingEntry {
+  const BackupListingEntry({
+    required this.name,
+    required this.size,
+    required this.modified,
+  });
+
+  final String name;
+  final int size;
+  final DateTime modified;
+}
+
+/// 最小 WebDAV 客户端（cloud-sync S-SYNC-01 / R-SYNC-01）。
+///
+/// 基于 `dart:io` 的 [HttpClient] 实现，仅 Basic 认证；支持流式 PUT / GET、
+/// 进度回调与取消；不记录密码 / 认证头 / 文件内容。
+class WebdavClient {
+  WebdavClient(this.config, {HttpClient? httpClient, Duration? timeout})
+      : _http = httpClient ?? HttpClient(),
+        timeout = timeout ?? const Duration(seconds: 30);
+
+  final WebdavConfig config;
+  final HttpClient _http;
+
+  /// 连接与列举超时（测试可注入更短值）。
+  final Duration timeout;
+
+  /// 备份文件命名规则：`littlememe-backup-YYYYMMDD-HHmmss(-序号).zip`。
+  static const String backupFilePrefix = 'littlememe-backup-';
+  static const String backupFileSuffix = '.zip';
+  static final RegExp _backupNamePattern = RegExp(
+    r'^littlememe-backup-\d{8}-\d{6}(-\d+)?\.zip$',
+  );
+
+  static const String _propfindBody = '<?xml version="1.0" encoding="utf-8"?>'
+      '<d:propfind xmlns:d="DAV:"><d:prop>'
+      '<d:resourcetype/><d:getlastmodified/><d:getcontentlength/>'
+      '</d:prop></d:propfind>';
+
+  String get _authHeader {
+    final token = base64Encode(
+      utf8.encode('${config.username}:${config.password}'),
+    );
+    return 'Basic $token';
+  }
+
+  /// 归一化的基地址（保证以 `/` 结尾）。
+  String get _base {
+    final base = config.baseUrl.trim();
+    return base.endsWith('/') ? base : '$base/';
+  }
+
+  /// 备份目录的完整 URL（按段编码）。
+  Uri get _backupDirUri {
+    var url = _base;
+    for (final segment in config.backupDir.split('/')) {
+      if (segment.isEmpty) {
+        continue;
+      }
+      url = '$url${Uri.encodeComponent(segment)}/';
+    }
+    return Uri.parse(url);
+  }
+
+  Uri _fileUri(String name) =>
+      Uri.parse('$_backupDirUri${Uri.encodeComponent(name)}');
+
+  /// 连接测试：对基地址发起 `PROPFIND Depth: 0`，验证认证与可达。
+  Future<void> testConnection() async {
+    final request = await _http.openUrl('PROPFIND', Uri.parse(_base));
+    _applyAuthAndDepth(request, depth: '0');
+    request.headers.set(
+      HttpHeaders.contentTypeHeader,
+      'application/xml; charset=utf-8',
+    );
+    request.add(utf8.encode(_propfindBody));
+    final response = await request.close().timeout(timeout);
+    await response.drain<void>();
+    if (response.statusCode != 207 && response.statusCode != 200) {
+      throw _statusException(response.statusCode);
+    }
+  }
+
+  /// 逐级 `MKCOL` 确保备份目录存在；已存在（405）视为成功。
+  Future<void> ensureBackupDirectory() async {
+    var url = _base;
+    for (final segment in config.backupDir.split('/')) {
+      if (segment.isEmpty) {
+        continue;
+      }
+      url = '$url${Uri.encodeComponent(segment)}/';
+      await _mkcol(Uri.parse(url));
+    }
+  }
+
+  Future<void> _mkcol(Uri uri) async {
+    final request = await _http.openUrl('MKCOL', uri);
+    _applyAuth(request);
+    final response = await request.close().timeout(timeout);
+    await response.drain<void>();
+    final status = response.statusCode;
+    // 201 Created / 405 Method Not Allowed（已存在）均视为成功。
+    if (status == 201 || status == 200 || status == 405) {
+      return;
+    }
+    throw _statusException(status);
+  }
+
+  /// 列举备份目录下的备份文件，按修改时间倒序。
+  Future<List<BackupListingEntry>> listBackups() async {
+    final request = await _http.openUrl('PROPFIND', _backupDirUri);
+    _applyAuthAndDepth(request, depth: '1');
+    request.headers.set(
+      HttpHeaders.contentTypeHeader,
+      'application/xml; charset=utf-8',
+    );
+    request.add(utf8.encode(_propfindBody));
+    final response = await request.close().timeout(timeout);
+    final body = await response.transform(utf8.decoder).join();
+    if (response.statusCode != 207) {
+      throw _statusException(response.statusCode);
+    }
+
+    final entries = <BackupListingEntry>[];
+    final XmlDocument document;
+    try {
+      document = XmlDocument.parse(body);
+    } on XmlException {
+      throw const BackupException(
+        BackupErrorCode.unknown,
+        'WebDAV 响应无法解析',
+      );
+    }
+    for (final element in document.descendants.whereType<XmlElement>()) {
+      if (element.localName != 'response') {
+        continue;
+      }
+      final href = _localText(element, 'href');
+      if (href == null || !href.endsWith(backupFileSuffix)) {
+        continue;
+      }
+      final name = _decodeHrefName(href);
+      if (name == null || !_backupNamePattern.hasMatch(name)) {
+        continue;
+      }
+      final size = int.tryParse(_localText(element, 'getcontentlength') ?? '');
+      final modified = _parseHttpDate(
+        _localText(element, 'getlastmodified'),
+      );
+      entries.add(
+        BackupListingEntry(
+          name: name,
+          size: size ?? 0,
+          modified: modified ?? DateTime.fromMillisecondsSinceEpoch(0),
+        ),
+      );
+    }
+    entries.sort((a, b) => b.modified.compareTo(a.modified));
+    return entries;
+  }
+
+  /// 流式上传 [file] 到备份目录下名为 [remoteName] 的对象。
+  Future<void> upload(
+    File file,
+    String remoteName, {
+    void Function(int sent, int total)? onProgress,
+    bool Function()? isCancelled,
+  }) async {
+    final total = await file.length();
+    final request = await _http.openUrl('PUT', _fileUri(remoteName));
+    _applyAuth(request);
+    request.headers.set(
+      HttpHeaders.contentTypeHeader,
+      'application/octet-stream',
+    );
+    request.contentLength = total;
+
+    var sent = 0;
+    await for (final chunk in file.openRead()) {
+      if (isCancelled?.call() ?? false) {
+        request.abort();
+        throw const BackupException(BackupErrorCode.cancelled, '已取消');
+      }
+      request.add(chunk);
+      sent += chunk.length;
+      onProgress?.call(sent, total);
+    }
+    final response = await request.close().timeout(timeout);
+    await response.drain<void>();
+    if (response.statusCode < 200 || response.statusCode >= 300) {
+      throw _statusException(response.statusCode);
+    }
+  }
+
+  /// 流式下载 [remoteName] 到 [target]。
+  Future<void> download(
+    String remoteName,
+    File target, {
+    void Function(int received, int total)? onProgress,
+    bool Function()? isCancelled,
+  }) async {
+    final request = await _http.openUrl('GET', _fileUri(remoteName));
+    _applyAuth(request);
+    final response = await request.close().timeout(timeout);
+    if (response.statusCode != 200) {
+      await response.drain<void>();
+      throw _statusException(response.statusCode);
+    }
+    final total = response.contentLength;
+    final sink = target.openWrite();
+    var received = 0;
+    try {
+      await for (final chunk in response) {
+        if (isCancelled?.call() ?? false) {
+          throw const BackupException(BackupErrorCode.cancelled, '已取消');
+        }
+        sink.add(chunk);
+        received += chunk.length;
+        onProgress?.call(received, total);
+      }
+      await sink.flush();
+    } finally {
+      await sink.close();
+    }
+  }
+
+  void _applyAuth(HttpClientRequest request) {
+    request.headers.set(HttpHeaders.authorizationHeader, _authHeader);
+  }
+
+  void _applyAuthAndDepth(HttpClientRequest request, {required String depth}) {
+    _applyAuth(request);
+    request.headers.set('Depth', depth);
+  }
+
+  BackupException _statusException(int status) {
+    final code = switch (status) {
+      401 || 403 => BackupErrorCode.authFailed,
+      404 => BackupErrorCode.notFound,
+      409 => BackupErrorCode.conflict,
+      413 => BackupErrorCode.requestTooLarge,
+      507 => BackupErrorCode.insufficientStorage,
+      _ => BackupErrorCode.unknown,
+    };
+    return BackupException(code, 'WebDAV 请求失败（HTTP $status）');
+  }
+
+  /// 在 [element] 的子孙元素中按本地名查找首个匹配文本。
+  String? _localText(XmlElement element, String localName) {
+    for (final node in element.descendants.whereType<XmlElement>()) {
+      if (node.localName == localName) {
+        return node.innerText;
+      }
+    }
+    return null;
+  }
+
+  /// 从 href 提取文件名（取最后一段并 URL 解码）。
+  String? _decodeHrefName(String href) {
+    final trimmed = href.trim();
+    final parts = trimmed.split('/');
+    if (parts.isEmpty) {
+      return null;
+    }
+    final raw = parts.last;
+    try {
+      return Uri.decodeComponent(raw);
+    } on FormatException {
+      return raw;
+    }
+  }
+
+  DateTime? _parseHttpDate(String? value) {
+    if (value == null) {
+      return null;
+    }
+    try {
+      return HttpDate.parse(value);
+    } on Exception {
+      return null;
+    }
+  }
+}

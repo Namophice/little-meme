@@ -1672,6 +1672,330 @@ abstract class AppLocalizations {
   /// In zh, this message translates to:
   /// **'分享失败，请重试'**
   String get shareFailed;
+
+  /// No description provided for @settingsBackup.
+  ///
+  /// In zh, this message translates to:
+  /// **'备份与恢复'**
+  String get settingsBackup;
+
+  /// No description provided for @backupNotConfigured.
+  ///
+  /// In zh, this message translates to:
+  /// **'请先完成 WebDAV 配置'**
+  String get backupNotConfigured;
+
+  /// No description provided for @backupConfigure.
+  ///
+  /// In zh, this message translates to:
+  /// **'配置 WebDAV'**
+  String get backupConfigure;
+
+  /// No description provided for @backupWebdavAddress.
+  ///
+  /// In zh, this message translates to:
+  /// **'WebDAV 地址'**
+  String get backupWebdavAddress;
+
+  /// No description provided for @backupWebdavAddressHint.
+  ///
+  /// In zh, this message translates to:
+  /// **'例如 https://dav.example.com/dav/'**
+  String get backupWebdavAddressHint;
+
+  /// No description provided for @backupUsername.
+  ///
+  /// In zh, this message translates to:
+  /// **'用户名'**
+  String get backupUsername;
+
+  /// No description provided for @backupPassword.
+  ///
+  /// In zh, this message translates to:
+  /// **'密码 / 令牌'**
+  String get backupPassword;
+
+  /// No description provided for @backupBackupDir.
+  ///
+  /// In zh, this message translates to:
+  /// **'备份目录'**
+  String get backupBackupDir;
+
+  /// No description provided for @backupBackupDirHint.
+  ///
+  /// In zh, this message translates to:
+  /// **'WebDAV 上的子目录，例如 backups/little-meme'**
+  String get backupBackupDirHint;
+
+  /// No description provided for @backupSave.
+  ///
+  /// In zh, this message translates to:
+  /// **'保存'**
+  String get backupSave;
+
+  /// No description provided for @backupTestConnection.
+  ///
+  /// In zh, this message translates to:
+  /// **'测试连接'**
+  String get backupTestConnection;
+
+  /// No description provided for @backupTestSuccess.
+  ///
+  /// In zh, this message translates to:
+  /// **'连接成功'**
+  String get backupTestSuccess;
+
+  /// No description provided for @backupTestFailed.
+  ///
+  /// In zh, this message translates to:
+  /// **'连接失败'**
+  String get backupTestFailed;
+
+  /// No description provided for @backupNow.
+  ///
+  /// In zh, this message translates to:
+  /// **'立即备份'**
+  String get backupNow;
+
+  /// No description provided for @backupRestore.
+  ///
+  /// In zh, this message translates to:
+  /// **'从备份恢复'**
+  String get backupRestore;
+
+  /// No description provided for @backupLastTimeLabel.
+  ///
+  /// In zh, this message translates to:
+  /// **'上次备份'**
+  String get backupLastTimeLabel;
+
+  /// No description provided for @backupLastTime.
+  ///
+  /// In zh, this message translates to:
+  /// **'上次备份：{time}'**
+  String backupLastTime(String time);
+
+  /// No description provided for @backupNever.
+  ///
+  /// In zh, this message translates to:
+  /// **'从未备份'**
+  String get backupNever;
+
+  /// No description provided for @backupPackaging.
+  ///
+  /// In zh, this message translates to:
+  /// **'正在打包…'**
+  String get backupPackaging;
+
+  /// No description provided for @backupUploading.
+  ///
+  /// In zh, this message translates to:
+  /// **'正在上传…'**
+  String get backupUploading;
+
+  /// No description provided for @backupSuccess.
+  ///
+  /// In zh, this message translates to:
+  /// **'备份成功'**
+  String get backupSuccess;
+
+  /// No description provided for @backupFailed.
+  ///
+  /// In zh, this message translates to:
+  /// **'备份失败'**
+  String get backupFailed;
+
+  /// No description provided for @backupRestoreTitle.
+  ///
+  /// In zh, this message translates to:
+  /// **'选择备份'**
+  String get backupRestoreTitle;
+
+  /// No description provided for @backupRestoreLoading.
+  ///
+  /// In zh, this message translates to:
+  /// **'正在加载备份列表…'**
+  String get backupRestoreLoading;
+
+  /// No description provided for @backupRestoreEmpty.
+  ///
+  /// In zh, this message translates to:
+  /// **'备份目录为空'**
+  String get backupRestoreEmpty;
+
+  /// No description provided for @backupRestoreListFailed.
+  ///
+  /// In zh, this message translates to:
+  /// **'读取备份列表失败'**
+  String get backupRestoreListFailed;
+
+  /// No description provided for @backupRestoreConfirmTitle.
+  ///
+  /// In zh, this message translates to:
+  /// **'恢复备份'**
+  String get backupRestoreConfirmTitle;
+
+  /// No description provided for @backupRestoreConfirmBody.
+  ///
+  /// In zh, this message translates to:
+  /// **'本地当前表情库将被所选备份完全替换，且会先自动备份当前库。此操作不可撤销。'**
+  String get backupRestoreConfirmBody;
+
+  /// No description provided for @backupRestoreConfirmAction.
+  ///
+  /// In zh, this message translates to:
+  /// **'恢复并覆盖本地'**
+  String get backupRestoreConfirmAction;
+
+  /// No description provided for @backupRestoreDownloading.
+  ///
+  /// In zh, this message translates to:
+  /// **'正在下载备份…'**
+  String get backupRestoreDownloading;
+
+  /// No description provided for @backupRestoreValidating.
+  ///
+  /// In zh, this message translates to:
+  /// **'正在校验备份…'**
+  String get backupRestoreValidating;
+
+  /// No description provided for @backupRestoreBackingUp.
+  ///
+  /// In zh, this message translates to:
+  /// **'正在自动备份当前库…'**
+  String get backupRestoreBackingUp;
+
+  /// No description provided for @backupRestoreRestoring.
+  ///
+  /// In zh, this message translates to:
+  /// **'正在恢复…'**
+  String get backupRestoreRestoring;
+
+  /// No description provided for @backupRestoreSuccess.
+  ///
+  /// In zh, this message translates to:
+  /// **'恢复成功，缩略图将在后台重建'**
+  String get backupRestoreSuccess;
+
+  /// No description provided for @backupRestoreFailed.
+  ///
+  /// In zh, this message translates to:
+  /// **'恢复失败'**
+  String get backupRestoreFailed;
+
+  /// No description provided for @backupErrInvalidConfig.
+  ///
+  /// In zh, this message translates to:
+  /// **'请先完成 WebDAV 配置'**
+  String get backupErrInvalidConfig;
+
+  /// No description provided for @backupErrInvalidAddress.
+  ///
+  /// In zh, this message translates to:
+  /// **'WebDAV 地址非法'**
+  String get backupErrInvalidAddress;
+
+  /// No description provided for @backupErrAuthFailed.
+  ///
+  /// In zh, this message translates to:
+  /// **'认证失败，请检查用户名和密码'**
+  String get backupErrAuthFailed;
+
+  /// No description provided for @backupErrNotFound.
+  ///
+  /// In zh, this message translates to:
+  /// **'目标不存在'**
+  String get backupErrNotFound;
+
+  /// No description provided for @backupErrConflict.
+  ///
+  /// In zh, this message translates to:
+  /// **'目标冲突'**
+  String get backupErrConflict;
+
+  /// No description provided for @backupErrRequestTooLarge.
+  ///
+  /// In zh, this message translates to:
+  /// **'文件过大，超出服务端限制'**
+  String get backupErrRequestTooLarge;
+
+  /// No description provided for @backupErrInsufficientStorage.
+  ///
+  /// In zh, this message translates to:
+  /// **'服务端存储空间不足'**
+  String get backupErrInsufficientStorage;
+
+  /// No description provided for @backupErrTimeout.
+  ///
+  /// In zh, this message translates to:
+  /// **'请求超时，请检查网络后重试'**
+  String get backupErrTimeout;
+
+  /// No description provided for @backupErrNetwork.
+  ///
+  /// In zh, this message translates to:
+  /// **'网络连接失败'**
+  String get backupErrNetwork;
+
+  /// No description provided for @backupErrInvalidArchive.
+  ///
+  /// In zh, this message translates to:
+  /// **'备份文件损坏'**
+  String get backupErrInvalidArchive;
+
+  /// No description provided for @backupErrUnsupportedFormat.
+  ///
+  /// In zh, this message translates to:
+  /// **'备份文件格式不受支持'**
+  String get backupErrUnsupportedFormat;
+
+  /// No description provided for @backupErrSchemaTooNew.
+  ///
+  /// In zh, this message translates to:
+  /// **'备份由更新版本创建，当前应用无法恢复'**
+  String get backupErrSchemaTooNew;
+
+  /// No description provided for @backupErrPathTraversal.
+  ///
+  /// In zh, this message translates to:
+  /// **'备份文件包含非法路径'**
+  String get backupErrPathTraversal;
+
+  /// No description provided for @backupErrDuplicate.
+  ///
+  /// In zh, this message translates to:
+  /// **'备份文件记录重复'**
+  String get backupErrDuplicate;
+
+  /// No description provided for @backupErrHashMismatch.
+  ///
+  /// In zh, this message translates to:
+  /// **'备份文件校验失败'**
+  String get backupErrHashMismatch;
+
+  /// No description provided for @backupErrMissingFile.
+  ///
+  /// In zh, this message translates to:
+  /// **'原图缺失'**
+  String get backupErrMissingFile;
+
+  /// No description provided for @backupErrWriteFailed.
+  ///
+  /// In zh, this message translates to:
+  /// **'写入失败'**
+  String get backupErrWriteFailed;
+
+  /// No description provided for @backupErrCancelled.
+  ///
+  /// In zh, this message translates to:
+  /// **'已取消'**
+  String get backupErrCancelled;
+
+  /// No description provided for @backupErrUnknown.
+  ///
+  /// In zh, this message translates to:
+  /// **'操作失败，请重试'**
+  String get backupErrUnknown;
 }
 
 class _AppLocalizationsDelegate

@@ -27,13 +27,15 @@ jobs:
           channel: stable
           cache: true
 
-      # 桌面集成依赖（test.yml 原有包）+ tray 所需 ayatana/appindicator 头文件。
+      # 桌面集成依赖（test.yml 原有包）+ tray 所需 ayatana/appindicator 头文件 +
+      # flutter_secure_storage_linux 所需 libsecret（cloud-sync 备份凭据安全存储）。
       - name: Install Linux desktop build dependencies
         run: |
           sudo apt-get update
           sudo apt-get install -y \
             clang cmake ninja-build pkg-config liblzma-dev \
-            libgtk-3-dev libx11-dev libxi-dev libayatana-appindicator3-dev
+            libgtk-3-dev libx11-dev libxi-dev libayatana-appindicator3-dev \
+            libsecret-1-dev
 
       - name: Install dependencies
         run: flutter pub get
