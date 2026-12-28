@@ -9,6 +9,10 @@ import 'package:little_meme/app/startup_tasks.dart';
 import 'package:little_meme/core/db/app_database.dart' show Meme;
 import 'package:little_meme/core/db/daos/tag_dao.dart';
 import 'package:little_meme/core/db/database_providers.dart';
+import 'package:little_meme/features/backup/backup_providers.dart'
+    show secureCredentialStoreProvider;
+import 'package:little_meme/features/backup/data/backup_config_store.dart'
+    show SecureCredentialStore;
 import 'package:little_meme/features/library/application/library_filter_controller.dart';
 import 'package:little_meme/core/storage/app_paths.dart';
 import 'package:little_meme/core/storage/storage_providers.dart';
@@ -29,6 +33,20 @@ AppPaths testAppPaths() => AppPaths(
   logs: Directory('/tmp/little_meme_test_root/logs'),
 );
 
+/// 内存版系统安全存储：避免 widget 测试触达真实平台插件。
+class MemorySecureCredentialStore implements SecureCredentialStore {
+  final Map<String, String> _values = {};
+
+  @override
+  Future<String?> read(String key) async => _values[key];
+
+  @override
+  Future<void> write(String key, String value) async => _values[key] = value;
+
+  @override
+  Future<void> delete(String key) async => _values.remove(key);
+}
+
 /// 完整应用壳的标准 Provider 覆盖：偏好、静态路径、假字体与空数据源。
 ///
 /// [memeCount] 与 [gridMemes] 供网格 / 库页测试注入非空数据。
@@ -44,6 +62,9 @@ List<Override> standardAppOverrides(
 }) => [
   sharedPreferencesProvider.overrideWithValue(preferences),
   appPathsProvider.overrideWithValue(testAppPaths()),
+  secureCredentialStoreProvider.overrideWithValue(
+    MemorySecureCredentialStore(),
+  ),
   memeCountProvider.overrideWithValue(AsyncData<int>(memeCount)),
   tagSummariesProvider.overrideWithValue(
     AsyncData<List<TagWithCount>>(tagSummaries),

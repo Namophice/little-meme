@@ -877,4 +877,173 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get shareFailed => 'Share failed, please retry';
+
+  @override
+  String get settingsBackup => 'Backup & Restore';
+
+  @override
+  String get backupNotConfigured => 'Complete WebDAV configuration first';
+
+  @override
+  String get backupConfigure => 'Configure WebDAV';
+
+  @override
+  String get backupWebdavAddress => 'WebDAV address';
+
+  @override
+  String get backupWebdavAddressHint => 'e.g. https://dav.example.com/dav/';
+
+  @override
+  String get backupUsername => 'Username';
+
+  @override
+  String get backupPassword => 'Password / token';
+
+  @override
+  String get backupBackupDir => 'Backup directory';
+
+  @override
+  String get backupBackupDirHint =>
+      'Subdirectory on WebDAV, e.g. backups/little-meme';
+
+  @override
+  String get backupSave => 'Save';
+
+  @override
+  String get backupTestConnection => 'Test connection';
+
+  @override
+  String get backupTestSuccess => 'Connection successful';
+
+  @override
+  String get backupTestFailed => 'Connection failed';
+
+  @override
+  String get backupNow => 'Back up now';
+
+  @override
+  String get backupRestore => 'Restore from backup';
+
+  @override
+  String get backupLastTimeLabel => 'Last backup';
+
+  @override
+  String backupLastTime(String time) {
+    return 'Last backup: $time';
+  }
+
+  @override
+  String get backupNever => 'Never backed up';
+
+  @override
+  String get backupPackaging => 'Packaging…';
+
+  @override
+  String get backupUploading => 'Uploading…';
+
+  @override
+  String get backupSuccess => 'Backup completed';
+
+  @override
+  String get backupFailed => 'Backup failed';
+
+  @override
+  String get backupRestoreTitle => 'Choose a backup';
+
+  @override
+  String get backupRestoreLoading => 'Loading backups…';
+
+  @override
+  String get backupRestoreEmpty => 'No backups found';
+
+  @override
+  String get backupRestoreListFailed => 'Failed to load backups';
+
+  @override
+  String get backupRestoreConfirmTitle => 'Restore backup';
+
+  @override
+  String get backupRestoreConfirmBody =>
+      'Your local meme library will be completely replaced by the selected backup, and the current library will be backed up first. This cannot be undone.';
+
+  @override
+  String get backupRestoreConfirmAction => 'Restore & replace local';
+
+  @override
+  String get backupRestoreDownloading => 'Downloading backup…';
+
+  @override
+  String get backupRestoreValidating => 'Verifying backup…';
+
+  @override
+  String get backupRestoreBackingUp => 'Backing up current library…';
+
+  @override
+  String get backupRestoreRestoring => 'Restoring…';
+
+  @override
+  String get backupRestoreSuccess =>
+      'Restored. Thumbnails will rebuild in the background';
+
+  @override
+  String get backupRestoreFailed => 'Restore failed';
+
+  @override
+  String get backupErrInvalidConfig => 'Complete WebDAV configuration first';
+
+  @override
+  String get backupErrInvalidAddress => 'Invalid WebDAV address';
+
+  @override
+  String get backupErrAuthFailed =>
+      'Authentication failed. Check username and password';
+
+  @override
+  String get backupErrNotFound => 'Target not found';
+
+  @override
+  String get backupErrConflict => 'Target conflict';
+
+  @override
+  String get backupErrRequestTooLarge => 'File too large for the server';
+
+  @override
+  String get backupErrInsufficientStorage =>
+      'Insufficient storage on the server';
+
+  @override
+  String get backupErrTimeout => 'Request timed out. Check your network';
+
+  @override
+  String get backupErrNetwork => 'Network connection failed';
+
+  @override
+  String get backupErrInvalidArchive => 'Backup file is corrupted';
+
+  @override
+  String get backupErrUnsupportedFormat => 'Unsupported backup file format';
+
+  @override
+  String get backupErrSchemaTooNew => 'Backup was created by a newer version';
+
+  @override
+  String get backupErrPathTraversal => 'Backup file contains an invalid path';
+
+  @override
+  String get backupErrDuplicate => 'Backup file contains duplicate entries';
+
+  @override
+  String get backupErrHashMismatch => 'Backup file verification failed';
+
+  @override
+  String get backupErrMissingFile => 'Source image missing';
+
+  @override
+  String get backupErrWriteFailed => 'Write failed';
+
+  @override
+  String get backupErrCancelled => 'Cancelled';
+
+  @override
+  String get backupErrUnknown => 'Operation failed, please retry';
 }

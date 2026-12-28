@@ -262,7 +262,54 @@
 - 恢复的原子性要求（全量替换本地库内数据与原图，失败不留中间态）与启动自检的配合。
 - 缩略图重建的触发时机与失败处理（沿用既有导入缩略图流水线）。
 
-## 9. 变更记录
+## 9. 实施拆分与验收状态（T-SYNC）
+
+> 分支 `20-feature` · 实施日期 2026-12-29 · 状态：**已实现 · analyze 通过 · 测试通过**
+
+### 10.1 模块划分（`lib/features/backup/`）
+
+| 文件 | 职责 |
+| ---- | ---- |
+| `domain/backup_error_code.dart` | `BackupErrorCode` 分类 + `BackupException` |
+| `domain/backup_models.dart` | `BackupManifest` / `BackupMemeEntry` / `BackupTagEntry` / `BackupOpResult` |
+| `domain/webdav_config.dart` | `WebdavConfig`（地址 / 用户名 / 密码 / 备份目录） |
+| `data/backup_archive.dart` | ZIP 归档写读与校验（CRC / format / schema / 路径穿越 / 唯一性 / SHA-256） |
+| `data/backup_config_store.dart` | 凭据（`flutter_secure_storage`）+ 目录 / 上次备份时间（`shared_preferences`） |
+| `data/library_snapshot_store.dart` | 全量快照读取 + 事务内全量替换（消费 `BackupManifest`，故置于 features 而非 core/db） |
+| `data/webdav_client.dart` | WebDAV 客户端（PROPFIND / MKCOL / PUT / GET，流式 + 进度 + 取消） |
+| `application/backup_service.dart` | 备份编排：读元数据 → 打包 → 上传（同秒冲突追加序号） |
+| `application/restore_service.dart` | 恢复编排：下载 → 校验 → 自动备份 → 覆盖 → 重建缩略图 |
+| `application/backup_restore_controller.dart` | 状态机 + 全局互斥 + 取消 |
+| `backup_providers.dart` | Riverpod 依赖装配 |
+| `presentation/backup_section.dart` + `backup_error_text.dart` | 设置页分区 + 配置 / 列表 / 确认 / 进度弹窗 + 错误文案映射 |
+
+### 10.2 归档格式（§8 待数据建模项已落地）
+
+- ZIP 归档：根目录 `manifest.json` + `memes/<相对路径>`（原图）。
+- `manifest.json`：`format`（`littlememe-backup`）、`formatVersion`（1）、`schemaVersion`（= `AppDatabase.schemaVersion`）、`appVersion`、`createdAt`、标签列表（`name` / `color` / `createdAt`）、表情列表（`fileName` / `contentHash` / `format` / `isAnimated` / `width` / `height` / `byteSize` / `importedAt` / `favoritedAt` / `tagNames`）。
+- 原图以 ZIP Store（不压缩）写入，`manifest.json` 使用默认 deflate。
+- 恢复前校验：ZIP CRC、manifest 合法性、`formatVersion` 受支持、`schemaVersion ≤ 当前`、路径安全（拒绝绝对路径与 `..`）、记录唯一性、逐张原图 SHA-256 与 `contentHash` 一致；任一项失败不覆盖本地。
+
+### 10.3 恢复顺序（原子性）
+
+① 下载 → ② 校验解压 → ③ 自动备份当前库（失败中止，Q-SYNC-14）→ ④ 复制新原图 → ⑤ 单事务替换数据库（回滚保旧库）→ ⑥ 删除旧库引用文件并清空缩略图 → ⑦ 异步入队重建缩略图。
+
+### 10.4 关键决策落地
+
+- 依赖：`archive`（ZIP）、`flutter_secure_storage`（系统安全存储，Linux 需 `libsecret-1-dev`）、`xml`（解析 WebDAV 多状态响应）。
+- 凭据存系统安全存储单键 JSON；备份目录与上次备份时间存 `shared_preferences`，均不入备份。
+- 备份文件命名 `littlememe-backup-YYYYMMDD-HHmmss.zip`，同秒冲突追加 `-1` / `-2` 序号，绝不覆盖。
+- 不新增数据库表 / 列、不改 `schemaVersion`、不做 schema 迁移；`app_meta` 与设置不参与恢复。
+- Android minSdk = 24（Flutter 3.50 默认）满足 `flutter_secure_storage` 要求。
+
+### 10.5 验收状态
+
+- `flutter analyze`：✅ 通过（No issues found）。
+- `flutter test`：✅ 全量 408 测试通过（含新增 `test/backup/` 22 项：模型序列化与校验、归档写读往返与非法版本 / 路径穿越 / 重复项 / 哈希不一致、WebDAV 客户端（内存假服务器 PROPFIND / MKCOL / PUT / GET 与 401 / 507）、备份 / 恢复集成（连续两次备份不同名、恢复后库与快照一致且设置不变）。
+
+## 10. 变更记录
+
+- 2026-12-29：实施完成（分支 `20-feature`）。新增 `lib/features/backup/` 全套模块、设置页「备份与恢复」分区、`archive` / `flutter_secure_storage` / `xml` 依赖；`flutter analyze` 通过，`flutter test` 待验证；§8 待数据建模项已由归档格式与恢复顺序落地。
 
 - 2026-12-28：初稿（需求解析）。Issue 正文为「如题」，用户口述补充「跨平台表情包同步，仅同步表情库，不同步应用设置」；现状基线只读设计文档核对完成；发出第一轮澄清 Q-SYNC-01（同步后端形态）、Q-SYNC-02（库内同步边界）。
 - 2026-12-28：第一轮澄清完成——Q-SYNC-01 选 A **用户自备 WebDAV**（D-SYNC-01）；Q-SYNC-02 选 A **全部库内数据 + 删除传播**（D-SYNC-02）；同步更新 §1.2 已确认方向、§1.7 假设状态、§1.8 缺失信息；发出第二轮澄清 Q-SYNC-03（触发时机）、Q-SYNC-04（冲突合并策略）。

@@ -847,4 +847,169 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get shareFailed => '分享失败，请重试';
+
+  @override
+  String get settingsBackup => '备份与恢复';
+
+  @override
+  String get backupNotConfigured => '请先完成 WebDAV 配置';
+
+  @override
+  String get backupConfigure => '配置 WebDAV';
+
+  @override
+  String get backupWebdavAddress => 'WebDAV 地址';
+
+  @override
+  String get backupWebdavAddressHint => '例如 https://dav.example.com/dav/';
+
+  @override
+  String get backupUsername => '用户名';
+
+  @override
+  String get backupPassword => '密码 / 令牌';
+
+  @override
+  String get backupBackupDir => '备份目录';
+
+  @override
+  String get backupBackupDirHint => 'WebDAV 上的子目录，例如 backups/little-meme';
+
+  @override
+  String get backupSave => '保存';
+
+  @override
+  String get backupTestConnection => '测试连接';
+
+  @override
+  String get backupTestSuccess => '连接成功';
+
+  @override
+  String get backupTestFailed => '连接失败';
+
+  @override
+  String get backupNow => '立即备份';
+
+  @override
+  String get backupRestore => '从备份恢复';
+
+  @override
+  String get backupLastTimeLabel => '上次备份';
+
+  @override
+  String backupLastTime(String time) {
+    return '上次备份：$time';
+  }
+
+  @override
+  String get backupNever => '从未备份';
+
+  @override
+  String get backupPackaging => '正在打包…';
+
+  @override
+  String get backupUploading => '正在上传…';
+
+  @override
+  String get backupSuccess => '备份成功';
+
+  @override
+  String get backupFailed => '备份失败';
+
+  @override
+  String get backupRestoreTitle => '选择备份';
+
+  @override
+  String get backupRestoreLoading => '正在加载备份列表…';
+
+  @override
+  String get backupRestoreEmpty => '备份目录为空';
+
+  @override
+  String get backupRestoreListFailed => '读取备份列表失败';
+
+  @override
+  String get backupRestoreConfirmTitle => '恢复备份';
+
+  @override
+  String get backupRestoreConfirmBody =>
+      '本地当前表情库将被所选备份完全替换，且会先自动备份当前库。此操作不可撤销。';
+
+  @override
+  String get backupRestoreConfirmAction => '恢复并覆盖本地';
+
+  @override
+  String get backupRestoreDownloading => '正在下载备份…';
+
+  @override
+  String get backupRestoreValidating => '正在校验备份…';
+
+  @override
+  String get backupRestoreBackingUp => '正在自动备份当前库…';
+
+  @override
+  String get backupRestoreRestoring => '正在恢复…';
+
+  @override
+  String get backupRestoreSuccess => '恢复成功，缩略图将在后台重建';
+
+  @override
+  String get backupRestoreFailed => '恢复失败';
+
+  @override
+  String get backupErrInvalidConfig => '请先完成 WebDAV 配置';
+
+  @override
+  String get backupErrInvalidAddress => 'WebDAV 地址非法';
+
+  @override
+  String get backupErrAuthFailed => '认证失败，请检查用户名和密码';
+
+  @override
+  String get backupErrNotFound => '目标不存在';
+
+  @override
+  String get backupErrConflict => '目标冲突';
+
+  @override
+  String get backupErrRequestTooLarge => '文件过大，超出服务端限制';
+
+  @override
+  String get backupErrInsufficientStorage => '服务端存储空间不足';
+
+  @override
+  String get backupErrTimeout => '请求超时，请检查网络后重试';
+
+  @override
+  String get backupErrNetwork => '网络连接失败';
+
+  @override
+  String get backupErrInvalidArchive => '备份文件损坏';
+
+  @override
+  String get backupErrUnsupportedFormat => '备份文件格式不受支持';
+
+  @override
+  String get backupErrSchemaTooNew => '备份由更新版本创建，当前应用无法恢复';
+
+  @override
+  String get backupErrPathTraversal => '备份文件包含非法路径';
+
+  @override
+  String get backupErrDuplicate => '备份文件记录重复';
+
+  @override
+  String get backupErrHashMismatch => '备份文件校验失败';
+
+  @override
+  String get backupErrMissingFile => '原图缺失';
+
+  @override
+  String get backupErrWriteFailed => '写入失败';
+
+  @override
+  String get backupErrCancelled => '已取消';
+
+  @override
+  String get backupErrUnknown => '操作失败，请重试';
 }

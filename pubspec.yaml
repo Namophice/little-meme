@@ -25,6 +25,11 @@ dependencies:
   crypto: ^3.0.8
   image: ^4.13.1
 
+  # 备份归档与凭据安全存储（cloud-sync）
+  archive: ^4.7.1
+  flutter_secure_storage: ^11.2.0
+  xml: ^7.2.0
+
   # 动图可见性控制
   visibility_detector: ^0.4.0+2
 

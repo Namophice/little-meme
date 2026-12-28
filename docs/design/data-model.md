@@ -233,6 +233,8 @@ PRAGMA user_version;  -- v1 = 1
 
 ## 8. 为 WebDAV 同步预留的设计
 
+> **2026-12-29 注记（`cloud-sync.md` D-SYNC-03 / 实施）**：本期需求形态已由「WebDAV 多端同步」改为 **WebDAV 备份 / 恢复**（手动备份快照 + 选任意快照全量覆盖），非双向同步。以下预留设计在备份 / 恢复中仍被复用：`content_hash` / `tags.name` 作为跨设备身份、时间 UTC epoch millis、相对路径、`memes/` 原图作为快照单元。缩略图不入备份（恢复后重建）。
+
 本期不实现同步，但结构上避免将来返工：
 
 - 记录身份用 `content_hash`（跨设备稳定），标签身份用 `tags.name`（跨设备稳定），不使用自增 id 做同步键。
