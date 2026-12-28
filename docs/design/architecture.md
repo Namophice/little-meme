@@ -226,6 +226,7 @@ flowchart LR
 - **Android**：`flutter build apk --release --split-per-abi`，首版提供 `arm64-v8a`，必要时补 `armeabi-v7a`；使用自有签名密钥，密钥不入库。**本次发布（v0.1.2-beta.1）仅构建 release 版 APK，不构建、不发布 debug 版 APK（2026-12-24，D-052；版本号 2026-12-25 由 D-055 调整为 beta.2；2026-12-26 D-UX43 调整为 v0.1.2-beta.0；2026-12-27 D-UX47 调整为 v0.1.2-beta.1）**。
 - **签名正式化（2026-12-25，D-053）**：release 优先用自有密钥签名（`android/key.properties` 驱动 `signingConfigs.release`），密钥不入库、经 GitHub 机密变量注入 CI；本地无 `key.properties`（或字段不全）时回退 debug 签名、不阻断本地开发，CI 侧机密变量缺失则「配置签名」步骤显式失败（不回退 debug 签名）。
 - **CI（可选）**：GitHub Actions 在打 tag 时构建双端产物并附加到 Release。
+- **macOS / Linux（实验性，Issue #19 / `macos-linux-packaging.md`）**：`macos/` 平台工程（bundle id `icu.namophice.littlememe`，显示名 `Little Meme`，沙盒关闭、不签名不公证）；产物 Linux x64 `tar.gz` 绿色包、macOS universal `.dmg`（`tool/ci/package_*.sh` + `.github/workflows/build-*.yml`）；验收以 CI 构建 + 自动化测试为准，未经真机验证（D-PKG-07 / D-PKG-08）。
 - **GPL 合规**：Release 页面附源码链接；应用内"关于"页展示许可证与源码地址。
 
 ## 11. 风险与对策

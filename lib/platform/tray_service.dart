@@ -40,6 +40,9 @@ const String windowsTrayIconAsset = 'assets/branding/little_meme_tray.ico';
 /// Linux 宿主托盘图标资产（深色面板用白色单色版，A-M4-05）。
 const String linuxTrayIconAsset = 'assets/branding/little_meme_logo_mono_white.png';
 
+/// macOS 宿主托盘图标资产（菜单栏用黑色模板图；未真机验证外观）。
+const String macosTrayIconAsset = 'assets/branding/little_meme_logo_mono_black.png';
+
 /// 桌面端实现：`tray_manager`（FR-M4-05 / D-M4-06）。
 final class DesktopTrayService implements TrayService, TrayListener {
   DesktopTrayService({required this.iconAsset});
@@ -141,6 +144,7 @@ final class UnsupportedTrayService implements TrayService {
 TrayService trayServiceFor({
   required bool isWindows,
   required bool isLinux,
+  bool isMacOS = false,
 }) {
   if (isWindows) {
     return DesktopTrayService(iconAsset: windowsTrayIconAsset);
@@ -148,9 +152,16 @@ TrayService trayServiceFor({
   if (isLinux) {
     return DesktopTrayService(iconAsset: linuxTrayIconAsset);
   }
+  if (isMacOS) {
+    return DesktopTrayService(iconAsset: macosTrayIconAsset);
+  }
   return const UnsupportedTrayService();
 }
 
 final trayServiceProvider = Provider<TrayService>(
-  (ref) => trayServiceFor(isWindows: Platform.isWindows, isLinux: Platform.isLinux),
+  (ref) => trayServiceFor(
+    isWindows: Platform.isWindows,
+    isLinux: Platform.isLinux,
+    isMacOS: Platform.isMacOS,
+  ),
 );

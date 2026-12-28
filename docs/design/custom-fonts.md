@@ -47,7 +47,7 @@
 - 用户从任意路径导入自己的字体文件。
 - 分别设置标题/正文/代码字体，或调整字号、字重、行高。
 - 字体子集化与体积优化。
-- macOS / Linux / iOS / Web 的系统字体枚举；当前项目目标平台仍是 Windows + Android。
+- macOS / Linux / iOS / Web 的系统字体枚举；当前项目目标平台仍是 Windows + Android。（**2026-12-28 注记**：macOS / Linux 已由 Issue #19 纳入为实验性支持，通用字体族映射已补 `MacosSystemFontService`，系统字体全量枚举仍后续阶段，D-PKG-01 / D-PKG-08）
 - 字体预览的富文本排版编辑器。
 
 ## 4. 用户故事

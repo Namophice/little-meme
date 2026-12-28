@@ -1,0 +1,48 @@
+# 可复用 Linux 打包工作流：构建 Linux x64 tar.gz 绿色包。
+# 仅供 release.yml（tag 发布）与 packaging.yml（人工验收）调用，不自行触发。
+# 固定在 ubuntu-22.04（较老 glibc，产物可覆盖更多发行版）。
+# Flutter 版本与 release.yml / test.yml 的 FLUTTER_VERSION 保持一致（3.50.3）。
+name: build-linux
+
+on:
+  workflow_call:
+    inputs:
+      version:
+        required: true
+        type: string
+
+env:
+  FLUTTER_VERSION: '3.50.3'
+
+jobs:
+  build:
+    name: Build Linux x64 tar.gz
+    runs-on: ubuntu-22.04
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: ${{ env.FLUTTER_VERSION }}
+          channel: stable
+          cache: true
+
+      # 桌面集成依赖（test.yml 原有包）+ tray 所需 ayatana/appindicator 头文件。
+      - name: Install Linux desktop build dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y \
+            clang cmake ninja-build pkg-config liblzma-dev \
+            libgtk-3-dev libx11-dev libxi-dev libayatana-appindicator3-dev
+
+      - name: Install dependencies
+        run: flutter pub get
+
+      - name: Package Linux tar.gz
+        run: bash tool/ci/package_linux.sh "${{ inputs.version }}"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: linux-tar-gz
+          path: little-meme-*-linux-x64.tar.gz
+          if-no-files-found: error

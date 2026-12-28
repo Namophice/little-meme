@@ -346,10 +346,12 @@ class SettingsPage extends ConsumerWidget {
     BannerHost.maybeOf(context)?.show(message, level: level ?? BannerLevel.info);
   }
 
-  /// 开机自启动仅桌面平台（Windows / Linux）显示（D-UX21）。
+  /// 开机自启动仅桌面平台（Windows / Linux / macOS）显示（D-UX21）。
   bool get _isDesktopPlatform {
     return switch (defaultTargetPlatform) {
-      TargetPlatform.windows || TargetPlatform.linux => true,
+      TargetPlatform.windows ||
+      TargetPlatform.linux ||
+      TargetPlatform.macOS => true,
       _ => false,
     };
   }

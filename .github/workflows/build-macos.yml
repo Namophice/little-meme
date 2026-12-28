@@ -1,0 +1,40 @@
+# 可复用 macOS 打包工作流：构建 macOS 双架构（universal）.dmg 安装镜像。
+# 仅供 release.yml（tag 发布）与 packaging.yml（人工验收）调用，不自行触发。
+# 不签名、不公证（D-PKG-02）；产物为实验性支持（D-PKG-08），未经真机验证。
+# Flutter 版本与 release.yml / test.yml 的 FLUTTER_VERSION 保持一致（3.50.3）。
+name: build-macos
+
+on:
+  workflow_call:
+    inputs:
+      version:
+        required: true
+        type: string
+
+env:
+  FLUTTER_VERSION: '3.50.3'
+
+jobs:
+  build:
+    name: Build macOS universal dmg
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: ${{ env.FLUTTER_VERSION }}
+          channel: stable
+          cache: true
+
+      - name: Install dependencies
+        run: flutter pub get
+
+      - name: Package macOS dmg
+        run: bash tool/ci/package_macos.sh "${{ inputs.version }}"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: macos-dmg
+          path: little-meme-*-macos-universal.dmg
+          if-no-files-found: error

@@ -8,7 +8,7 @@
 </p>
 
 [![License: GPL-3.0](https://img.shields.io/badge/license-GPL--3.0-FF7A45.svg)](./LICENSE)
-![Platform](https://img.shields.io/badge/platform-Windows%20%7C%20Android-informational)
+![Platform](https://img.shields.io/badge/platform-Windows%20%7C%20Android%20%7C%20macOS%20%7C%20Linux-informational)
 ![Status](https://img.shields.io/badge/status-early%20development-yellow)
 
 ---
@@ -40,13 +40,21 @@ The current version is `v0.1.2`, available on [GitHub Releases](https://github.c
 | ---- | ---- |
 | Windows 10/11 (x64) | Supported (v0.1.2) |
 | Android | Supported (v0.1.2) |
-| macOS / Linux / iOS | Not planned |
+| macOS (x64 / arm64) | Experimental (not verified on real hardware, feedback welcome) |
+| Linux (x64) | Experimental (not verified on real hardware, feedback welcome) |
+| iOS | Not planned |
 
 ### Download
 
-`v0.1.2` is the current version. The Windows package and Android APK are available on [GitHub Releases](https://github.com/namophice/little-meme/releases).
+`v0.1.2` is the current version. Artifacts for each platform are available on [GitHub Releases](https://github.com/namophice/little-meme/releases).
 
-> Note: the Android APK is arm64-v8a only and release-signed.
+> Note: the Android APK is arm64-v8a only and release-signed. macOS and Linux artifacts are experimental (not verified on real hardware); see below for first-run and runtime notes.
+
+### macOS and Linux notes (experimental)
+
+**macOS**: download the `.dmg`, open it, and drag `Little Meme` into `Applications`. The artifact is unsigned and unnotarized, so Gatekeeper may block the first launch: right-click the app in Finder and choose “Open”, or go to System Settings → Privacy & Security → “Open Anyway”. Tray, global hotkey, clipboard paste and launch-at-login have not been verified on real hardware; feedback via issues is welcome.
+
+**Linux**: download the `tar.gz` portable package, extract it, then run `chmod +x little_meme && ./little_meme`. It requires the `libgtk-3-0` and `libayatana-appindicator3-1` system libraries (preinstalled on most distros; install via your package manager if missing). Tray behavior on desktops without AppIndicator and hotkey / single-instance under Wayland are not verified; feedback welcome.
 
 ### Tech stack
 
@@ -71,6 +79,8 @@ Release builds:
 ```bash
 flutter build windows --release
 flutter build apk --release --split-per-abi
+flutter build linux --release        # Linux x64 (experimental)
+flutter build macos --release        # macOS (experimental)
 ```
 
 ### Data location
@@ -79,6 +89,8 @@ flutter build apk --release --split-per-abi
 | ---- | ---- |
 | Windows | `%APPDATA%\LittleMeme\` |
 | Android | App-private storage |
+| macOS | `~/Library/Application Support/icu.namophice.littlememe/` |
+| Linux | `~/.local/share/icu.namophice.littlememe/` |
 
 Imported files are copied into `memes/` under the data directory, so deleting the originals does not affect your library. On desktop you can change the “meme files directory” in Settings (defaults to a folder under the data directory; the data directory itself is fixed).
 

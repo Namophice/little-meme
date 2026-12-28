@@ -28,7 +28,7 @@
 | [no-crop.md](./no-crop.md) | 非正方形图片不裁切：图片 `BoxFit.contain` 居中完整显示、留边露出斜线纹图片框背景、棋盘格只垫在图片显示矩形下方（透明 PNG 处显示棋盘格）；瓦片仍为正方形；Q-UX20–21 / D-UX30–31 / FR-UX30–32 / T-UX32–35 / AC-UX31–33 | ✅ 已实施（2026-12-26，随 v0.1.2-beta.0） |
 | [v0.1.2-beta.0.md](./v0.1.2-beta.0.md) | v0.1.2-beta.0 需求批次：表情包文件目录可选（仅桌面）、移动端去快捷键入口、仅收藏入口调整、全选、多选悬浮胶囊操作条、移动端通知定时检测、隐藏后台界面选项与二次确认、版本号 `v0.1.2-beta.0`；**已纳入 `no-crop.md` 非正方形图片不裁切（T-UX32–35）**；Q-UX24–27 / D-UX32–43 / FR-UX33–42 / T-UX36–45 / AC-UX34–43 | ✅ 已实施（2026-12-26） |
 | [v0.1.2-beta.1.md](./v0.1.2-beta.1.md) | v0.1.2-beta.1 需求批次：Android 整个导入向导（全部 phase 共用贴底悬浮卡片）并移除左上角小白条、手机端工具条「最新导入」「随机一张」同行左右等分铺满（Pad 端不变）、版本号 `v0.1.2-beta.1`；Q-UX31–32 / Q-UX34 / D-UX44–48 / FR-UX43–46 / T-UX46–48 / AC-UX44–47 | ✅ 已实施并已发布（2026-12-27） |
-| [macos-linux-packaging.md](./macos-linux-packaging.md) | Issue #19（macOS 与 Linux 打包支持）需求梳理：范围 S-PKG、决策 D-PKG-01–08（实验性/预览支持、CI 验收）、需求 FR-PKG-01–06、验收 AC-PKG、假设 A-PKG、风险 R-PKG、回写清单；Q-PKG-07 低影响待确认；PKG 编号系列 | 待确认 · 需求梳理草稿（2026-12-28） |
+| [macos-linux-packaging.md](./macos-linux-packaging.md) | Issue #19（macOS 与 Linux 打包支持）：范围 S-PKG、决策 D-PKG-01–08（实验性/预览支持、CI 验收）、需求 FR-PKG-01–06、验收 AC-PKG、架构规格 §10、实施记录 T-PKG-01–08 §11；Q-PKG-07 低影响待确认；PKG 编号系列 | ✅ 已实施（2026-12-28，T-PKG-01–08；真机项「未验证 / 待补」） |
 
 ## 阅读顺序
 
@@ -53,11 +53,12 @@
 19. `no-crop.md`：非正方形图片不裁切专题（contain 完整显示、留边斜线框、棋盘格限定到图片显示矩形）。
 20. `v0.1.2-beta.0.md`：v0.1.2-beta.0 需求批次（目录设置、入口收敛、多选全选与胶囊操作条、移动端通知与后台隐藏、版本号）。
 21. `v0.1.2-beta.1.md`：v0.1.2-beta.1 需求批次（移动端确认弹框贴底悬浮卡片 + 去小白条、手机端工具条两按钮等分铺满、版本号）。
-22. `macos-linux-packaging.md`：Issue #19（macOS 与 Linux 打包支持）需求梳理（待确认）。
+22. `macos-linux-packaging.md`：Issue #19（macOS 与 Linux 打包支持）——已实施（T-PKG-01–08，2026-12-28）。
 
 ## 实现状态
 
 - **发布版本口径（2026-12-28）**：版本号调整为 `v0.1.2`（正式版），已发布。
+- **macOS / Linux 打包支持（2026-12-28 已实施）**：Issue #19（`macos-linux-packaging.md`，T-PKG-01–08）——新增 `macos/` 平台工程（`flutter create --platforms=macos` 标准 SPM 模板 + 配置）、平台工厂扩展到 macOS、CI 打包（Linux x64 tar.gz / macOS universal .dmg）与发布接入、文档回写；平台定位为实验性支持，验收以 CI 构建 + 自动化测试为准，真机项列为「未验证 / 待补」（D-PKG-07 / D-PKG-08）。验证：经 WSL 内 Flutter 3.50.3 实测——`flutter analyze` 干净、全量 386 测试全绿、`flutter build linux --release` 成功、`package_linux.sh` 端到端产出 tar.gz；macOS 构建待 macOS 环境未运行。
 - **v0.1.2-beta.1 需求批次（2026-12-27 已实施并发布）**：`v0.1.2-beta.1.md`（FR-UX43–46 / D-UX44–48 / T-UX46–48 / AC-UX44–47）；2 条调整（Android 整个导入向导全部 phase 共用贴底悬浮卡片 + 移除左上角小白条；手机端「最新导入」「随机一张」同行左右等分铺满，Pad 端不变）+ 版本号口径 → `v0.1.2-beta.1`；T-UX46–48 完成并通过验证，版本已发布（2026-12-27）。
 
 - **v0.1.2-beta.0 需求批次（2026-12-26 已实施）**：`v0.1.2-beta.0.md`（FR-UX33–42 / D-UX32–43 / T-UX36–45 / AC-UX34–43）；含 8 条需求 + 版本号口径调整；**已与 `no-crop.md`（T-UX32–35 / AC-UX31–33）合并实施并通过测试**（用户确认 2026-12-26）。

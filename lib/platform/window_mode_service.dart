@@ -1,6 +1,5 @@
 import 'dart:async' show unawaited;
 import 'dart:convert' show jsonDecode, jsonEncode;
-import 'dart:io' show Platform;
 
 import 'package:flutter/foundation.dart' show immutable;
 import 'package:flutter/widgets.dart' show Offset, Rect;
@@ -9,6 +8,7 @@ import 'package:screen_retriever/screen_retriever.dart';
 import 'package:window_manager/window_manager.dart';
 
 import '../core/logging/app_logger.dart';
+import 'desktop_platform.dart';
 
 /// 窗口几何（x/y/宽/高 + 最大化态）值对象，用于跨重启持久化（FR-UX05）。
 @immutable
@@ -307,5 +307,5 @@ WindowModeService windowModeServiceFor({required bool isDesktop}) {
 }
 
 final windowModeServiceProvider = Provider<WindowModeService>(
-  (ref) => windowModeServiceFor(isDesktop: Platform.isWindows || Platform.isLinux),
+  (ref) => windowModeServiceFor(isDesktop: isDesktopHost),
 );

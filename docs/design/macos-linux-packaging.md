@@ -1,8 +1,8 @@
 # Issue #19：增加对 macOS 和 Linux 的打包支持（需求梳理）
 
-> 日期：2026-12-28 · 状态：**待确认（需求梳理草稿；4 轮澄清 8 问已确认）** · 来源：GitHub Issue #19 `[Feature]: 增加对macos和linux的打包支持`（分支 `19-feature`）
+> 日期：2026-12-28 · 状态：**已实施（2026-12-28，T-PKG-01–08 完成；验收以 CI 构建 + 自动化测试为准，真机项列为「未验证 / 待补」）** · 来源：GitHub Issue #19 `[Feature]: 增加对macos和linux的打包支持`（分支 `19-feature`）
 > 编号：新系列 **PKG**（平台打包）——S-PKG / Q-PKG / D-PKG / FR-PKG / T-PKG / AC-PKG / A-PKG / R-PKG
-> 说明：本文件目前完成**需求解析 + 澄清 + 需求条目与验收标准**；实施拆分（T-PKG）与规格细目待用户确认本稿、进入架构设计阶段后补充。
+> 说明：本文档含**需求解析 + 澄清 + 需求条目与验收标准 + 架构规格 + 实施记录**；实施拆分（T-PKG-01–08）见 §11。
 
 ## 1. 需求解析
 
@@ -202,3 +202,35 @@
 - 2026-12-28：二轮澄清完成——Q-PKG-03 选 A tar.gz 绿色包（D-PKG-03）、Q-PKG-04 选 A 仅 .dmg 安装镜像（D-PKG-04）。
 - 2026-12-28：三轮澄清完成——Q-PKG-05 选 A macOS 双架构 + Linux x64（D-PKG-05）、Q-PKG-06 选 A CI 自动化 + 真机手工验收（D-PKG-06）；Q-PKG-07 登记为低影响待确认；补全范围 S-PKG、需求 FR-PKG-01–06、验收 AC-PKG-01–06、假设 A-PKG-01–10、风险 R-PKG-01–08、回写清单；状态改为**待确认（需求梳理草稿）**。
 - 2026-12-28：四轮澄清（验收方式修订）—— 用户反馈手头没有 macOS / Linux 真机；Q-PKG-08 选 A CI 构建 + 自动化测试（D-PKG-07，**D-PKG-06 作废**）；Q-PKG-09 选 B **平台定位降级为「实验性 / 预览支持」**（D-PKG-08，修订 D-PKG-01 的当前定性）；同步更新 §1.2 / §1.5 / §1.6 / §2 / §3 / §4 / §5 / §6 / §7。
+- 2026-12-28：**实施完成**（T-PKG-01–08，见 §10 / §11）——macOS 平台工程、平台工厂扩展、CI 打包与发布接入、文档回写落地；验收以 CI 构建 + 自动化测试为准，真机项列为「未验证 / 待补」。
+
+## 10. 架构与规格（实施）
+
+- **平台判断收敛**：新增 `lib/platform/desktop_platform.dart` 的 `isDesktopHost`（Windows / Linux / macOS 取或），供 production provider 使用；各工厂 `xxxFor` 以 `bool isMacOS = false` 可选参数接入（减少对既有测试调用面），provider 侧显式传 `Platform.isMacOS`。
+- **单实例**：`LinuxSingleInstanceService` 泛化为 `UnixSocketSingleInstanceService`，macOS 复用；socket 路径优先 `XDG_RUNTIME_DIR`，macOS 其次 `TMPDIR`，最后 `Directory.systemTemp`。
+- **开机自启动**：新增 `MacosAutostartService`，读写 `~/Library/LaunchAgents/icu.namophice.littlememe.plist`（`Label` / `ProgramArguments=[resolvedExecutable]` / `RunAtLoad=true` / `KeepAlive=false`），构造函数可注入 home 目录便于单测。
+- **托盘**：macOS 复用 `DesktopTrayService`，图标资产 `assets/branding/little_meme_logo_mono_black.png`（菜单栏黑色模板图；外观未真机验证）。
+- **剪贴板 / 分享**：新增 `MacosPlatformServices`，`copyImage` 复用 `writeImageToClipboard`，`supportsSystemShare=false`，`shareImage` 抛 `UnsupportedError`。
+- **字体**：新增 `lib/platform/macos/macos_font_service.dart`，通用族映射 PingFang SC / Songti SC / Menlo。
+- **热键**：macOS 复用 `DesktopHotkeyService`；`HotkeyModifierToken.meta` 的显示名平台感知（macOS `Cmd` / 其他 `Win`，经 `displayLabelFor(isMacOS:)`）。
+- **macOS 平台工程**：`macos/` 全套（`Runner.xcodeproj` / `Runner.xcworkspace` / `Runner/Configs/AppInfo.xcconfig`（`PRODUCT_NAME=little_meme`、`PRODUCT_BUNDLE_IDENTIFIER=icu.namophice.littlememe`）/ `Info.plist`（`CFBundleDisplayName=Little Meme`）/ `DebugProfile.entitlements` + `Release.entitlements`（`app-sandbox=false`，保留 `files.user-selected.read-write`）/ `MainFlutterWindow.swift`（1280×720、标题 Little Meme）/ `MainMenu.xib` / Swift Package Manager 插件集成（无 Podfile）、部署目标 12.0（Flutter 3.50 默认最低））。
+- **图标**：`tool/generate_icons.dart` 追加 macOS `AppIcon.appiconset` 各档输出（16/32/64/128/256/512/1024，复用 `_renderIcon`）。
+- **产物**：Linux `little-meme-<version>-linux-x64.tar.gz`（解压即用）；macOS `little-meme-<version>-macos-universal.dmg`（内含 `Little Meme.app` + `Applications` 软链，不签名不公证）。
+- **CI**：`.github/workflows/build-linux.yml` / `build-macos.yml`（可复用 `workflow_call`，runner 分别 `ubuntu-22.04` / `macos-latest`）、`packaging.yml`（仅 `workflow_dispatch`，验收入口）、`release.yml`（新增 linux / macos job，`release` 的 `needs` 改为四类产物）。
+
+## 11. 实施记录（T-PKG）与 AC-PKG 对照
+
+| 步骤 | 内容 | 状态 |
+| ---- | ---- | ---- |
+| T-PKG-01 | 生成并配置 `macos/` 平台工程（bundle id、显示名、沙盒关闭、部署目标、图标、窗口标题尺寸） | ✅ 完成（`flutter create --platforms=macos` 生成标准 SPM 模板 + 应用配置） |
+| T-PKG-02 | 平台工厂与判断分支扩展到 macOS（`isDesktopHost` + 各工厂 `isMacOS` 参数） | ✅ 完成 |
+| T-PKG-03 | macOS 平台服务（自启动 LaunchAgent、剪贴板、字体、单实例 Unix socket、托盘、热键） | ✅ 完成 |
+| T-PKG-04 | macOS 分支单元测试（工厂映射、plist 读写、meta 显示名、分享不支持） | ✅ 完成（已运行，随全量测试通过） |
+| T-PKG-05 | 打包脚本 `tool/ci/package_linux.sh` / `package_macos.sh`（含 `lipo -archs` universal 校验） | ✅ 完成（Linux 脚本端到端验证通过） |
+| T-PKG-06 | CI 构建 workflow（`build-linux.yml` / `build-macos.yml` / `packaging.yml`）与 `release.yml` 接线 | ✅ 完成 |
+| T-PKG-07 | 文档回写（README / CHANGELOG / requirements / architecture / 各专题注记） | ✅ 完成 |
+| T-PKG-08 | 验证与验收留痕 | ✅ 完成（`flutter analyze` 干净、全量 386 测试全绿、Linux 构建 + 打包通过；macOS 构建待真机） |
+
+**验证说明（2026-12-28，经 WSL 内 Flutter 3.50.3 / Dart 3.14.3 实测）**：`flutter analyze` 无问题；`flutter test` 全量 386 测试通过（含 T-PKG-04 新增 9 项）；`flutter build linux --release` 成功；`bash tool/ci/package_linux.sh 0.1.2` 端到端产出 `little-meme-0.1.2-linux-x64.tar.gz`（含可执行文件 + `lib/` + `data/flutter_assets/`，可执行位保留）；`macos/` 用 `flutter create --platforms=macos .` 生成标准 Swift Package Manager 模板后应用配置（bundle id / 显示名 / 沙盒关闭 / 窗口尺寸），图标用 `dart run tool/generate_icons.dart` 生成。**macOS 构建（`flutter build macos`）需 macOS 环境，未运行，列为未验证。**
+
+**未验证 / 待补清单（真机项，D-PKG-07）**：macOS——首次打开 Gatekeeper 放行、托盘显示、全局快捷键、剪贴板粘贴、LaunchAgent 自启动加载、窗口 bounds 记忆、文件/目录选择、目录导入、数据与表情包目录、字体与主题；Linux——托盘在无 AppIndicator 环境、Wayland 热键、单实例、XDG autostart。

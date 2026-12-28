@@ -39,6 +39,7 @@ Future<void> main() async {
   final singleInstance = singleInstanceServiceFor(
     isWindows: Platform.isWindows,
     isLinux: Platform.isLinux,
+    isMacOS: Platform.isMacOS,
   );
   final isFirstInstance = await singleInstance.acquire();
   if (!isFirstInstance) {

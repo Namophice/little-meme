@@ -13,8 +13,8 @@ import '../core/logging/app_logger.dart';
 ///
 /// 二次启动不产生第二个窗口，而是通知已有实例「显示并前置主窗」后退出
 /// 当前进程。Windows 用命名事件（win32 6.x 无公开互斥量 API，改用命名事件
-/// 检测 + 通知）；Linux 用 Unix domain socket（尽力，不验收）；其余平台不
-/// 限制（Android 走 Manifest `singleTask`，不经此服务）。
+/// 检测 + 通知）；Linux / macOS 用 Unix domain socket（实验性支持，未经真机
+/// 验证）；其余平台不限制（Android 走 Manifest `singleTask`，不经此服务）。
 abstract interface class SingleInstanceService {
   /// 尝试成为首实例：true = 本进程为首实例；false = 已有实例。
   Future<bool> acquire();
@@ -124,10 +124,11 @@ final class WindowsSingleInstanceService implements SingleInstanceService {
   }
 }
 
-/// Linux：Unix domain socket（XDG_RUNTIME_DIR / tmp），bind 失败即已有实例，
-/// connect 发通知后退出（A-UX05 尽力实现、不验收）。
-final class LinuxSingleInstanceService implements SingleInstanceService {
-  LinuxSingleInstanceService({required this.socketPath});
+/// Unix 桌面（Linux / macOS）：Unix domain socket（XDG_RUNTIME_DIR / TMPDIR /
+/// tmp），bind 失败即已有实例，connect 发通知后退出（实验性支持，未经真机
+/// 验证）。
+final class UnixSocketSingleInstanceService implements SingleInstanceService {
+  UnixSocketSingleInstanceService({required this.socketPath});
 
   final String socketPath;
 
@@ -196,16 +197,21 @@ final class UnsupportedSingleInstanceService implements SingleInstanceService {
 SingleInstanceService singleInstanceServiceFor({
   required bool isWindows,
   required bool isLinux,
+  bool isMacOS = false,
 }) {
   if (isWindows) {
     return WindowsSingleInstanceService();
   }
-  if (isLinux) {
+  if (isLinux || isMacOS) {
     final runtime = Platform.environment['XDG_RUNTIME_DIR'];
+    final tmpdir = Platform.environment['TMPDIR'];
+    // macOS 上 XDG_RUNTIME_DIR 通常不存在，TMPDIR 指向 /var/folders/.../T/。
     final dir = (runtime != null && runtime.isNotEmpty)
         ? runtime
-        : Directory.systemTemp.path;
-    return LinuxSingleInstanceService(
+        : (isMacOS && tmpdir != null && tmpdir.isNotEmpty)
+            ? tmpdir
+            : Directory.systemTemp.path;
+    return UnixSocketSingleInstanceService(
       socketPath: '$dir/icu.namophice.littlememe.sock',
     );
   }
@@ -216,5 +222,6 @@ final singleInstanceServiceProvider = Provider<SingleInstanceService>(
   (ref) => singleInstanceServiceFor(
     isWindows: Platform.isWindows,
     isLinux: Platform.isLinux,
+    isMacOS: Platform.isMacOS,
   ),
 );

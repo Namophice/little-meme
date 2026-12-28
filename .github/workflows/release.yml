@@ -1,5 +1,6 @@
-# 发布构建：推 tag（v*）触发，先执行测试门禁，再构建 Android APK（arm64-v8a）
-# 与 Windows zip 绿色版，最后自动创建 GitHub Release 挂载产物。
+# 发布构建：推 tag（v*）触发，先执行测试门禁，再构建 Android APK（arm64-v8a）、
+# Windows zip 绿色版、Linux x64 tar.gz 绿色包与 macOS universal .dmg，最后自动创建
+# GitHub Release 挂载产物。
 # 全程在 GitHub 工作流内构建，不做本地构建。
 # 签名：release 由 GitHub 机密变量（ANDROID_KEYSTORE_BASE64 等）注入签名，密钥不入库；
 # 机密变量缺失时「配置签名」步骤显式失败，不会静默产出 debug 签名的 Release APK。
@@ -124,9 +125,23 @@ jobs:
           path: little-meme-*-windows-x64.zip
           if-no-files-found: error
 
+  linux:
+    name: Build Linux x64 tar.gz
+    needs: test
+    uses: ./.github/workflows/build-linux.yml
+    with:
+      version: ${{ github.ref_name }}
+
+  macos:
+    name: Build macOS universal dmg
+    needs: test
+    uses: ./.github/workflows/build-macos.yml
+    with:
+      version: ${{ github.ref_name }}
+
   release:
     name: Attach artifacts to GitHub Release
-    needs: [android, windows]
+    needs: [android, windows, linux, macos]
     runs-on: ubuntu-latest
     steps:
       - uses: actions/download-artifact@v4

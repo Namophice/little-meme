@@ -1,0 +1,35 @@
+# 人工触发的打包验收工作流：运行测试门禁 + 构建 Linux / macOS 产物。
+#
+# 这是本需求「CI 构建 + 自动化测试验收」（D-PKG-07）的可执行入口：tag 发布流程
+# （release.yml）要求先有 Release，无法独立验证打包，故这里仅产出 workflow
+# artifact（不创建 / 上传 Release），供人工下载核对产物结构。
+#
+# macOS 构建成本较高（R-PKG-03），默认仅 workflow_dispatch，不随 master push 跑。
+name: packaging
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: '产物版本号（默认 dev）'
+        required: false
+        default: 'dev'
+
+jobs:
+  test:
+    name: Test gate
+    uses: ./.github/workflows/test.yml
+
+  linux:
+    name: Package Linux
+    needs: test
+    uses: ./.github/workflows/build-linux.yml
+    with:
+      version: ${{ github.event.inputs.version || 'dev' }}
+
+  macos:
+    name: Package macOS
+    needs: test
+    uses: ./.github/workflows/build-macos.yml
+    with:
+      version: ${{ github.event.inputs.version || 'dev' }}

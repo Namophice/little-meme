@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../core/fonts/font_family_info.dart';
 import 'android/android_font_service.dart';
+import 'macos/macos_font_service.dart';
 import 'windows/windows_font_service.dart';
 
 /// 系统字体枚举结果（FR-F04）。
@@ -73,6 +74,9 @@ final systemFontServiceProvider = Provider<SystemFontService>((ref) {
   }
   if (Platform.isAndroid) {
     return const AndroidSystemFontService();
+  }
+  if (Platform.isMacOS) {
+    return const MacosSystemFontService();
   }
   return const UnsupportedSystemFontService();
 });

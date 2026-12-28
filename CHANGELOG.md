@@ -6,6 +6,16 @@ All notable changes to LittleMeme are documented here. Format based on [Keep a C
 
 ---
 
+## [Unreleased]
+
+### 新增 · Added
+
+- **macOS 与 Linux 打包支持（实验性）**：新增 macOS 平台工程，并接入 tag → Release 的 CI 打包（Linux x64 tar.gz 绿色包；macOS universal .dmg，不签名不公证）；产物为实验性支持（未经真机验证），托盘、全局快捷键、剪贴板、开机自启动等桌面能力列为「未验证 / 待补」
+
+- **macOS & Linux packaging (experimental)**: added the macOS platform project and wired Linux/macOS packaging into the tag → Release CI pipeline (Linux x64 tar.gz portable package; macOS universal .dmg, unsigned and unnotarized); artifacts are experimental (not verified on real hardware), with desktop features (tray, global hotkey, clipboard, launch-at-login, etc.) marked as unverified
+
+---
+
 ## [0.1.2] - 2026-12-28
 
 ### 变更 · Changed
