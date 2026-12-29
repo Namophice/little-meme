@@ -135,4 +135,88 @@ void main() {
     final updated = (await database.memeDao.all()).single;
     expect(await paths.thumbFile(updated.thumbName!).exists(), isTrue);
   });
+
+  test('超过 50 条记录全部补跑（游标分批，前 50 条永久失败也不阻断后续）', () async {
+    // 121 条记录，前 50 条永久失败，后 71 条正常。
+    final ids = <int>[];
+    for (var i = 0; i < 121; i++) {
+      final fileName = 'ab/cd/bulk$i.png';
+      final id = await database.memeDao.insertMeme(
+        MemesCompanion.insert(
+          fileName: fileName,
+          contentHash: 'hash-$fileName',
+          format: 'png',
+          width: 8,
+          height: 8,
+          byteSize: 1,
+          importedAt: DateTime.now().millisecondsSinceEpoch + i,
+        ),
+      );
+      await storage.paths.memeFile(fileName).create(recursive: true);
+      ids.add(id);
+    }
+
+    // 前 50 条（按 id 升序）永久失败。
+    final failing = ids.take(50).toSet();
+    final failingQueue = ThumbnailQueue(
+      dao: database.memeDao,
+      storage: storage,
+      generator: (file) async {
+        final name = p.basenameWithoutExtension(file.path);
+        final index = int.parse(name.substring('bulk'.length));
+        final id = ids[index];
+        if (failing.contains(id)) {
+          throw const FileSystemException('boom');
+        }
+        final image = img.Image(width: 8, height: 8);
+        img.fill(image, color: img.ColorRgb8(1, 2, 3));
+        return ThumbnailBytes(bytes: img.encodePng(image), extension: 'webp');
+      },
+    );
+
+    await failingQueue.backfillMissing();
+
+    // 后 71 条全部生成缩略图。
+    final all = await database.memeDao.all();
+    final generated = all.where((m) => m.thumbName != null);
+    expect(generated.length, 71);
+    for (final id in failing) {
+      final meme = all.singleWhere((m) => m.id == id);
+      expect(meme.thumbName, isNull);
+    }
+  });
+
+  test('50 / 51 条边界：51 条时第 51 条也补跑', () async {
+    for (var i = 0; i < 51; i++) {
+      final fileName = 'ab/cd/edge$i.png';
+      await database.memeDao.insertMeme(
+        MemesCompanion.insert(
+          fileName: fileName,
+          contentHash: 'hash-$fileName',
+          format: 'png',
+          width: 8,
+          height: 8,
+          byteSize: 1,
+          importedAt: DateTime.now().millisecondsSinceEpoch + i,
+        ),
+      );
+      await storage.paths.memeFile(fileName).create(recursive: true);
+    }
+
+    await queue.backfillMissing();
+
+    final all = await database.memeDao.all();
+    expect(all.where((m) => m.thumbName != null).length, 51);
+  });
+
+  test('重复调用 backfillMissing 不重复生成已有缩略图', () async {
+    await insertMeme('ab/cd/repeat123456789.png');
+
+    await queue.backfillMissing();
+    await queue.backfillMissing();
+
+    // 第一次补跑已写入 thumb_name，第二次不再入队。
+    expect(generatedThumbs, hasLength(1));
+    expect((await database.memeDao.all()).single.thumbName, isNotNull);
+  });
 }

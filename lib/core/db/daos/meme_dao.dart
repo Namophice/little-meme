@@ -60,9 +60,17 @@ class MemeDao extends DatabaseAccessor<AppDatabase> with _$MemeDaoMixin {
   }
 
   /// 读取缩略图缺失的记录（启动补跑，T-IM-08）。
-  Future<List<Meme>> pendingThumbs({int limit = 50}) {
-    return (select(memes)..where((table) => table.thumbName.isNull())
-        ..limit(limit))
+  ///
+  /// 按 `id ASC` 排序，仅返回 `id > [afterId]` 的记录；[limit] 只是每批大小，
+  /// 不构成全库上限。调用方以本批最后一条的 id 作为下一次的 [afterId] 推进
+  /// 游标，从而在超过 [limit] 条记录、或前批永久失败时也不遗漏后续记录。
+  Future<List<Meme>> pendingThumbs({int limit = 50, int afterId = 0}) {
+    return (select(memes)
+          ..where(
+            (table) => table.thumbName.isNull() & table.id.isBiggerThanValue(afterId),
+          )
+          ..orderBy([(table) => OrderingTerm.asc(table.id)])
+          ..limit(limit))
         .get();
   }
 

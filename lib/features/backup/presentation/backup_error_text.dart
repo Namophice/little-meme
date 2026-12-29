@@ -20,6 +20,7 @@ String backupErrorText(AppLocalizations l10n, BackupErrorCode code) {
     BackupErrorCode.duplicateEntry => l10n.backupErrDuplicate,
     BackupErrorCode.hashMismatch => l10n.backupErrHashMismatch,
     BackupErrorCode.missingSourceFile => l10n.backupErrMissingFile,
+    BackupErrorCode.sourceFileCorrupted => l10n.backupErrSourceFileCorrupted,
     BackupErrorCode.writeFailed => l10n.backupErrWriteFailed,
     BackupErrorCode.cancelled => l10n.backupErrCancelled,
     BackupErrorCode.unknown => l10n.backupErrUnknown,

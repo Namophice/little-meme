@@ -278,3 +278,9 @@ class BackupFailure {
   @override
   String toString() => 'BackupFailure($code): $message';
 }
+
+/// 恢复操作的完成方式。
+///
+/// 仅当本地库存在损坏原图、无法创建有效自动备份，且用户明确确认跳过时，
+/// 恢复才以 [autoBackupSkipped] 完成；其余情况一律 [restored]。
+enum RestoreOutcome { restored, autoBackupSkipped }

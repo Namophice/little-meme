@@ -51,6 +51,9 @@ enum BackupErrorCode {
   /// 备份时引用的原图文件在磁盘上缺失。
   missingSourceFile,
 
+  /// 备份时引用的原图内容与数据库 / manifest 记录不一致（大小或哈希不符）。
+  sourceFileCorrupted,
+
   /// 本地写入失败。
   writeFailed,
 

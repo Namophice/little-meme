@@ -499,6 +499,10 @@
   "backupRestoreBackingUp": "Backing up current library…",
   "backupRestoreRestoring": "Restoring…",
   "backupRestoreSuccess": "Restored. Thumbnails will rebuild in the background",
+  "backupRestoreSuccessSkipped": "Restored (auto-backup skipped). Thumbnails will rebuild in the background",
+  "backupRestoreCorruptedTitle": "Cannot back up the current library",
+  "backupRestoreCorruptedBody": "The current library contains corrupted images and cannot be backed up. Continuing will skip the automatic backup and completely replace the local library. This cannot be undone.",
+  "backupRestoreCorruptedAction": "Skip backup and restore",
   "backupRestoreFailed": "Restore failed",
   "backupErrInvalidConfig": "Complete WebDAV configuration first",
   "backupErrInvalidAddress": "Invalid WebDAV address",
@@ -516,6 +520,7 @@
   "backupErrDuplicate": "Backup file contains duplicate entries",
   "backupErrHashMismatch": "Backup file verification failed",
   "backupErrMissingFile": "Source image missing",
+  "backupErrSourceFileCorrupted": "A local source image is corrupted and cannot be backed up",
   "backupErrWriteFailed": "Write failed",
   "backupErrCancelled": "Cancelled",
   "backupErrUnknown": "Operation failed, please retry"

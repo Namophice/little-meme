@@ -211,7 +211,13 @@ class BackupRestoreController extends Notifier<BackupRestoreState> {
   }
 
   /// 从备份恢复（FR-SYNC-05 / AC-SYNC-04）。
-  Future<BackupOpResult<void>> startRestore(BackupListingEntry entry) async {
+  ///
+  /// [allowSkipAutoBackupOnCorruption] 为 true 时，若本地库存在损坏原图导致
+  /// 自动备份失败，则经用户二次确认后跳过自动备份继续恢复。
+  Future<BackupOpResult<RestoreOutcome>> startRestore(
+    BackupListingEntry entry, {
+    bool allowSkipAutoBackupOnCorruption = false,
+  }) async {
     final config = state.config;
     if (config == null || !config.isComplete) {
       return const BackupOpResult.failure(
@@ -229,6 +235,7 @@ class BackupRestoreController extends Notifier<BackupRestoreState> {
       final result = await _restoreService.restore(
         config: config,
         remoteName: entry.name,
+        allowSkipAutoBackupOnCorruption: allowSkipAutoBackupOnCorruption,
         onProgress: (stage, processed, total) {
           state = state.copyWith(
             restoreStage: stage,

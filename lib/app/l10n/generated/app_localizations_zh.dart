@@ -954,6 +954,19 @@ class AppLocalizationsZh extends AppLocalizations {
   String get backupRestoreSuccess => '恢复成功，缩略图将在后台重建';
 
   @override
+  String get backupRestoreSuccessSkipped => '恢复成功（已跳过自动备份），缩略图将在后台重建';
+
+  @override
+  String get backupRestoreCorruptedTitle => '无法备份当前库';
+
+  @override
+  String get backupRestoreCorruptedBody =>
+      '当前库存在损坏的原图，无法创建有效备份。继续将跳过自动备份，并完全替换本地库。此操作不可撤销。';
+
+  @override
+  String get backupRestoreCorruptedAction => '跳过备份并恢复';
+
+  @override
   String get backupRestoreFailed => '恢复失败';
 
   @override
@@ -1003,6 +1016,9 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get backupErrMissingFile => '原图缺失';
+
+  @override
+  String get backupErrSourceFileCorrupted => '本地原图已损坏，无法备份';
 
   @override
   String get backupErrWriteFailed => '写入失败';

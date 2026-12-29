@@ -986,6 +986,21 @@ class AppLocalizationsEn extends AppLocalizations {
       'Restored. Thumbnails will rebuild in the background';
 
   @override
+  String get backupRestoreSuccessSkipped =>
+      'Restored (auto-backup skipped). Thumbnails will rebuild in the background';
+
+  @override
+  String get backupRestoreCorruptedTitle =>
+      'Cannot back up the current library';
+
+  @override
+  String get backupRestoreCorruptedBody =>
+      'The current library contains corrupted images and cannot be backed up. Continuing will skip the automatic backup and completely replace the local library. This cannot be undone.';
+
+  @override
+  String get backupRestoreCorruptedAction => 'Skip backup and restore';
+
+  @override
   String get backupRestoreFailed => 'Restore failed';
 
   @override
@@ -1037,6 +1052,10 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get backupErrMissingFile => 'Source image missing';
+
+  @override
+  String get backupErrSourceFileCorrupted =>
+      'A local source image is corrupted and cannot be backed up';
 
   @override
   String get backupErrWriteFailed => 'Write failed';

@@ -1877,6 +1877,30 @@ abstract class AppLocalizations {
   /// **'恢复成功，缩略图将在后台重建'**
   String get backupRestoreSuccess;
 
+  /// No description provided for @backupRestoreSuccessSkipped.
+  ///
+  /// In zh, this message translates to:
+  /// **'恢复成功（已跳过自动备份），缩略图将在后台重建'**
+  String get backupRestoreSuccessSkipped;
+
+  /// No description provided for @backupRestoreCorruptedTitle.
+  ///
+  /// In zh, this message translates to:
+  /// **'无法备份当前库'**
+  String get backupRestoreCorruptedTitle;
+
+  /// No description provided for @backupRestoreCorruptedBody.
+  ///
+  /// In zh, this message translates to:
+  /// **'当前库存在损坏的原图，无法创建有效备份。继续将跳过自动备份，并完全替换本地库。此操作不可撤销。'**
+  String get backupRestoreCorruptedBody;
+
+  /// No description provided for @backupRestoreCorruptedAction.
+  ///
+  /// In zh, this message translates to:
+  /// **'跳过备份并恢复'**
+  String get backupRestoreCorruptedAction;
+
   /// No description provided for @backupRestoreFailed.
   ///
   /// In zh, this message translates to:
@@ -1978,6 +2002,12 @@ abstract class AppLocalizations {
   /// In zh, this message translates to:
   /// **'原图缺失'**
   String get backupErrMissingFile;
+
+  /// No description provided for @backupErrSourceFileCorrupted.
+  ///
+  /// In zh, this message translates to:
+  /// **'本地原图已损坏，无法备份'**
+  String get backupErrSourceFileCorrupted;
 
   /// No description provided for @backupErrWriteFailed.
   ///
