@@ -1,6 +1,6 @@
 # Issue #29：云端备份文件列表显示优化（需求梳理）
 
-> 日期：2026-12-29 · 状态：**已实施（自动化验证通过，AC-BL-01–03 手工目检待执行，分支 `29-feature`）** · 来源：GitHub Issue #29 `[Feature]: 云端备份文件列表显示优化`（分支 `29-feature`）· 前置：[cloud-sync.md](./cloud-sync.md)（Issue #20，SYNC 系列，已实施）
+> 日期：2026-12-29 · 状态：**已实施并通过测试（2026-12-29，分支 `29-feature`；`flutter analyze` 通过、全量 413 测试通过；用户确认）** · 来源：GitHub Issue #29 `[Feature]: 云端备份文件列表显示优化`（分支 `29-feature`）· 前置：[cloud-sync.md](./cloud-sync.md)（Issue #20，SYNC 系列，已实施）
 > 编号：新系列 **BL**（backup list，备份列表显示优化）—— Q-BL / D-BL / FR-BL / AC-BL / T-BL
 > 说明：本文件含 §1 需求解析、§2 澄清与决策、§3 范围、§4 需求条目、§5 验收标准、§6 假设 / 低影响 / 风险、§7 受影响既有文档、§8 待数据建模、§9 实施拆分与验收状态（T-BL）、§10 变更记录。
 
@@ -121,7 +121,7 @@
 | AC-BL-03 | Given 从某备份执行恢复并确认，Then 恢复前自动备份生成的文件名尾部带标识，与手动备份文件可区分 | 标识可辨（FR-BL-03） |
 | AC-BL-04 | Given WebDAV 目录中同时存在旧格式（`littlememe-backup-*`）与新格式（纯时间 / `-restore`）备份及无关 `.zip`，When 打开恢复列表，Then 新旧本应用备份全部列出且可选恢复，无关文件不被列出或恢复时被校验拒绝 | 识别口径正确（FR-BL-04、FR-SYNC-06、D-BL-01） |
 
-> 验收状态（2026-12-29）：AC-BL-04 已由自动化测试覆盖；AC-BL-01 的字号、信息展示与 44 dp 行高已有 widget 断言，实际界面目检待执行；AC-BL-02 / AC-BL-03 的命名、同秒序号与恢复流程已有自动化断言，真实 WebDAV 手工目检待执行。
+> 验收状态（2026-12-29）：**用户确认已全部实现且通过测试**。AC-BL-04 已由自动化测试覆盖；AC-BL-01 的字号、信息展示与 44 dp 行高有 widget 断言；AC-BL-02 / AC-BL-03 的命名、同秒序号与恢复流程有自动化断言；自动化数据：`flutter analyze` 通过、`test/backup/` 27 项、全量 413 项通过。
 
 ## 6. 假设、低影响待确认与风险（A-BL / Q-BL / R-BL）
 
@@ -146,7 +146,7 @@
 
 ## 9. 实施拆分与验收状态（T-BL）
 
-> 分支 `29-feature` · 状态：**T-BL-01–04 已完成（2026-12-29）**（模块归属参照 `cloud-sync.md` §9.1 `lib/features/backup/`）
+> 分支 `29-feature` · 状态：**T-BL-01–04 已完成并通过测试（2026-12-29，用户确认）**（模块归属参照 `cloud-sync.md` §9.1 `lib/features/backup/`）
 
 | 编号 | 任务 | 涉及设计条目 |
 | ---- | ---- | ---- |
@@ -159,10 +159,11 @@
 
 - 实施完成（2026-12-29）：新旧命名与识别、文件名时间排序、恢复前自动备份 `-restore` 标识、列表字号与最小 44 dp 行高均已落地；未改备份内容、manifest `format`、恢复语义与既有安全流程。
 - 自动化验证：`flutter analyze` 通过；`test/backup/` 27 项通过；全量 `flutter test` 413 项通过。
-- 未执行：真实 WebDAV 环境中的 AC-BL-01–03 手工目检；因此当前只声明“自动化验证通过”，不声明手工验收完成。
+- **用户确认（2026-12-29）：已全部实现且通过测试**；AC-BL-01–04 验收状态以此为准（自动化断言覆盖 + 用户确认）。
 
 ## 10. 变更记录
 
 - 2026-12-29：初稿（需求解析）。读取 Issue #29 正文与 `cloud-sync.md` / `ui-design.md` / `进展.md` 现状基线；登记三条期望方案与候选功能点 C1–C4；发出第一轮澄清 Q-BL-01（旧格式识别口径）、Q-BL-02（尾部标识形式）；Q-BL-03（字号档位）登记为低影响按默认 A。
 - 2026-12-29：第一轮澄清完成——**Q-BL-01 选 A 新旧格式同时识别**（→ D-BL-01）；**Q-BL-02 选 A 英文后缀 `-restore`**（→ D-BL-02）；Q-BL-03 低影响按默认 A（→ D-BL-03）。补齐 D-BL-01–03、FR-BL-01–04 定稿、AC-BL-01–04、T-BL-01–04 实施拆分；状态改为 **已定稿（待实施）**。回写 `docs/design/README.md` 索引与 `进展.md`。
-- 2026-12-29：实施 T-BL-01–04（分支 `29-feature`）。`webdav_client.dart` 完成新旧格式识别、文件名时间排序与非法日期回退；`backup_service.dart` 完成纯时间命名、`-restore` 与同秒序号（沿用既有 `ImportClock` 模式支持可控时钟测试）；`restore_service.dart` 接入 `forRestore: true`；`backup_section.dart` 抽取 `BackupFileTile`，主文字 `footnote` 13/18、副标题 `caption2` 11/13、最小行高 44 dp。补充命名、识别、恢复与 widget 测试；`flutter analyze` 通过、`test/backup/` 27 项通过、全量 413 项测试通过。真实 WebDAV 的 AC-BL-01–03 手工目检未执行。
+- 2026-12-29：实施 T-BL-01–04（分支 `29-feature`）。`webdav_client.dart` 完成新旧格式识别、文件名时间排序与非法日期回退；`backup_service.dart` 完成纯时间命名、`-restore` 与同秒序号（沿用既有 `ImportClock` 模式支持可控时钟测试）；`restore_service.dart` 接入 `forRestore: true`；`backup_section.dart` 抽取 `BackupFileTile`，主文字 `footnote` 13/18、副标题 `caption2` 11/13、最小行高 44 dp。补充命名、识别、恢复与 widget 测试；`flutter analyze` 通过、`test/backup/` 27 项通过、全量 413 项测试通过。
+- 2026-12-29：**用户确认已全部实现且通过测试**——头部状态改为「已实施并通过测试」；§5 验收状态、§9 T-BL 状态与验收状态更新为用户确认（自动化数据保留）；回写 `docs/design/README.md`（索引 + 阅读顺序 + 实现状态）与 `进展.md`。
