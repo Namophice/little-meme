@@ -17,7 +17,7 @@
 
 LittleMeme 帮你把散落在硬盘、下载目录和聊天记录里的表情包集中管理起来：一次导入，用标签整理，需要时随手复制或分享。
 
-当前版本为 `v0.1.2`，可从 [GitHub Releases](https://github.com/namophice/little-meme/releases) 下载。需求与设计文档见 [`docs/design/`](./docs/design/)，变更记录见 [`CHANGELOG.md`](./CHANGELOG.md)。
+当前版本为 `v0.1.3`，可从 [GitHub Releases](https://github.com/namophice/little-meme/releases) 下载。需求与设计文档见 [`docs/design/`](./docs/design/)，变更记录见 [`CHANGELOG.md`](./CHANGELOG.md)。
 
 ### 特性
 
@@ -40,15 +40,15 @@ LittleMeme 帮你把散落在硬盘、下载目录和聊天记录里的表情包
 
 | 平台 | 状态 |
 | ---- | ---- |
-| Windows 10/11 (x64) | 已支持（v0.1.2） |
-| Android | 已支持（v0.1.2） |
+| Windows 10/11 (x64) | 已支持（v0.1.3） |
+| Android | 已支持（v0.1.3） |
 | macOS (x64 / arm64) | 实验性支持（未经真机验证，欢迎反馈） |
 | Linux (x64) | 实验性支持（未经真机验证，欢迎反馈） |
 | iOS | 暂不考虑 |
 
 ### 下载
 
-`v0.1.2` 是当前版本，各平台产物可从 [GitHub Releases](https://github.com/namophice/little-meme/releases) 下载。
+`v0.1.3` 是当前版本，各平台产物可从 [GitHub Releases](https://github.com/namophice/little-meme/releases) 下载。
 
 > 注：Android APK 仅提供 arm64-v8a 一份，使用 release 签名。macOS 与 Linux 产物为实验性支持（未经真机验证），首次打开与运行说明见下。
 
