@@ -68,29 +68,29 @@ class RestoreService {
         isCancelled: isCancelled,
       );
 
-      // ③ 自动备份当前库（D-SYNC-05）；失败中止恢复（Q-SYNC-14 默认保护优先）。
+      // ③ 自动备份当前库（D-SYNC-05 / FR-BL-03）；失败中止恢复。
       onProgress?.call(RestoreStage.backingUp, 0, 0);
-      final autoBackup = await backupService.backup(config: config);
+      final autoBackup = await backupService.backup(
+        config: config,
+        forRestore: true,
+      );
       if (autoBackup.isFailure) {
         return BackupOpResult.failure(
-          const BackupFailure(
-            BackupErrorCode.writeFailed,
-            '自动备份当前表情库失败，已取消恢复',
-          ),
+          const BackupFailure(BackupErrorCode.writeFailed, '自动备份当前表情库失败，已取消恢复'),
         );
       }
 
       // 记录恢复前的库引用，供步骤⑥清理不再被引用的旧原图。
       final oldEntries = await snapshotStore.readManifestEntries();
-      final oldFiles = oldEntries.memes
-          .map((meme) => meme.fileName)
-          .toSet();
+      final oldFiles = oldEntries.memes.map((meme) => meme.fileName).toSet();
 
       // ④ 复制新原图（覆盖同名；旧数据库尚未改变）。
       onProgress?.call(RestoreStage.restoring, 0, manifest.memes.length);
       var copied = 0;
       for (final meme in manifest.memes) {
-        final src = File(p.join(stageDir.path, BackupArchive.memesPrefix, meme.fileName));
+        final src = File(
+          p.join(stageDir.path, BackupArchive.memesPrefix, meme.fileName),
+        );
         final dst = paths.memeFile(meme.fileName);
         await dst.parent.create(recursive: true);
         await src.copy(dst.path);
@@ -115,9 +115,7 @@ class RestoreService {
 
       return const BackupOpResult.success(null);
     } on BackupException catch (error) {
-      return BackupOpResult.failure(
-        BackupFailure(error.code, error.message),
-      );
+      return BackupOpResult.failure(BackupFailure(error.code, error.message));
     } catch (error) {
       return BackupOpResult.failure(
         BackupFailure(BackupErrorCode.unknown, '恢复失败：$error'),

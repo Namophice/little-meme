@@ -69,16 +69,14 @@ class _BackupSectionState extends ConsumerState<BackupSection> {
             children: [
               Expanded(
                 child: TextButton(
-                  onPressed:
-                      enabled ? () => unawaited(_startBackup()) : null,
+                  onPressed: enabled ? () => unawaited(_startBackup()) : null,
                   child: Text(l10n.backupNow),
                 ),
               ),
               const SizedBox(width: 8),
               Expanded(
                 child: TextButton(
-                  onPressed:
-                      enabled ? () => unawaited(_startRestore()) : null,
+                  onPressed: enabled ? () => unawaited(_startRestore()) : null,
                   child: Text(l10n.backupRestore),
                 ),
               ),
@@ -107,9 +105,7 @@ class _BackupSectionState extends ConsumerState<BackupSection> {
     if (saved == null || !mounted) {
       return;
     }
-    await ref
-        .read(backupRestoreControllerProvider.notifier)
-        .saveConfig(saved);
+    await ref.read(backupRestoreControllerProvider.notifier).saveConfig(saved);
   }
 
   Future<void> _startBackup() async {
@@ -129,7 +125,11 @@ class _BackupSectionState extends ConsumerState<BackupSection> {
     if (result.isSuccess) {
       _showBanner(context, l10n.backupSuccess, BannerLevel.success);
     } else {
-      _showBanner(context, _failureText(l10n, result.failure), BannerLevel.error);
+      _showBanner(
+        context,
+        _failureText(l10n, result.failure),
+        BannerLevel.error,
+      );
     }
   }
 
@@ -180,7 +180,11 @@ class _BackupSectionState extends ConsumerState<BackupSection> {
     if (result.isSuccess) {
       _showBanner(context, l10n.backupRestoreSuccess, BannerLevel.success);
     } else {
-      _showBanner(context, _failureText(l10n, result.failure), BannerLevel.error);
+      _showBanner(
+        context,
+        _failureText(l10n, result.failure),
+        BannerLevel.error,
+      );
     }
   }
 
@@ -248,9 +252,8 @@ class _ProgressDialogState<T> extends ConsumerState<_ProgressDialog<T>> {
       actions: [
         TextButton(
           onPressed: canCancel
-              ? () => ref
-                  .read(backupRestoreControllerProvider.notifier)
-                  .cancel()
+              ? () =>
+                    ref.read(backupRestoreControllerProvider.notifier).cancel()
               : null,
           child: Text(l10n.commonCancel),
         ),
@@ -347,9 +350,7 @@ class _ConfigDialogState extends State<_ConfigDialog> {
         children: [
           TextField(
             controller: _address,
-            decoration: InputDecoration(
-              hintText: l10n.backupWebdavAddressHint,
-            ),
+            decoration: InputDecoration(hintText: l10n.backupWebdavAddressHint),
           ),
           const SizedBox(height: 12),
           TextField(
@@ -478,9 +479,7 @@ class _BackupListDialogState extends ConsumerState<_BackupListDialog> {
   @override
   void initState() {
     super.initState();
-    unawaited(
-      ref.read(backupRestoreControllerProvider.notifier).loadBackups(),
-    );
+    unawaited(ref.read(backupRestoreControllerProvider.notifier).loadBackups());
   }
 
   @override
@@ -501,23 +500,45 @@ class _BackupListDialogState extends ConsumerState<_BackupListDialog> {
           BackupPhase.listing => const Center(child: ActivityIndicator()),
           _ when state.backups.isEmpty => Text(l10n.backupRestoreEmpty),
           _ => Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                for (final entry in state.backups)
-                  Card(
-                    onPressed: () => Navigator.of(context).pop(entry),
-                    padding: EdgeInsets.zero,
-                    child: ListRow(
-                      title: Text(entry.name),
-                      subtitle: Text(
-                        '${DateFormat('yyyy-MM-dd HH:mm').format(entry.modified)}'
-                        ' · ${_formatBytes(entry.size)}',
-                      ),
-                    ),
-                  ),
-              ],
-            ),
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              for (final entry in state.backups)
+                BackupFileTile(
+                  entry: entry,
+                  onTap: () => Navigator.of(context).pop(entry),
+                ),
+            ],
+          ),
         },
+      ),
+    );
+  }
+}
+
+/// 恢复列表中的单个备份文件（D-BL-03：紧凑字号与 44 dp 点击目标）。
+class BackupFileTile extends StatelessWidget {
+  const BackupFileTile({super.key, required this.entry, required this.onTap});
+
+  final BackupListingEntry entry;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final subtitle =
+        '${DateFormat('yyyy-MM-dd HH:mm').format(entry.modified)}'
+        ' · ${_formatBytes(entry.size)}';
+    return ConstrainedBox(
+      constraints: const BoxConstraints(minHeight: 44),
+      child: Card(
+        onPressed: onTap,
+        padding: EdgeInsets.zero,
+        child: ListRow(
+          title: Text(entry.name, style: AppTextStyle.footnote.of(context)),
+          subtitle: Text(subtitle, style: AppTextStyle.caption2.of(context)),
+          padding: const EdgeInsets.symmetric(horizontal: 12),
+          minVerticalPadding: 0,
+          minHeight: 44,
+        ),
       ),
     );
   }
@@ -554,7 +575,8 @@ class _Section extends StatelessWidget {
             padding: const EdgeInsets.only(left: 4, bottom: 8),
             child: Text(
               title,
-              style: AppTextStyle.subheadline.of(context, emphasized: true)
+              style: AppTextStyle.subheadline
+                  .of(context, emphasized: true)
                   .copyWith(color: Theme.of(context).colorScheme.primary),
             ),
           ),

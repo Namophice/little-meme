@@ -6,6 +6,7 @@ class FakeWebdavServer {
 
   final HttpServer _server;
   final Map<String, List<int>> _files = {};
+  final Map<String, DateTime> _modified = {};
 
   int get port => _server.port;
 
@@ -13,6 +14,11 @@ class FakeWebdavServer {
 
   /// 已上传对象的路径 → 内容。
   Map<String, List<int>> get files => Map.unmodifiable(_files);
+
+  /// 设置 PROPFIND 返回的文件修改时间，供排序测试使用。
+  void setModified(String path, DateTime modified) {
+    _modified[path] = modified;
+  }
 
   static Future<FakeWebdavServer> start() async {
     final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
@@ -74,9 +80,15 @@ class FakeWebdavServer {
             ..write('<d:response>')
             ..write('<d:href>$path</d:href>')
             ..write('<d:propstat><d:prop>')
-            ..write('<d:getlastmodified>Mon, 01 Jan 2026 00:00:00 GMT</d:getlastmodified>')
-            ..write('<d:getcontentlength>${_files[path]!.length}</d:getcontentlength>')
-            ..write('</d:prop><d:status>HTTP/1.1 200 OK</d:status></d:propstat>')
+            ..write(
+              '<d:getlastmodified>${HttpDate.format((_modified[path] ?? DateTime.utc(2026, 1, 1)).toUtc())}</d:getlastmodified>',
+            )
+            ..write(
+              '<d:getcontentlength>${_files[path]!.length}</d:getcontentlength>',
+            )
+            ..write(
+              '</d:prop><d:status>HTTP/1.1 200 OK</d:status></d:propstat>',
+            )
             ..write('</d:response>');
         }
       }
@@ -84,7 +96,11 @@ class FakeWebdavServer {
     body.write('</d:multistatus>');
     request.response
       ..statusCode = 207
-      ..headers.contentType = ContentType('application', 'xml', charset: 'utf-8')
+      ..headers.contentType = ContentType(
+        'application',
+        'xml',
+        charset: 'utf-8',
+      )
       ..write(body.toString());
     await request.response.close();
   }
