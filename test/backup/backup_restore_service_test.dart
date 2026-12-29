@@ -11,6 +11,8 @@ import 'package:little_meme/core/storage/meme_storage.dart';
 import 'package:little_meme/features/backup/application/backup_service.dart';
 import 'package:little_meme/features/backup/application/restore_service.dart';
 import 'package:little_meme/features/backup/data/library_snapshot_store.dart';
+import 'package:little_meme/features/backup/domain/backup_error_code.dart';
+import 'package:little_meme/features/backup/domain/backup_models.dart';
 import 'package:little_meme/features/backup/domain/webdav_config.dart';
 import 'package:little_meme/features/import/application/thumbnail_queue.dart';
 import 'package:path/path.dart' as p;
@@ -58,9 +60,13 @@ void main() {
     schemaVersion: 2,
   );
 
-  RestoreService buildRestoreService() => RestoreService(
-    snapshotStore: LibrarySnapshotStore(db),
-    backupService: buildBackupService(),
+  RestoreService buildRestoreService({
+    BackupService? backupService,
+    LibrarySnapshotStore? snapshotStore,
+  }) =>
+      RestoreService(
+    snapshotStore: snapshotStore ?? LibrarySnapshotStore(db),
+    backupService: backupService ?? buildBackupService(),
     paths: paths,
     schemaVersion: 2,
     thumbnailQueue: ThumbnailQueue(
@@ -163,4 +169,165 @@ void main() {
     expect(entries.memes.single.tagNames, ['猫']);
     expect(entries.tags.single.name, '猫');
   });
+
+  test('自动备份因原图损坏失败时，默认中止且本地不变', () async {
+    // 先建立可恢复的正确快照。
+    await addMeme('a1/b2/a.gif', List.generate(100, (i) => i));
+    final result = await buildBackupService().backup(config: config);
+    final remoteName = result.value!;
+
+    // 本地库改坏：写入一条内容与数据库记录不一致的原图（模拟损坏）。
+    await clearLibrary();
+    await addMeme('c3/d4/b.gif', List.generate(50, (i) => i));
+    final corruptedFile = paths.memeFile('c3/d4/b.gif');
+    await corruptedFile.writeAsBytes(List.generate(60, (i) => 255 - i));
+
+    final restore = buildRestoreService(
+      backupService: _FailingBackupService(
+        snapshotStore: LibrarySnapshotStore(db),
+        paths: paths,
+        schemaVersion: 2,
+        failure: const BackupFailure(
+          BackupErrorCode.sourceFileCorrupted,
+          '损坏',
+        ),
+      ),
+    );
+    final restoreResult = await restore.restore(
+      config: config,
+      remoteName: remoteName,
+    );
+    expect(restoreResult.isFailure, isTrue);
+    expect(restoreResult.failure!.code, BackupErrorCode.writeFailed);
+
+    // 本地库未被改动。
+    final entries = await LibrarySnapshotStore(db).readManifestEntries();
+    expect(entries.memes.single.fileName, 'c3/d4/b.gif');
+  });
+
+  test('经允许跳过自动备份后能从正确快照修复坏原图', () async {
+    await addMeme('a1/b2/a.gif', List.generate(100, (i) => i));
+    final result = await buildBackupService().backup(config: config);
+    final remoteName = result.value!;
+    final goodHash = sha256OfBytes(List.generate(100, (i) => i));
+
+    // 本地库改坏。
+    await clearLibrary();
+    await addMeme('c3/d4/b.gif', List.generate(50, (i) => i));
+    final corruptedFile = paths.memeFile('c3/d4/b.gif');
+    await corruptedFile.writeAsBytes(List.generate(60, (i) => 255 - i));
+
+    final restore = buildRestoreService(
+      backupService: _FailingBackupService(
+        snapshotStore: LibrarySnapshotStore(db),
+        paths: paths,
+        schemaVersion: 2,
+        failure: const BackupFailure(
+          BackupErrorCode.sourceFileCorrupted,
+          '损坏',
+        ),
+      ),
+    );
+    final restoreResult = await restore.restore(
+      config: config,
+      remoteName: remoteName,
+      allowSkipAutoBackupOnCorruption: true,
+    );
+    expect(restoreResult.isSuccess, isTrue);
+    expect(restoreResult.value, RestoreOutcome.autoBackupSkipped);
+
+    // 坏原图被正确快照替换。
+    final entries = await LibrarySnapshotStore(db).readManifestEntries();
+    expect(entries.memes.single.contentHash, goodHash);
+    final restoredBytes = await paths.memeFile('a1/b2/a.gif').readAsBytes();
+    expect(restoredBytes, List.generate(100, (i) => i));
+  });
+
+  test('其他自动备份错误不能借跳过参数绕过', () async {
+    await addMeme('a1/b2/a.gif', List.generate(100, (i) => i));
+    final result = await buildBackupService().backup(config: config);
+    final remoteName = result.value!;
+
+    await clearLibrary();
+    await addMeme('c3/d4/b.gif', List.generate(50, (i) => i));
+
+    final restore = buildRestoreService(
+      backupService: _FailingBackupService(
+        snapshotStore: LibrarySnapshotStore(db),
+        paths: paths,
+        schemaVersion: 2,
+        failure: const BackupFailure(BackupErrorCode.networkError, '网络失败'),
+      ),
+    );
+    final restoreResult = await restore.restore(
+      config: config,
+      remoteName: remoteName,
+      allowSkipAutoBackupOnCorruption: true,
+    );
+    expect(restoreResult.isFailure, isTrue);
+    expect(restoreResult.failure!.code, BackupErrorCode.writeFailed);
+  });
+  test('数据库替换失败时回滚旧原图，不提交新库', () async {
+    await addMeme('a1/b2/a.gif', List.generate(100, (i) => i));
+    final result = await buildBackupService().backup(config: config);
+    final remoteName = result.value!;
+
+    // 本地库改为表情 B，并删除旧库原图，使 a.gif 成为快照里的「新增」文件。
+    await clearLibrary();
+    await paths.memeFile('a1/b2/a.gif').delete();
+    await addMeme('c3/d4/b.gif', List.generate(200, (i) => 255 - i));
+    final oldBytes = List.generate(200, (i) => 255 - i);
+
+    final restore = buildRestoreService(
+      snapshotStore: _ThrowingSnapshotStore(db),
+    );
+    final restoreResult = await restore.restore(
+      config: config,
+      remoteName: remoteName,
+    );
+    expect(restoreResult.isFailure, isTrue);
+
+    // 旧库与旧原图保持原状，未被新快照覆盖。
+    final entries = await LibrarySnapshotStore(db).readManifestEntries();
+    expect(entries.memes.single.fileName, 'c3/d4/b.gif');
+    final restoredBytes = await paths.memeFile('c3/d4/b.gif').readAsBytes();
+    expect(restoredBytes, oldBytes);
+    // 新增的原图被回滚删除，且未残留临时文件。
+    expect(await paths.memeFile('a1/b2/a.gif').exists(), isFalse);
+    expect(
+      await File('${paths.memeFile('a1/b2/a.gif').path}.restore_tmp').exists(),
+      isFalse,
+    );
+  });
+}
+
+/// 在 `replaceAll` 时抛异常的 snapshot store，用于模拟数据库替换失败。
+class _ThrowingSnapshotStore extends LibrarySnapshotStore {
+  _ThrowingSnapshotStore(super.db);
+
+  @override
+  Future<void> replaceAll(BackupManifest manifest) async {
+    throw StateError('数据库替换失败');
+  }
+}
+
+/// 总是返回指定 [failure] 的备份服务，用于注入自动备份失败。
+class _FailingBackupService extends BackupService {
+  _FailingBackupService({
+    required super.snapshotStore,
+    required super.paths,
+    required super.schemaVersion,
+    required this.failure,
+  });
+
+  final BackupFailure failure;
+
+  @override
+  Future<BackupOpResult<String>> backup({
+    required WebdavConfig config,
+    void Function(BackupStage stage, int processed, int total)? onProgress,
+    bool Function()? isCancelled,
+  }) async {
+    return BackupOpResult.failure(failure);
+  }
 }

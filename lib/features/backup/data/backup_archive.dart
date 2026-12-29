@@ -1,13 +1,13 @@
 import 'dart:convert';
 import 'dart:io';
-import 'dart:typed_data';
 
 import 'package:archive/archive_io.dart';
 import 'package:path/path.dart' as p;
 
-import '../../../core/hashing/sha256_stream.dart';
 import '../domain/backup_error_code.dart';
 import '../domain/backup_models.dart';
+import 'archive_stream_extractor.dart';
+import 'backup_file_integrity.dart';
 
 /// 备份归档的写入 / 读取与校验（cloud-sync S-SYNC-02 / FR-SYNC-06）。
 ///
@@ -49,11 +49,29 @@ class BackupArchive {
             '原图缺失：${meme.fileName}',
           );
         }
+        // 打包前以磁盘实际内容校验大小与哈希（issue #30：坏原图不得进入新备份）。
+        final before = await readBackupFileIntegrity(file);
+        if (before.byteSize != meme.byteSize ||
+            before.contentHash != meme.contentHash) {
+          throw BackupException(
+            BackupErrorCode.sourceFileCorrupted,
+            '原图内容与记录不一致：${meme.fileName}',
+          );
+        }
         await encoder.addFile(
           file,
           '$memesPrefix${meme.fileName}',
           ZipFileEncoder.store,
         );
+        // 打包期间文件状态未变化，避免把写到一半的新内容打进备份。
+        final after = await readBackupFileIntegrity(file);
+        if (after.byteSize != before.byteSize ||
+            after.contentHash != before.contentHash) {
+          throw BackupException(
+            BackupErrorCode.sourceFileCorrupted,
+            '原图在备份期间被修改：${meme.fileName}',
+          );
+        }
         written += meme.byteSize;
         onProgress?.call(written, totalBytes);
       }
@@ -86,8 +104,9 @@ class BackupArchive {
     bool Function()? isCancelled,
   }) async {
     final Archive archive;
+    InputFileStream? input;
     try {
-      final input = InputFileStream(archiveFile.path);
+      input = InputFileStream(archiveFile.path);
       archive = ZipDecoder().decodeStream(
         input,
         verify: true,
@@ -98,6 +117,9 @@ class BackupArchive {
         BackupErrorCode.invalidArchive,
         '归档损坏或不是合法 ZIP',
       );
+    } finally {
+      // 关闭输入句柄，避免 Windows 上残留文件句柄导致后续覆盖 / 删除失败。
+      input?.closeSync();
     }
 
     BackupManifest? manifest;
@@ -148,8 +170,16 @@ class BackupArchive {
       final entry = entriesByPath['$memesPrefix${meme.fileName}']!;
       final target = File(p.join(stageDir.path, memesPrefix, meme.fileName));
       await target.parent.create(recursive: true);
-      final hash = await _streamExtract(entry, target);
-      if (hash != meme.contentHash) {
+      await _streamExtract(entry, target);
+      // 以磁盘实际内容复核（issue #30）：仅靠流式哈希不足以发现落盘损坏。
+      final integrity = await readBackupFileIntegrity(target);
+      if (integrity.byteSize != meme.byteSize) {
+        throw BackupException(
+          BackupErrorCode.invalidArchive,
+          '原图大小不一致：${meme.fileName}',
+        );
+      }
+      if (integrity.contentHash != meme.contentHash) {
         throw BackupException(
           BackupErrorCode.hashMismatch,
           '原图哈希不一致：${meme.fileName}',
@@ -279,8 +309,8 @@ class BackupArchive {
     }
   }
 
-  /// 把归档条目流式写入 [target]，同时计算 SHA-256 返回。
-  static Future<String> _streamExtract(
+  /// 把归档条目流式写入 [target]。
+  static Future<void> _streamExtract(
     ArchiveFile entry,
     File target,
   ) async {
@@ -291,25 +321,8 @@ class BackupArchive {
         '归档条目内容不可读',
       );
     }
-    final accumulator = Sha256Accumulator();
     final sink = target.openWrite();
-    const chunkSize = 1 << 16;
-    final buffer = Uint8List(chunkSize);
-    try {
-      while (true) {
-        final got = input.readInto(buffer, 0, chunkSize);
-        if (got <= 0) {
-          break;
-        }
-        final chunk = Uint8List.sublistView(buffer, 0, got);
-        accumulator.add(chunk);
-        sink.add(chunk);
-      }
-      await sink.flush();
-    } finally {
-      await sink.close();
-    }
-    return accumulator.finish();
+    await extractArchiveStream(input, sink);
   }
 
   static Future<void> _deleteQuietly(File file) async {

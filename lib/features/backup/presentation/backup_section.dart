@@ -166,22 +166,77 @@ class _BackupSectionState extends ConsumerState<BackupSection> {
       return;
     }
     final controller = ref.read(backupRestoreControllerProvider.notifier);
-    final result = await showFloatingDialog<BackupOpResult<void>>(
-      context: context,
-      child: _ProgressDialog<void>(
-        title: l10n.backupRestore,
-        isRestore: true,
-        run: () => controller.startRestore(entry),
-      ),
-    );
+    var result = await _runRestore(controller, entry);
     if (result == null || !mounted) {
       return;
     }
+
+    // 本地原图损坏导致自动备份失败：询问是否跳过自动备份继续恢复。
+    if (result.isFailure &&
+        result.failure!.code == BackupErrorCode.sourceFileCorrupted) {
+      final skipConfirmed = await showFloatingDialog<bool>(
+        context: context,
+        child: Builder(
+          builder: (dialogContext) => AlertDialog(
+            title: l10n.backupRestoreCorruptedTitle,
+            destructive: true,
+            actions: [
+              TextButton(
+                onPressed: () => Navigator.of(dialogContext).pop(false),
+                child: Text(l10n.commonCancel),
+              ),
+              TextButton(
+                onPressed: () => Navigator.of(dialogContext).pop(true),
+                child: Text(l10n.backupRestoreCorruptedAction),
+              ),
+            ],
+            child: Text(l10n.backupRestoreCorruptedBody),
+          ),
+        ),
+      );
+      if (skipConfirmed != true || !mounted) {
+        return;
+      }
+      result = await _runRestore(
+        controller,
+        entry,
+        allowSkipAutoBackupOnCorruption: true,
+      );
+      if (result == null || !mounted) {
+        return;
+      }
+    }
+
     if (result.isSuccess) {
-      _showBanner(context, l10n.backupRestoreSuccess, BannerLevel.success);
+      final skipped = result.value == RestoreOutcome.autoBackupSkipped;
+      _showBanner(
+        context,
+        skipped
+            ? l10n.backupRestoreSuccessSkipped
+            : l10n.backupRestoreSuccess,
+        BannerLevel.success,
+      );
     } else {
       _showBanner(context, _failureText(l10n, result.failure), BannerLevel.error);
     }
+  }
+
+  Future<BackupOpResult<RestoreOutcome>?> _runRestore(
+    BackupRestoreController controller,
+    BackupListingEntry entry, {
+    bool allowSkipAutoBackupOnCorruption = false,
+  }) {
+    return showFloatingDialog<BackupOpResult<RestoreOutcome>>(
+      context: context,
+      child: _ProgressDialog<RestoreOutcome>(
+        title: AppLocalizations.of(context).backupRestore,
+        isRestore: true,
+        run: () => controller.startRestore(
+          entry,
+          allowSkipAutoBackupOnCorruption: allowSkipAutoBackupOnCorruption,
+        ),
+      ),
+    );
   }
 
   String _failureText(AppLocalizations l10n, BackupFailure? failure) {
