@@ -26,8 +26,8 @@ class BackupListingEntry {
 /// 进度回调与取消；不记录密码 / 认证头 / 文件内容。
 class WebdavClient {
   WebdavClient(this.config, {HttpClient? httpClient, Duration? timeout})
-      : _http = httpClient ?? (HttpClient()..connectionTimeout = connectTimeout),
-        timeout = timeout ?? defaultTimeout;
+    : _http = httpClient ?? (HttpClient()..connectionTimeout = connectTimeout),
+      timeout = timeout ?? defaultTimeout;
 
   /// 短操作（连接测试 / 列举 / 建目录）的请求总超时；测试可注入更短值。
   static const Duration defaultTimeout = Duration(minutes: 10);
@@ -44,14 +44,20 @@ class WebdavClient {
   /// 连接与列举超时（测试可注入更短值）。
   final Duration timeout;
 
-  /// 备份文件命名规则：`littlememe-backup-YYYYMMDD-HHmmss(-序号).zip`。
+  /// 旧格式前缀，仅用于兼容识别既有备份文件。
   static const String backupFilePrefix = 'littlememe-backup-';
   static const String backupFileSuffix = '.zip';
+  static const String restoreMarker = '-restore';
   static final RegExp _backupNamePattern = RegExp(
-    r'^littlememe-backup-\d{8}-\d{6}(-\d+)?\.zip$',
+    '^(?:${RegExp.escape(backupFilePrefix)})?'
+    r'(?<stamp>\d{8}-\d{6})'
+    '(?:${RegExp.escape(restoreMarker)})?'
+    r'(?:-\d+)?'
+    '${RegExp.escape(backupFileSuffix)}',
   );
 
-  static const String _propfindBody = '<?xml version="1.0" encoding="utf-8"?>'
+  static const String _propfindBody =
+      '<?xml version="1.0" encoding="utf-8"?>'
       '<d:propfind xmlns:d="DAV:"><d:prop>'
       '<d:resourcetype/><d:getlastmodified/><d:getcontentlength/>'
       '</d:prop></d:propfind>';
@@ -87,8 +93,9 @@ class WebdavClient {
   /// 连接测试：对基地址发起 `PROPFIND Depth: 0`，验证认证与可达。
   Future<void> testConnection() async {
     try {
-      final request =
-          await _http.openUrl('PROPFIND', Uri.parse(_base)).timeout(timeout);
+      final request = await _http
+          .openUrl('PROPFIND', Uri.parse(_base))
+          .timeout(timeout);
       _applyAuthAndDepth(request, depth: '0');
       request.headers.set(
         HttpHeaders.contentTypeHeader,
@@ -134,11 +141,12 @@ class WebdavClient {
     throw _statusException(status);
   }
 
-  /// 列举备份目录下的备份文件，按修改时间倒序。
+  /// 列举备份目录下的备份文件，按文件名中的备份时间倒序。
   Future<List<BackupListingEntry>> listBackups() async {
     try {
-      final request =
-          await _http.openUrl('PROPFIND', _backupDirUri).timeout(timeout);
+      final request = await _http
+          .openUrl('PROPFIND', _backupDirUri)
+          .timeout(timeout);
       _applyAuthAndDepth(request, depth: '1');
       request.headers.set(
         HttpHeaders.contentTypeHeader,
@@ -146,8 +154,10 @@ class WebdavClient {
       );
       request.add(utf8.encode(_propfindBody));
       final response = await request.close().timeout(timeout);
-      final body =
-          await response.transform(utf8.decoder).join().timeout(timeout);
+      final body = await response
+          .transform(utf8.decoder)
+          .join()
+          .timeout(timeout);
       if (response.statusCode != 207) {
         throw _statusException(response.statusCode);
       }
@@ -157,10 +167,7 @@ class WebdavClient {
       try {
         document = XmlDocument.parse(body);
       } on XmlException {
-        throw const BackupException(
-          BackupErrorCode.unknown,
-          'WebDAV 响应无法解析',
-        );
+        throw const BackupException(BackupErrorCode.unknown, 'WebDAV 响应无法解析');
       }
       for (final element in document.descendants.whereType<XmlElement>()) {
         if (element.localName != 'response') {
@@ -177,9 +184,7 @@ class WebdavClient {
         final size = int.tryParse(
           _localText(element, 'getcontentlength') ?? '',
         );
-        final modified = _parseHttpDate(
-          _localText(element, 'getlastmodified'),
-        );
+        final modified = _parseHttpDate(_localText(element, 'getlastmodified'));
         entries.add(
           BackupListingEntry(
             name: name,
@@ -188,11 +193,48 @@ class WebdavClient {
           ),
         );
       }
-      entries.sort((a, b) => b.modified.compareTo(a.modified));
+      entries.sort((a, b) {
+        final timestampOrder = _sortTimestamp(b).compareTo(_sortTimestamp(a));
+        if (timestampOrder != 0) {
+          return timestampOrder;
+        }
+        final modifiedOrder = b.modified.compareTo(a.modified);
+        if (modifiedOrder != 0) {
+          return modifiedOrder;
+        }
+        return a.name.compareTo(b.name);
+      });
       return entries;
     } catch (error) {
       throw _mapNetworkError(error);
     }
+  }
+
+  DateTime _sortTimestamp(BackupListingEntry entry) =>
+      _backupTimestamp(entry.name) ?? entry.modified;
+
+  /// 从新旧文件名格式中解析备份时间；非法日期返回 null。
+  DateTime? _backupTimestamp(String name) {
+    final stamp = _backupNamePattern.firstMatch(name)?.namedGroup('stamp');
+    if (stamp == null) {
+      return null;
+    }
+    final year = int.parse(stamp.substring(0, 4));
+    final month = int.parse(stamp.substring(4, 6));
+    final day = int.parse(stamp.substring(6, 8));
+    final hour = int.parse(stamp.substring(9, 11));
+    final minute = int.parse(stamp.substring(11, 13));
+    final second = int.parse(stamp.substring(13, 15));
+    final parsed = DateTime(year, month, day, hour, minute, second);
+    if (parsed.year != year ||
+        parsed.month != month ||
+        parsed.day != day ||
+        parsed.hour != hour ||
+        parsed.minute != minute ||
+        parsed.second != second) {
+      return null;
+    }
+    return parsed;
   }
 
   /// 流式上传 [file] 到备份目录下名为 [remoteName] 的对象。
@@ -204,8 +246,9 @@ class WebdavClient {
   }) async {
     try {
       final total = await file.length();
-      final request =
-          await _http.openUrl('PUT', _fileUri(remoteName)).timeout(timeout);
+      final request = await _http
+          .openUrl('PUT', _fileUri(remoteName))
+          .timeout(timeout);
       _applyAuth(request);
       request.headers.set(
         HttpHeaders.contentTypeHeader,
@@ -241,8 +284,9 @@ class WebdavClient {
     bool Function()? isCancelled,
   }) async {
     try {
-      final request =
-          await _http.openUrl('GET', _fileUri(remoteName)).timeout(timeout);
+      final request = await _http
+          .openUrl('GET', _fileUri(remoteName))
+          .timeout(timeout);
       _applyAuth(request);
       final response = await request.close().timeout(timeout);
       if (response.statusCode != 200) {

@@ -42,12 +42,89 @@ void main() {
     await client.upload(file, 'littlememe-backup-20260101-000002.zip');
 
     final entries = await client.listBackups();
-    expect(entries.map((e) => e.name), containsAll([
-      'littlememe-backup-20260101-000001.zip',
+    expect(
+      entries.map((e) => e.name),
+      containsAll([
+        'littlememe-backup-20260101-000001.zip',
+        'littlememe-backup-20260101-000002.zip',
+      ]),
+    );
+    expect(entries.map((e) => e.name), [
       'littlememe-backup-20260101-000002.zip',
-    ]));
+      'littlememe-backup-20260101-000001.zip',
+    ]);
     expect(entries.first.size, 100);
 
+    await file.delete();
+  });
+
+  test('新旧格式同时识别、按文件名时间排序并过滤无关 zip（AC-BL-04）', () async {
+    final client = WebdavClient(config);
+    await client.ensureBackupDirectory();
+    final file = File.fromUri(
+      Uri.parse('${Directory.systemTemp.path}/webdav_names_test.bin'),
+    );
+    await file.writeAsBytes([1]);
+    final names = [
+      '20260101-000002.zip',
+      '20260102-000004-1.zip',
+      '20260103-000003-restore.zip',
+      'littlememe-backup-20260104-000001.zip',
+    ];
+    for (final name in names) {
+      await client.upload(file, name);
+    }
+    for (final name in ['notes.zip', 'photo-20260101.zip']) {
+      await client.upload(file, name);
+    }
+
+    final entries = await client.listBackups();
+
+    expect(entries.map((e) => e.name), [
+      'littlememe-backup-20260104-000001.zip',
+      '20260103-000003-restore.zip',
+      '20260102-000004-1.zip',
+      '20260101-000002.zip',
+    ]);
+    await file.delete();
+  });
+
+  test('合法日期优先文件名，非法日期回退到服务端修改时间', () async {
+    final client = WebdavClient(config);
+    await client.ensureBackupDirectory();
+    final file = File.fromUri(
+      Uri.parse('${Directory.systemTemp.path}/webdav_sort_fallback.bin'),
+    );
+    await file.writeAsBytes([1]);
+    await client.upload(file, '20260101-000001.zip');
+    await client.upload(file, '20260101-000002.zip');
+    await client.upload(file, '20260230-000001.zip');
+    await client.upload(file, '20260231-000001.zip');
+    server.setModified(
+      '/backups/20260101-000001.zip',
+      DateTime.utc(2026, 1, 9),
+    );
+    server.setModified(
+      '/backups/20260101-000002.zip',
+      DateTime.utc(2026, 1, 1),
+    );
+    server.setModified(
+      '/backups/20260230-000001.zip',
+      DateTime.utc(2026, 1, 3),
+    );
+    server.setModified(
+      '/backups/20260231-000001.zip',
+      DateTime.utc(2026, 1, 2),
+    );
+
+    final entries = await client.listBackups();
+
+    expect(entries.map((e) => e.name), [
+      '20260230-000001.zip',
+      '20260231-000001.zip',
+      '20260101-000002.zip',
+      '20260101-000001.zip',
+    ]);
     await file.delete();
   });
 

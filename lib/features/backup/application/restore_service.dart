@@ -77,14 +77,18 @@ class RestoreService {
         isCancelled: isCancelled,
       );
 
-      // ③ 自动备份当前库（D-SYNC-05）；失败默认中止恢复
+      // ③ 自动备份当前库（D-SYNC-05 / FR-BL-03）；失败默认中止恢复
       //    （Q-SYNC-14 默认保护优先）。仅当失败是本地原图损坏、且用户已
       //    明确允许跳过时，才继续恢复。
       onProgress?.call(RestoreStage.backingUp, 0, 0);
       var autoBackupSkipped = false;
-      final autoBackup = await backupService.backup(config: config);
+      final autoBackup = await backupService.backup(
+        config: config,
+        forRestore: true,
+      );
       if (autoBackup.isFailure) {
-        final canSkip = allowSkipAutoBackupOnCorruption &&
+        final canSkip =
+            allowSkipAutoBackupOnCorruption &&
             autoBackup.failure!.code == BackupErrorCode.sourceFileCorrupted;
         if (!canSkip) {
           return BackupOpResult.failure(
@@ -99,9 +103,7 @@ class RestoreService {
 
       // 记录恢复前的库引用，供步骤⑥清理不再被引用的旧原图。
       final oldEntries = await snapshotStore.readManifestEntries();
-      final oldFiles = oldEntries.memes
-          .map((meme) => meme.fileName)
-          .toSet();
+      final oldFiles = oldEntries.memes.map((meme) => meme.fileName).toSet();
 
       // ④ 复制新原图：先写同目录临时文件，复核后再替换正式路径，
       //    覆盖前保留旧文件副本；失败时回滚，不提交新数据库。
@@ -143,7 +145,11 @@ class RestoreService {
           }
 
           copied += 1;
-          onProgress?.call(RestoreStage.restoring, copied, manifest.memes.length);
+          onProgress?.call(
+            RestoreStage.restoring,
+            copied,
+            manifest.memes.length,
+          );
         }
 
         // ⑤ 单事务替换数据库（失败回滚，旧库保持可用）。
@@ -188,9 +194,7 @@ class RestoreService {
             : RestoreOutcome.restored,
       );
     } on BackupException catch (error) {
-      return BackupOpResult.failure(
-        BackupFailure(error.code, error.message),
-      );
+      return BackupOpResult.failure(BackupFailure(error.code, error.message));
     } catch (error) {
       return BackupOpResult.failure(
         BackupFailure(BackupErrorCode.unknown, '恢复失败：$error'),
