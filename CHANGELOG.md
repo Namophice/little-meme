@@ -6,7 +6,13 @@ All notable changes to LittleMeme are documented here. Format based on [Keep a C
 
 ---
 
-## [Unreleased]
+## [0.1.3] - 待发布
+
+### 变更 · Changed
+
+- 版本号调整为 `v0.1.3`
+
+- Version bumped to `v0.1.3`
 
 ### 新增 · Added
 
