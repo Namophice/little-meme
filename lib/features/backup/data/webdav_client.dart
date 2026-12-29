@@ -26,8 +26,17 @@ class BackupListingEntry {
 /// 进度回调与取消；不记录密码 / 认证头 / 文件内容。
 class WebdavClient {
   WebdavClient(this.config, {HttpClient? httpClient, Duration? timeout})
-    : _http = httpClient ?? HttpClient(),
-      timeout = timeout ?? const Duration(seconds: 30);
+    : _http = httpClient ?? (HttpClient()..connectionTimeout = connectTimeout),
+      timeout = timeout ?? defaultTimeout;
+
+  /// 短操作（连接测试 / 列举 / 建目录）的请求总超时；测试可注入更短值。
+  static const Duration defaultTimeout = Duration(minutes: 10);
+
+  /// 上传 / 下载数据流的逐块空闲超时：慢网大文件不误杀，断网卡死可退出。
+  static const Duration transferIdleTimeout = Duration(minutes: 5);
+
+  /// TCP 连接建立超时（由 dart:io HttpClient 在连接阶段生效）。
+  static const Duration connectTimeout = Duration(seconds: 60);
 
   final WebdavConfig config;
   final HttpClient _http;
@@ -83,37 +92,47 @@ class WebdavClient {
 
   /// 连接测试：对基地址发起 `PROPFIND Depth: 0`，验证认证与可达。
   Future<void> testConnection() async {
-    final request = await _http.openUrl('PROPFIND', Uri.parse(_base));
-    _applyAuthAndDepth(request, depth: '0');
-    request.headers.set(
-      HttpHeaders.contentTypeHeader,
-      'application/xml; charset=utf-8',
-    );
-    request.add(utf8.encode(_propfindBody));
-    final response = await request.close().timeout(timeout);
-    await response.drain<void>();
-    if (response.statusCode != 207 && response.statusCode != 200) {
-      throw _statusException(response.statusCode);
+    try {
+      final request = await _http
+          .openUrl('PROPFIND', Uri.parse(_base))
+          .timeout(timeout);
+      _applyAuthAndDepth(request, depth: '0');
+      request.headers.set(
+        HttpHeaders.contentTypeHeader,
+        'application/xml; charset=utf-8',
+      );
+      request.add(utf8.encode(_propfindBody));
+      final response = await request.close().timeout(timeout);
+      await response.drain<void>().timeout(timeout);
+      if (response.statusCode != 207 && response.statusCode != 200) {
+        throw _statusException(response.statusCode);
+      }
+    } catch (error) {
+      throw _mapNetworkError(error);
     }
   }
 
   /// 逐级 `MKCOL` 确保备份目录存在；已存在（405）视为成功。
   Future<void> ensureBackupDirectory() async {
-    var url = _base;
-    for (final segment in config.backupDir.split('/')) {
-      if (segment.isEmpty) {
-        continue;
+    try {
+      var url = _base;
+      for (final segment in config.backupDir.split('/')) {
+        if (segment.isEmpty) {
+          continue;
+        }
+        url = '$url${Uri.encodeComponent(segment)}/';
+        await _mkcol(Uri.parse(url));
       }
-      url = '$url${Uri.encodeComponent(segment)}/';
-      await _mkcol(Uri.parse(url));
+    } catch (error) {
+      throw _mapNetworkError(error);
     }
   }
 
   Future<void> _mkcol(Uri uri) async {
-    final request = await _http.openUrl('MKCOL', uri);
+    final request = await _http.openUrl('MKCOL', uri).timeout(timeout);
     _applyAuth(request);
     final response = await request.close().timeout(timeout);
-    await response.drain<void>();
+    await response.drain<void>().timeout(timeout);
     final status = response.statusCode;
     // 201 Created / 405 Method Not Allowed（已存在）均视为成功。
     if (status == 201 || status == 200 || status == 405) {
@@ -124,60 +143,71 @@ class WebdavClient {
 
   /// 列举备份目录下的备份文件，按文件名中的备份时间倒序。
   Future<List<BackupListingEntry>> listBackups() async {
-    final request = await _http.openUrl('PROPFIND', _backupDirUri);
-    _applyAuthAndDepth(request, depth: '1');
-    request.headers.set(
-      HttpHeaders.contentTypeHeader,
-      'application/xml; charset=utf-8',
-    );
-    request.add(utf8.encode(_propfindBody));
-    final response = await request.close().timeout(timeout);
-    final body = await response.transform(utf8.decoder).join();
-    if (response.statusCode != 207) {
-      throw _statusException(response.statusCode);
-    }
-
-    final entries = <BackupListingEntry>[];
-    final XmlDocument document;
     try {
-      document = XmlDocument.parse(body);
-    } on XmlException {
-      throw const BackupException(BackupErrorCode.unknown, 'WebDAV 响应无法解析');
-    }
-    for (final element in document.descendants.whereType<XmlElement>()) {
-      if (element.localName != 'response') {
-        continue;
-      }
-      final href = _localText(element, 'href');
-      if (href == null || !href.endsWith(backupFileSuffix)) {
-        continue;
-      }
-      final name = _decodeHrefName(href);
-      if (name == null || !_backupNamePattern.hasMatch(name)) {
-        continue;
-      }
-      final size = int.tryParse(_localText(element, 'getcontentlength') ?? '');
-      final modified = _parseHttpDate(_localText(element, 'getlastmodified'));
-      entries.add(
-        BackupListingEntry(
-          name: name,
-          size: size ?? 0,
-          modified: modified ?? DateTime.fromMillisecondsSinceEpoch(0),
-        ),
+      final request = await _http
+          .openUrl('PROPFIND', _backupDirUri)
+          .timeout(timeout);
+      _applyAuthAndDepth(request, depth: '1');
+      request.headers.set(
+        HttpHeaders.contentTypeHeader,
+        'application/xml; charset=utf-8',
       );
+      request.add(utf8.encode(_propfindBody));
+      final response = await request.close().timeout(timeout);
+      final body = await response
+          .transform(utf8.decoder)
+          .join()
+          .timeout(timeout);
+      if (response.statusCode != 207) {
+        throw _statusException(response.statusCode);
+      }
+
+      final entries = <BackupListingEntry>[];
+      final XmlDocument document;
+      try {
+        document = XmlDocument.parse(body);
+      } on XmlException {
+        throw const BackupException(BackupErrorCode.unknown, 'WebDAV 响应无法解析');
+      }
+      for (final element in document.descendants.whereType<XmlElement>()) {
+        if (element.localName != 'response') {
+          continue;
+        }
+        final href = _localText(element, 'href');
+        if (href == null || !href.endsWith(backupFileSuffix)) {
+          continue;
+        }
+        final name = _decodeHrefName(href);
+        if (name == null || !_backupNamePattern.hasMatch(name)) {
+          continue;
+        }
+        final size = int.tryParse(
+          _localText(element, 'getcontentlength') ?? '',
+        );
+        final modified = _parseHttpDate(_localText(element, 'getlastmodified'));
+        entries.add(
+          BackupListingEntry(
+            name: name,
+            size: size ?? 0,
+            modified: modified ?? DateTime.fromMillisecondsSinceEpoch(0),
+          ),
+        );
+      }
+      entries.sort((a, b) {
+        final timestampOrder = _sortTimestamp(b).compareTo(_sortTimestamp(a));
+        if (timestampOrder != 0) {
+          return timestampOrder;
+        }
+        final modifiedOrder = b.modified.compareTo(a.modified);
+        if (modifiedOrder != 0) {
+          return modifiedOrder;
+        }
+        return a.name.compareTo(b.name);
+      });
+      return entries;
+    } catch (error) {
+      throw _mapNetworkError(error);
     }
-    entries.sort((a, b) {
-      final timestampOrder = _sortTimestamp(b).compareTo(_sortTimestamp(a));
-      if (timestampOrder != 0) {
-        return timestampOrder;
-      }
-      final modifiedOrder = b.modified.compareTo(a.modified);
-      if (modifiedOrder != 0) {
-        return modifiedOrder;
-      }
-      return a.name.compareTo(b.name);
-    });
-    return entries;
   }
 
   DateTime _sortTimestamp(BackupListingEntry entry) =>
@@ -214,29 +244,35 @@ class WebdavClient {
     void Function(int sent, int total)? onProgress,
     bool Function()? isCancelled,
   }) async {
-    final total = await file.length();
-    final request = await _http.openUrl('PUT', _fileUri(remoteName));
-    _applyAuth(request);
-    request.headers.set(
-      HttpHeaders.contentTypeHeader,
-      'application/octet-stream',
-    );
-    request.contentLength = total;
+    try {
+      final total = await file.length();
+      final request = await _http
+          .openUrl('PUT', _fileUri(remoteName))
+          .timeout(timeout);
+      _applyAuth(request);
+      request.headers.set(
+        HttpHeaders.contentTypeHeader,
+        'application/octet-stream',
+      );
+      request.contentLength = total;
 
-    var sent = 0;
-    await for (final chunk in file.openRead()) {
-      if (isCancelled?.call() ?? false) {
-        request.abort();
-        throw const BackupException(BackupErrorCode.cancelled, '已取消');
+      var sent = 0;
+      await for (final chunk in file.openRead().timeout(transferIdleTimeout)) {
+        if (isCancelled?.call() ?? false) {
+          request.abort();
+          throw const BackupException(BackupErrorCode.cancelled, '已取消');
+        }
+        request.add(chunk);
+        sent += chunk.length;
+        onProgress?.call(sent, total);
       }
-      request.add(chunk);
-      sent += chunk.length;
-      onProgress?.call(sent, total);
-    }
-    final response = await request.close().timeout(timeout);
-    await response.drain<void>();
-    if (response.statusCode < 200 || response.statusCode >= 300) {
-      throw _statusException(response.statusCode);
+      final response = await request.close().timeout(transferIdleTimeout);
+      await response.drain<void>().timeout(transferIdleTimeout);
+      if (response.statusCode < 200 || response.statusCode >= 300) {
+        throw _statusException(response.statusCode);
+      }
+    } catch (error) {
+      throw _mapNetworkError(error);
     }
   }
 
@@ -247,28 +283,34 @@ class WebdavClient {
     void Function(int received, int total)? onProgress,
     bool Function()? isCancelled,
   }) async {
-    final request = await _http.openUrl('GET', _fileUri(remoteName));
-    _applyAuth(request);
-    final response = await request.close().timeout(timeout);
-    if (response.statusCode != 200) {
-      await response.drain<void>();
-      throw _statusException(response.statusCode);
-    }
-    final total = response.contentLength;
-    final sink = target.openWrite();
-    var received = 0;
     try {
-      await for (final chunk in response) {
-        if (isCancelled?.call() ?? false) {
-          throw const BackupException(BackupErrorCode.cancelled, '已取消');
-        }
-        sink.add(chunk);
-        received += chunk.length;
-        onProgress?.call(received, total);
+      final request = await _http
+          .openUrl('GET', _fileUri(remoteName))
+          .timeout(timeout);
+      _applyAuth(request);
+      final response = await request.close().timeout(timeout);
+      if (response.statusCode != 200) {
+        await response.drain<void>().timeout(timeout);
+        throw _statusException(response.statusCode);
       }
-      await sink.flush();
-    } finally {
-      await sink.close();
+      final total = response.contentLength;
+      final sink = target.openWrite();
+      var received = 0;
+      try {
+        await for (final chunk in response.timeout(transferIdleTimeout)) {
+          if (isCancelled?.call() ?? false) {
+            throw const BackupException(BackupErrorCode.cancelled, '已取消');
+          }
+          sink.add(chunk);
+          received += chunk.length;
+          onProgress?.call(received, total);
+        }
+        await sink.flush();
+      } finally {
+        await sink.close();
+      }
+    } catch (error) {
+      throw _mapNetworkError(error);
     }
   }
 
@@ -291,6 +333,21 @@ class WebdavClient {
       _ => BackupErrorCode.unknown,
     };
     return BackupException(code, 'WebDAV 请求失败（HTTP $status）');
+  }
+
+  /// 把底层网络 / 超时异常统一映射为 [BackupException]，供 UI 选择本地化文案。
+  /// 已分类的 [BackupException] 原样保留；其余异常原样传播，由服务层兜底。
+  BackupException _mapNetworkError(Object error) {
+    if (error is BackupException) {
+      return error;
+    }
+    if (error is TimeoutException) {
+      return const BackupException(BackupErrorCode.timeout, '连接超时');
+    }
+    if (error is SocketException || error is HttpException) {
+      return BackupException(BackupErrorCode.networkError, '网络错误：$error');
+    }
+    throw error;
   }
 
   /// 在 [element] 的子孙元素中按本地名查找首个匹配文本。

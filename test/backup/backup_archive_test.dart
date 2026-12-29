@@ -25,6 +25,7 @@ void main() {
   BackupMemeEntry meme({
     required String fileName,
     required String contentHash,
+    int byteSize = 4,
     List<String> tagNames = const [],
   }) {
     return BackupMemeEntry(
@@ -34,7 +35,7 @@ void main() {
       isAnimated: true,
       width: 1,
       height: 1,
-      byteSize: 4,
+      byteSize: byteSize,
       importedAt: 0,
       favoritedAt: null,
       tagNames: tagNames,
@@ -127,6 +128,27 @@ void main() {
     });
   });
 
+  /// 直接构造 ZIP：`manifest.json` + 指定原图字节，绕过 [BackupArchive.writeArchive]
+  /// 的源校验，用于测试 [BackupArchive.readAndExtract] 的复核分支。
+  Future<File> writeRawZip(
+    BackupManifest manifest,
+    Map<String, List<int>> memeContents,
+  ) async {
+    final zip = File(p.join(tempDir.path, 'raw.zip'));
+    final encoder = ZipFileEncoder();
+    encoder.create(zip.path);
+    encoder.addArchiveFile(
+      ArchiveFile.string('manifest.json', manifest.toJson()),
+    );
+    for (final entry in memeContents.entries) {
+      encoder.addArchiveFile(
+        ArchiveFile.bytes('memes/${entry.key}', entry.value),
+      );
+    }
+    await encoder.close();
+    return zip;
+  }
+
   group('BackupArchive 写读往返', () {
     test('解压出的原图与 manifest 哈希一致', () async {
       final memesDir = Directory(p.join(tempDir.path, 'memes'));
@@ -137,7 +159,11 @@ void main() {
       final hash = sha256OfBytes(bytes);
 
       final fixture = manifest(memes: [
-        meme(fileName: 'a1/b2/test.gif', contentHash: hash),
+        meme(
+          fileName: 'a1/b2/test.gif',
+          contentHash: hash,
+          byteSize: bytes.length,
+        ),
       ]);
       final zip = File(p.join(tempDir.path, 'backup.zip'));
       await BackupArchive.writeArchive(
@@ -162,15 +188,23 @@ void main() {
       );
     });
 
-    test('哈希不一致拒绝（不覆盖）', () async {
+    test('大于 64 KiB 的非周期数据往返后逐字节一致', () async {
       final memesDir = Directory(p.join(tempDir.path, 'memes'));
-      final file = File(p.join(memesDir.path, 'a1', 'b2', 'test.gif'));
+      final file = File(p.join(memesDir.path, 'a1', 'b2', 'big.png'));
       await file.parent.create(recursive: true);
-      final bytes = Uint8List.fromList([1, 2, 3, 4]);
+      // 非周期、跨多个 64 KiB 块的数据，确保逐字节一致不被周期重复掩盖。
+      final bytes = Uint8List.fromList(
+        List.generate(200 * 1024, (i) => ((i * 73) + (i >> 3)) & 0xff),
+      );
       await file.writeAsBytes(bytes);
+      final hash = sha256OfBytes(bytes);
 
       final fixture = manifest(memes: [
-        meme(fileName: 'a1/b2/test.gif', contentHash: 'deadbeef'),
+        meme(
+          fileName: 'a1/b2/big.png',
+          contentHash: hash,
+          byteSize: bytes.length,
+        ),
       ]);
       final zip = File(p.join(tempDir.path, 'backup.zip'));
       await BackupArchive.writeArchive(
@@ -178,6 +212,30 @@ void main() {
         manifest: fixture,
         memesDir: memesDir,
       );
+
+      final stage = Directory(p.join(tempDir.path, 'stage'));
+      await BackupArchive.readAndExtract(
+        archiveFile: zip,
+        stageDir: stage,
+        currentSchemaVersion: 2,
+      );
+
+      final extracted = File(p.join(stage.path, 'memes', 'a1/b2/big.png'));
+      final actual = await extracted.readAsBytes();
+      expect(actual, bytes);
+    });
+
+    test('哈希不一致拒绝（不覆盖）', () async {
+      final bytes = [1, 2, 3, 4];
+      // 手动构造一个 manifest 记录哈希与归档内原图字节不一致的 ZIP。
+      final fixture = manifest(memes: [
+        meme(
+          fileName: 'a1/b2/test.gif',
+          contentHash: 'deadbeef',
+          byteSize: bytes.length,
+        ),
+      ]);
+      final zip = await writeRawZip(fixture, {'a1/b2/test.gif': bytes});
 
       await expectLater(
         BackupArchive.readAndExtract(
@@ -193,6 +251,128 @@ void main() {
           ),
         ),
       );
+    });
+
+    test('大小不一致拒绝（invalidArchive）', () async {
+      final bytes = [1, 2, 3, 4];
+      final fixture = manifest(memes: [
+        meme(
+          fileName: 'a1/b2/test.gif',
+          contentHash: sha256OfBytes(bytes),
+          byteSize: 9999,
+        ),
+      ]);
+      final zip = await writeRawZip(fixture, {'a1/b2/test.gif': bytes});
+
+      await expectLater(
+        BackupArchive.readAndExtract(
+          archiveFile: zip,
+          stageDir: Directory(p.join(tempDir.path, 'stage')),
+          currentSchemaVersion: 2,
+        ),
+        throwsA(
+          isA<BackupException>().having(
+            (e) => e.code,
+            'code',
+            BackupErrorCode.invalidArchive,
+          ),
+        ),
+      );
+    });
+  });
+
+  group('BackupArchive 坏源不得生成新备份', () {
+    test('原图缺失抛 missingSourceFile 且不产出 ZIP', () async {
+      final memesDir = Directory(p.join(tempDir.path, 'memes'));
+      await memesDir.create(recursive: true);
+      final fixture = manifest(memes: [
+        meme(
+          fileName: 'a1/b2/missing.gif',
+          contentHash: 'deadbeef',
+          byteSize: 4,
+        ),
+      ]);
+      final zip = File(p.join(tempDir.path, 'backup.zip'));
+
+      await expectLater(
+        BackupArchive.writeArchive(
+          target: zip,
+          manifest: fixture,
+          memesDir: memesDir,
+        ),
+        throwsA(
+          isA<BackupException>().having(
+            (e) => e.code,
+            'code',
+            BackupErrorCode.missingSourceFile,
+          ),
+        ),
+      );
+      expect(await zip.exists(), isFalse);
+    });
+
+    test('原图大小不符抛 sourceFileCorrupted 且不产出 ZIP', () async {
+      final memesDir = Directory(p.join(tempDir.path, 'memes'));
+      final file = File(p.join(memesDir.path, 'a1', 'b2', 'test.gif'));
+      await file.parent.create(recursive: true);
+      final bytes = [1, 2, 3, 4];
+      await file.writeAsBytes(bytes);
+      final fixture = manifest(memes: [
+        meme(
+          fileName: 'a1/b2/test.gif',
+          contentHash: sha256OfBytes(bytes),
+          byteSize: 100,
+        ),
+      ]);
+      final zip = File(p.join(tempDir.path, 'backup.zip'));
+
+      await expectLater(
+        BackupArchive.writeArchive(
+          target: zip,
+          manifest: fixture,
+          memesDir: memesDir,
+        ),
+        throwsA(
+          isA<BackupException>().having(
+            (e) => e.code,
+            'code',
+            BackupErrorCode.sourceFileCorrupted,
+          ),
+        ),
+      );
+      expect(await zip.exists(), isFalse);
+    });
+
+    test('原图哈希不符抛 sourceFileCorrupted 且不产出 ZIP', () async {
+      final memesDir = Directory(p.join(tempDir.path, 'memes'));
+      final file = File(p.join(memesDir.path, 'a1', 'b2', 'test.gif'));
+      await file.parent.create(recursive: true);
+      final bytes = [1, 2, 3, 4];
+      await file.writeAsBytes(bytes);
+      final fixture = manifest(memes: [
+        meme(
+          fileName: 'a1/b2/test.gif',
+          contentHash: 'deadbeef',
+          byteSize: bytes.length,
+        ),
+      ]);
+      final zip = File(p.join(tempDir.path, 'backup.zip'));
+
+      await expectLater(
+        BackupArchive.writeArchive(
+          target: zip,
+          manifest: fixture,
+          memesDir: memesDir,
+        ),
+        throwsA(
+          isA<BackupException>().having(
+            (e) => e.code,
+            'code',
+            BackupErrorCode.sourceFileCorrupted,
+          ),
+        ),
+      );
+      expect(await zip.exists(), isFalse);
     });
   });
 }

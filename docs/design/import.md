@@ -313,7 +313,7 @@ lib/
 | ---- | ---- |
 | `ThumbnailQueue.enqueue(meme)` | 幂等入队；同一 `meme` 不重复排队 |
 | `ThumbnailQueue.drain()` | 处理队列直到清空（单并发，可等待） |
-| `ThumbnailQueue.backfillMissing()` | 首帧后异步补跑 `thumb_name IS NULL`，不阻塞启动 |
+| `ThumbnailQueue.backfillMissing()` | 首帧后异步补跑 `thumb_name IS NULL`，不阻塞启动；以 `id ASC` 游标分批读取（默认每批 50）并逐批入队 / drain，生成失败也推进游标，确保超过一批的记录全部补跑、不遗漏 |
 | drift 流（`watchCount` / `watchPage`） | 库页计数与首屏网格直接 watch，入库后自动刷新（D-I16 修订 D-I14） |
 
 ## 7. 关键流程

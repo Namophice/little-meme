@@ -499,6 +499,10 @@
   "backupRestoreBackingUp": "正在自动备份当前库…",
   "backupRestoreRestoring": "正在恢复…",
   "backupRestoreSuccess": "恢复成功，缩略图将在后台重建",
+  "backupRestoreSuccessSkipped": "恢复成功（已跳过自动备份），缩略图将在后台重建",
+  "backupRestoreCorruptedTitle": "无法备份当前库",
+  "backupRestoreCorruptedBody": "当前库存在损坏的原图，无法创建有效备份。继续将跳过自动备份，并完全替换本地库。此操作不可撤销。",
+  "backupRestoreCorruptedAction": "跳过备份并恢复",
   "backupRestoreFailed": "恢复失败",
   "backupErrInvalidConfig": "请先完成 WebDAV 配置",
   "backupErrInvalidAddress": "WebDAV 地址非法",
@@ -516,6 +520,7 @@
   "backupErrDuplicate": "备份文件记录重复",
   "backupErrHashMismatch": "备份文件校验失败",
   "backupErrMissingFile": "原图缺失",
+  "backupErrSourceFileCorrupted": "本地原图已损坏，无法备份",
   "backupErrWriteFailed": "写入失败",
   "backupErrCancelled": "已取消",
   "backupErrUnknown": "操作失败，请重试"

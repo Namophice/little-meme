@@ -291,10 +291,12 @@
 - `manifest.json`：`format`（`littlememe-backup`）、`formatVersion`（1）、`schemaVersion`（= `AppDatabase.schemaVersion`）、`appVersion`、`createdAt`、标签列表（`name` / `color` / `createdAt`）、表情列表（`fileName` / `contentHash` / `format` / `isAnimated` / `width` / `height` / `byteSize` / `importedAt` / `favoritedAt` / `tagNames`）。
 - 原图以 ZIP Store（不压缩）写入，`manifest.json` 使用默认 deflate。
 - 恢复前校验：ZIP CRC、manifest 合法性、`formatVersion` 受支持、`schemaVersion ≤ 当前`、路径安全（拒绝绝对路径与 `..`）、记录唯一性、逐张原图 SHA-256 与 `contentHash` 一致；任一项失败不覆盖本地。
+- **落盘复核**：解压写入暂存文件后，重新读盘按磁盘实际内容比对 `byteSize` 与 `contentHash`（仅靠流式哈希不足以发现落盘损坏）；大小不符归为 `invalidArchive`，哈希不符归为 `hashMismatch`。
+- **备份侧坏源阻断**：打包每张原图前以磁盘实际内容校验大小与 SHA-256，并在打包后再次校验文件未在期间被修改；缺失继续返回 `missingSourceFile`，内容不符返回 `sourceFileCorrupted`，均不生成新备份、不上传远端。
 
 ### 9.3 恢复顺序（原子性）
 
-① 下载 → ② 校验解压 → ③ 自动备份当前库（失败中止，Q-SYNC-14）→ ④ 复制新原图 → ⑤ 单事务替换数据库（回滚保旧库）→ ⑥ 删除旧库引用文件并清空缩略图 → ⑦ 异步入队重建缩略图。
+① 下载 → ② 校验解压（含落盘复核）→ ③ 自动备份当前库（失败中止；仅当失败为本地原图损坏 `sourceFileCorrupted` 且用户二次确认跳过时才继续）→ ④ 复制新原图（先写同目录临时文件、复核后替换，覆盖前保留旧文件副本）→ ⑤ 单事务替换数据库（回滚保旧库；替换前/复制中/数据库失败时按清单恢复旧原图、删除新增文件）→ ⑥ 删除旧库引用文件、清理旧文件副本并清空缩略图 → ⑦ 异步入队重建缩略图。
 
 ### 9.4 关键决策落地
 
@@ -307,10 +309,13 @@
 ### 9.5 验收状态
 
 - `flutter analyze`：✅ 通过（No issues found）。
-- `flutter test`：✅ 全量 408 测试通过（含新增 `test/backup/` 22 项：模型序列化与校验、归档写读往返与非法版本 / 路径穿越 / 重复项 / 哈希不一致、WebDAV 客户端（内存假服务器 PROPFIND / MKCOL / PUT / GET 与 401 / 507）、备份 / 恢复集成（连续两次备份不同名、恢复后库与快照一致且设置不变）。
+- `flutter test`：✅ 全量通过（含新增 `test/backup/`：模型序列化与校验、归档写读往返与非法版本 / 路径穿越 / 重复项 / 哈希不一致、WebDAV 客户端（内存假服务器 PROPFIND / MKCOL / PUT / GET 与 401 / 507）、备份 / 恢复集成（连续两次备份不同名、恢复后库与快照一致且设置不变））。
 - **Issue #29 增量验收（2026-12-29）**：`flutter analyze` 通过；`test/backup/` 27 项通过，全量 413 项测试通过；新增 / 扩展断言覆盖纯时间命名、同秒序号、`-restore` 标识、新旧格式混排与无关文件过滤、列表字号及 44 dp 行高。真实 WebDAV 的 AC-BL-01–03 手工目检未执行。
+- **Issue #30 回归验证（2026-12-29）**：定向测试全部通过，覆盖大于 64 KiB 非周期数据逐字节往返、坏源拒绝、流式解压竞态回归、自动备份失败中止、跳过自动备份修复坏原图、数据库失败回滚、缩略图超 50 条游标补跑、剪贴板原字节副本。
 
 ## 10. 变更记录
+
+- 2026-12-29：修复 Issue #30（备份恢复坏图与缩略图漏建）。修复 `_streamExtract` 复用 64 KiB 缓冲区的异步写入竞态（每块先复制独立 `Uint8List` 再交给累加器与 sink）；解压后按磁盘实际内容复核 `byteSize` / `contentHash`，备份侧以实际内容阻断坏源；恢复原图先写同目录临时文件、复核后替换、失败回滚；新增 `sourceFileCorrupted` 错误码与「本地原图损坏时经二次确认跳过自动备份」的受控恢复路径；`pendingThumbs` 改用 `id ASC` 游标分批补跑，修复超过 50 条时缩略图漏建。详见 §9.2 / §9.3。
 
 - 2026-12-29：实施完成（分支 `20-feature`）。新增 `lib/features/backup/` 全套模块、设置页「备份与恢复」分区、`archive` / `flutter_secure_storage` / `xml` 依赖；`flutter analyze` 通过，`flutter test` 全量 408 测试通过（含新增 `test/backup/` 22 项）；§8 待数据建模项已由归档格式与恢复顺序落地。
 - 2026-12-29：Issue #29 增量实施（分支 `29-feature`）——FR-SYNC-04 更新为新旧格式识别与紧凑列表展示；D-SYNC-05 注记恢复前自动备份的 `-restore` 文件名；§9.4 命名规则更新为纯时间格式并保留旧格式兼容。自动化验证通过，真实 WebDAV 手工目检待执行，详见 `backup-list.md`。
