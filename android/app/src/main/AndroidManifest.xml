@@ -1,13 +1,23 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- WebDAV 云同步（cloud-sync S-SYNC-01）：访问用户自填的 WebDAV 地址需要网络权限。
+         release 构建不会合并 src/debug / src/profile 清单，因此这里必须显式声明。
+         缺失 INTERNET 时，socket 创建会被内核直接拒绝（SocketException: Permission denied），
+         导致测试连接 / 备份 / 恢复全部失败。ACCESS_NETWORK_STATE 用于网络状态判断与诊断。 -->
+    <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
     <!-- 常驻通知栏（FR-UX24 / FR-UX25 / D-UX22 / D-UX29）：Android 13+ 通知权限 +
          前台服务类型声明：API 34+ 统一 specialUse（longRunning 不存在，D-UX29）。 -->
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_SPECIAL_USE" />
+    <!-- 允许明文 HTTP 流量：WebDAV 地址由用户自行填写（如局域网 NAS 的 http://），
+         无法预先列出域名白名单。Android 9+ 默认禁止明文流量，不开启会导致
+         使用 http:// 地址的 WebDAV 连接被直接拒绝。 -->
     <application
         android:label="Little Meme"
         android:name="${applicationName}"
-        android:icon="@mipmap/ic_launcher">
+        android:icon="@mipmap/ic_launcher"
+        android:usesCleartextTraffic="true">
         <activity
             android:name=".MainActivity"
             android:exported="true"
