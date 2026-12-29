@@ -110,7 +110,6 @@
   "importCancel": "取消导入",
   "importCancelConfirmTitle": "取消导入？",
   "importCancelConfirmBody": "已导入的文件会保留，剩余文件将不再导入。",
-  "importBackground": "后台继续",
   "importToastImported": "已导入 {count} 张",
   "@importToastImported": {
     "placeholders": {
@@ -523,5 +522,37 @@
   "backupErrSourceFileCorrupted": "本地原图已损坏，无法备份",
   "backupErrWriteFailed": "写入失败",
   "backupErrCancelled": "已取消",
-  "backupErrUnknown": "操作失败，请重试"
+  "backupErrUnknown": "操作失败，请重试",
+  "progressLockedHint": "任务进行中，完成后可通过按钮关闭",
+  "importScanCount": "已扫描 {count} 个文件",
+  "@importScanCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "importScanCancelConfirmTitle": "取消扫描？",
+  "importScanCancelConfirmBody": "确定要取消扫描吗？",
+  "importScanCanceledTitle": "已取消扫描",
+  "importScanCanceledBody": "未导入任何文件。",
+  "importResultTitle": "导入完成",
+  "backupCancelConfirmTitle": "取消备份？",
+  "backupCancelConfirmBody": "确定要取消备份吗？",
+  "backupCanceled": "已取消备份",
+  "backupTesting": "正在测试连接…",
+  "restoreCancelConfirmTitle": "取消恢复？",
+  "restoreCancelConfirmBody": "确定要取消恢复吗？",
+  "restoreCanceled": "已取消恢复，本地表情库未改变",
+  "restoreCannotCancelHint": "正在写入本地库，不可取消",
+  "settingsMemeDirectoryMigrateCancelConfirmTitle": "取消迁移？",
+  "settingsMemeDirectoryMigrateCancelConfirmBody": "确定要取消迁移吗？已复制的临时文件将被清理，原目录保持不变。",
+  "importScanCancelConfirmContinue": "继续扫描",
+  "importScanCancelConfirmAction": "取消扫描",
+  "backupCancelConfirmContinue": "继续备份",
+  "backupCancelConfirmAction": "取消备份",
+  "restoreCancelConfirmContinue": "继续恢复",
+  "restoreCancelConfirmAction": "取消恢复",
+  "settingsMemeDirectoryMigrateCancelConfirmContinue": "继续迁移",
+  "settingsMemeDirectoryMigrateCancelConfirmAction": "取消迁移"
 }

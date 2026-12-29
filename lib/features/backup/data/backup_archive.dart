@@ -28,6 +28,7 @@ class BackupArchive {
     required BackupManifest manifest,
     required Directory memesDir,
     void Function(int written, int total)? onProgress,
+    bool Function()? isCancelled,
   }) async {
     final totalBytes = manifest.memes.fold<int>(
       0,
@@ -42,6 +43,9 @@ class BackupArchive {
         ArchiveFile.string(manifestName, manifest.toJson()),
       );
       for (final meme in manifest.memes) {
+        if (isCancelled?.call() ?? false) {
+          throw const BackupException(BackupErrorCode.cancelled, '已取消');
+        }
         final file = File(p.join(memesDir.path, meme.fileName));
         if (!await file.exists()) {
           throw BackupException(

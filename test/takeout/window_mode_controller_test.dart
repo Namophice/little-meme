@@ -1,5 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:little_meme/features/common/progress_lock.dart';
 import 'package:little_meme/features/settings/application/settings_controller.dart';
 import 'package:little_meme/features/takeout/application/window_mode_controller.dart';
 import 'package:little_meme/platform/window_mode_service.dart';
@@ -166,6 +167,44 @@ void main() {
             .getString('settings.window_bounds'),
         isNotNull,
       );
+    });
+  });
+
+  group('进度锁定拦截（D-PDG-01）', () {
+    test('锁定期间关窗不放行且不驻留托盘', () async {
+      final container = await createContainer();
+      final controller = container.read(windowModeControllerProvider.notifier);
+      container.read(progressLockProvider.notifier).acquire('import');
+
+      expect(await controller.handleCloseRequest(), isFalse);
+      expect(windowMode.log, isNot(contains('hideToTray')));
+      expect(
+        container.read(windowModeControllerProvider).mode,
+        WindowMode.normal,
+      );
+    });
+
+    test('锁定期间托盘退出被拦截', () async {
+      final container = await createContainer();
+      final controller = container.read(windowModeControllerProvider.notifier);
+      container.read(progressLockProvider.notifier).acquire('import');
+
+      await controller.quit();
+      expect(hotkey.log, isEmpty); // 未注销热键
+      expect(tray.disposed, isFalse); // 未销毁托盘
+      expect(windowMode.log, isNot(contains('quit')));
+    });
+
+    test('解锁后关窗恢复驻留托盘', () async {
+      final container = await createContainer();
+      final controller = container.read(windowModeControllerProvider.notifier);
+      final lock = container.read(progressLockProvider.notifier);
+      lock.acquire('import');
+      lock.release('import');
+      await Future<void>.delayed(Duration.zero);
+
+      expect(await controller.handleCloseRequest(), isFalse);
+      expect(windowMode.log, contains('hideToTray'));
     });
   });
 }

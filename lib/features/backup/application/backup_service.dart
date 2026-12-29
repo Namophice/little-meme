@@ -75,6 +75,7 @@ class BackupService {
         memesDir: paths.memes,
         onProgress: (written, total) =>
             onProgress?.call(BackupStage.packaging, written, total),
+        isCancelled: isCancelled,
       );
 
       final client = WebdavClient(config);

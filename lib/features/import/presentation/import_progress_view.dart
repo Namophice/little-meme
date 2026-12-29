@@ -4,18 +4,19 @@ import 'package:prism_ui/prism_ui.dart';
 import '../../../../app/l10n/generated/app_localizations.dart';
 import '../domain/import_models.dart';
 
-/// 导入进度视图（纯状态注入；关闭 = 最小化，不取消，D-P03）。
+/// 导入进度视图（纯状态注入）。
+///
+/// 进度进行中仅「取消导入」可用（须二次确认）；不再提供「后台继续 / 最小化」
+/// （D-PDG-01 推翻「关闭 = 最小化」既有约定）。
 class ImportProgressView extends StatelessWidget {
   const ImportProgressView({
     super.key,
     required this.progress,
     required this.onCancel,
-    required this.onMinimize,
   });
 
   final ImportProgress? progress;
   final VoidCallback onCancel;
-  final VoidCallback onMinimize;
 
   /// 取消前需要二次确认（设计 §7.4）。
   Future<void> _confirmCancel(BuildContext context) async {
@@ -77,15 +78,15 @@ class ImportProgressView extends StatelessWidget {
               overflow: TextOverflow.ellipsis,
             ),
           ],
+          const SizedBox(height: 8),
+          Text(
+            l10n.progressLockedHint,
+            style: AppTextStyle.footnote.of(context),
+          ),
           const SizedBox(height: 24),
           Row(
             mainAxisAlignment: MainAxisAlignment.end,
             children: [
-              TextButton(
-                onPressed: onMinimize,
-                child: Text(l10n.importBackground),
-              ),
-              const SizedBox(width: 12),
               OutlinedButton(
                 onPressed: () => _confirmCancel(context),
                 child: Text(l10n.importCancel),

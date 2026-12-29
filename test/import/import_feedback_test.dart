@@ -3,9 +3,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:little_meme/app/l10n/generated/app_localizations.dart';
 import 'package:little_meme/features/import/domain/import_models.dart';
 import 'package:little_meme/features/import/presentation/import_wizard.dart';
-import 'package:prism_ui/prism_ui.dart' show BannerLevel;
 
-/// 导入结果 Toast 文案与级别（D-UX13 / AC-UX14 / AC-UX15）。
+/// 导入终态结果态展示文案（D-PDG-03：结果原地展示，不再发 Toast）。
 void main() {
   final l10n = lookupAppLocalizations(const Locale('zh'));
 
@@ -28,61 +27,53 @@ void main() {
     code: ImportFailureCode.unknown,
   );
 
-  test('全部成功 → 成功级别「已导入 N 张」', () {
-    final toast = importResultToast(l10n, result(succeeded: 12));
-    expect(toast?.text, '已导入 12 张');
-    expect(toast?.level, BannerLevel.success);
+  test('全部成功 → 「已导入 N 张」', () {
+    expect(importResultText(l10n, result(succeeded: 12)), '已导入 12 张');
   });
 
-  test('成功 + 跳过 → 信息级别带重复计数', () {
-    final toast = importResultToast(l10n, result(succeeded: 12, skipped: 3));
-    expect(toast?.text, '已导入 12 张，跳过 3 张重复');
-    expect(toast?.level, BannerLevel.info);
-  });
-
-  test('成功 + 失败 → 警告级别带失败计数', () {
-    final toast = importResultToast(
-      l10n,
-      result(succeeded: 10, failures: [failure('a.png')]),
+  test('成功 + 跳过 → 带重复计数', () {
+    expect(
+      importResultText(l10n, result(succeeded: 12, skipped: 3)),
+      '已导入 12 张，跳过 3 张重复',
     );
-    expect(toast?.text, '已导入 10 张，1 张未能导入');
-    expect(toast?.level, BannerLevel.warning);
   });
 
-  test('成功 + 跳过 + 失败 → 警告级别三项计数', () {
-    final toast = importResultToast(
-      l10n,
-      result(succeeded: 10, skipped: 2, failures: [failure('a.png')]),
+  test('成功 + 失败 → 带失败计数', () {
+    expect(
+      importResultText(l10n, result(succeeded: 10, failures: [failure('a.png')])),
+      '已导入 10 张，1 张未能导入',
     );
-    expect(toast?.text, '已导入 10 张，跳过 2 张，1 张失败');
-    expect(toast?.level, BannerLevel.warning);
   });
 
-  test('全部跳过 → 信息级别「这些表情已经在库里」', () {
-    final toast = importResultToast(l10n, result(skipped: 5));
-    expect(toast?.text, '这些表情已经在库里');
-    expect(toast?.level, BannerLevel.info);
-  });
-
-  test('全部失败 / 中止 → 错误级别', () {
-    final toast = importResultToast(
-      l10n,
-      result(failures: [failure('a.png'), failure('b.png')]),
+  test('成功 + 跳过 + 失败 → 三项计数', () {
+    expect(
+      importResultText(
+        l10n,
+        result(succeeded: 10, skipped: 2, failures: [failure('a.png')]),
+      ),
+      '已导入 10 张，跳过 2 张，1 张失败',
     );
-    expect(toast?.text, '导入失败：2 张未能导入');
-    expect(toast?.level, BannerLevel.error);
   });
 
-  test('取消 → 信息级别保留文案', () {
-    final toast = importResultToast(
-      l10n,
-      result(status: ImportStatus.canceled, succeeded: 3),
+  test('全部跳过 → 「这些表情已经在库里」', () {
+    expect(importResultText(l10n, result(skipped: 5)), '这些表情已经在库里');
+  });
+
+  test('全部失败 / 中止 → 失败计数', () {
+    expect(
+      importResultText(l10n, result(failures: [failure('a.png'), failure('b.png')])),
+      '导入失败：2 张未能导入',
     );
-    expect(toast?.text, '已取消导入（已导入部分保留）');
-    expect(toast?.level, BannerLevel.info);
+  });
+
+  test('取消 → 保留已导入部分文案', () {
+    expect(
+      importResultText(l10n, result(status: ImportStatus.canceled, succeeded: 3)),
+      '已取消导入（已导入部分保留）',
+    );
   });
 
   test('null 结果 → null（无可提示内容）', () {
-    expect(importResultToast(l10n, null), isNull);
+    expect(importResultText(l10n, null), isNull);
   });
 }

@@ -166,9 +166,6 @@ class AppLocalizationsEn extends AppLocalizations {
       'Imported files are kept; remaining files will not be imported.';
 
   @override
-  String get importBackground => 'Continue in background';
-
-  @override
   String importToastImported(int count) {
     return 'Imported $count';
   }
@@ -1065,4 +1062,88 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get backupErrUnknown => 'Operation failed, please retry';
+
+  @override
+  String get progressLockedHint =>
+      'Task in progress. You can close this once it finishes.';
+
+  @override
+  String importScanCount(int count) {
+    return 'Scanned $count files';
+  }
+
+  @override
+  String get importScanCancelConfirmTitle => 'Cancel scan?';
+
+  @override
+  String get importScanCancelConfirmBody =>
+      'Cancel the scan? Nothing has been imported yet.';
+
+  @override
+  String get importScanCanceledTitle => 'Scan canceled';
+
+  @override
+  String get importScanCanceledBody => 'No files were imported.';
+
+  @override
+  String get importResultTitle => 'Import complete';
+
+  @override
+  String get backupCancelConfirmTitle => 'Cancel backup?';
+
+  @override
+  String get backupCancelConfirmBody => 'Cancel the backup?';
+
+  @override
+  String get backupCanceled => 'Backup canceled';
+
+  @override
+  String get backupTesting => 'Testing connection…';
+
+  @override
+  String get restoreCancelConfirmTitle => 'Cancel restore?';
+
+  @override
+  String get restoreCancelConfirmBody => 'Cancel the restore?';
+
+  @override
+  String get restoreCanceled => 'Restore canceled. Your library is unchanged.';
+
+  @override
+  String get restoreCannotCancelHint =>
+      'Writing to the local library, cannot cancel';
+
+  @override
+  String get settingsMemeDirectoryMigrateCancelConfirmTitle =>
+      'Cancel migration?';
+
+  @override
+  String get settingsMemeDirectoryMigrateCancelConfirmBody =>
+      'Cancel the migration? Copied temporary files will be cleaned up and the original directory stays unchanged.';
+
+  @override
+  String get importScanCancelConfirmContinue => 'Continue scan';
+
+  @override
+  String get importScanCancelConfirmAction => 'Cancel scan';
+
+  @override
+  String get backupCancelConfirmContinue => 'Continue backup';
+
+  @override
+  String get backupCancelConfirmAction => 'Cancel backup';
+
+  @override
+  String get restoreCancelConfirmContinue => 'Continue restore';
+
+  @override
+  String get restoreCancelConfirmAction => 'Cancel restore';
+
+  @override
+  String get settingsMemeDirectoryMigrateCancelConfirmContinue =>
+      'Continue migration';
+
+  @override
+  String get settingsMemeDirectoryMigrateCancelConfirmAction =>
+      'Cancel migration';
 }

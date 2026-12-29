@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/foundation.dart' show immutable;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -24,6 +26,7 @@ class ImportState {
     this.source,
     this.options = const ImportOptions(),
     this.scan,
+    this.scanProgress,
     this.progress,
     this.result,
     this.scanError,
@@ -34,6 +37,7 @@ class ImportState {
       source = null,
       options = const ImportOptions(),
       scan = null,
+      scanProgress = null,
       progress = null,
       result = null,
       scanError = null;
@@ -42,6 +46,10 @@ class ImportState {
   final ImportSource? source;
   final ImportOptions options;
   final ImportScanResult? scan;
+
+  /// 扫描进度（条目数，UI 实时展示已扫描数量）。
+  final ScanProgress? scanProgress;
+
   final ImportProgress? progress;
   final ImportResult? result;
 
@@ -53,6 +61,7 @@ class ImportState {
     Object? source = _unset,
     ImportOptions? options,
     Object? scan = _unset,
+    Object? scanProgress = _unset,
     Object? progress = _unset,
     Object? result = _unset,
     Object? scanError = _unset,
@@ -62,6 +71,9 @@ class ImportState {
       source: identical(source, _unset) ? this.source : source as ImportSource?,
       options: options ?? this.options,
       scan: identical(scan, _unset) ? this.scan : scan as ImportScanResult?,
+      scanProgress: identical(scanProgress, _unset)
+          ? this.scanProgress
+          : scanProgress as ScanProgress?,
       progress: identical(progress, _unset)
           ? this.progress
           : progress as ImportProgress?,
@@ -111,6 +123,36 @@ class ImportController extends Notifier<ImportState> {
       return false;
     }
     await _scan(ImportSource.files(paths));
+    return true;
+  }
+
+  /// 选择文件并立即进入扫描态（首次即开扫描弹窗，D-PDG-04）。
+  /// 返回是否选中了非空来源；选定后同步置为 [ImportPhase.scanning] 并异步
+  /// 启动扫描（不等待扫描结束），使 UI 立即弹出「正在扫描…」模态弹框。
+  Future<bool> pickFilesAndStartScan() async {
+    if (isBusy) {
+      return false;
+    }
+    final picker = ref.read(filePickerServiceProvider);
+    final paths = await picker.pickFiles();
+    if (paths.isEmpty) {
+      return false;
+    }
+    unawaited(_scan(ImportSource.files(paths)));
+    return true;
+  }
+
+  /// 选择目录并立即进入扫描态（首次即开扫描弹窗，D-PDG-04）。
+  Future<bool> pickFolderAndStartScan() async {
+    if (isBusy) {
+      return false;
+    }
+    final picker = ref.read(filePickerServiceProvider);
+    final path = await picker.pickDirectory();
+    if (path == null) {
+      return false;
+    }
+    unawaited(_scan(ImportSource.directory(path)));
     return true;
   }
 
@@ -183,6 +225,9 @@ class ImportController extends Notifier<ImportState> {
     state = state.copyWith(
       phase: ImportPhase.scanning,
       source: source,
+      scan: null,
+      scanProgress: null,
+      result: null,
       scanError: null,
     );
     try {
@@ -190,22 +235,26 @@ class ImportController extends Notifier<ImportState> {
         source,
         state.options,
         cancel,
+        onProgress: (progress) =>
+            state = state.copyWith(scanProgress: progress),
       );
       if (cancel.isCanceled) {
-        state = const ImportState.idle();
+        state = ImportState(phase: ImportPhase.scanCanceled, source: source);
         return;
       }
       state = state.copyWith(
         phase: ImportPhase.confirming,
         scan: scanResult,
+        scanProgress: null,
       );
     } on ImportCanceledException {
-      state = const ImportState.idle();
+      state = ImportState(phase: ImportPhase.scanCanceled, source: source);
     } catch (error, stackTrace) {
       AppLogger.error('扫描失败: $source', error, stackTrace);
       state = state.copyWith(
         phase: ImportPhase.idle,
         scanError: '扫描失败：$error',
+        scanProgress: null,
       );
     }
   }

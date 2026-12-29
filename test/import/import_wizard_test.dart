@@ -108,8 +108,8 @@ BuildContext _viewContext(WidgetTester tester) =>
     tester.element(find.byType(PrismScaffold).first);
 
 void main() {
-  testWidgets('确认页展示扫描结果，点开始自动关闭向导（D-UX13）', (tester) async {
-    await pumpWithState(
+  testWidgets('确认页展示扫描结果，点开始进入结果态，点关闭返回 done（D-PDG-03）', (tester) async {
+    final fake = await pumpWithState(
       tester,
       const ImportState(
         phase: ImportPhase.confirming,
@@ -128,8 +128,17 @@ void main() {
 
     await tester.tap(find.text('开始导入'));
     await tester.pumpAndSettle();
-    // 导入结束不再渲染结果页，弹层自动关闭并返回 done。
+
+    // 导入结束不自动关闭：原地转入结果态，展示结果与可用「关闭」按钮。
+    expect(captured, isNull);
+    expect(find.byType(ImportWizardView), findsOneWidget);
+    expect(find.text('已导入 1 张，跳过 1 张重复'), findsOneWidget);
+
+    await tester.tap(find.text('关闭'));
+    await tester.pumpAndSettle();
+
     expect(captured, ImportWizardResult.done);
+    expect(fake.dismissCalled, isTrue);
     expect(find.byType(ImportWizardView), findsNothing);
   });
 
@@ -171,7 +180,7 @@ void main() {
     expect(fake.chooseFolderCalled, isFalse);
   });
 
-  testWidgets('导入中显示进度；取消需确认；后台继续最小化', (tester) async {
+  testWidgets('导入中显示进度；取消需二次确认；无「后台继续」按钮（D-PDG-01）', (tester) async {
     const state = ImportState(
       phase: ImportPhase.importing,
       progress: ImportProgress(
@@ -189,6 +198,8 @@ void main() {
 
     expect(find.byType(ImportProgressView), findsOneWidget);
     expect(find.text('2 / 10'), findsOneWidget);
+    // 「后台继续 / 最小化」已移除（D-PDG-01）。
+    expect(find.text('后台继续'), findsNothing);
 
     // 取消需二次确认：确认框出现，未确认不取消。
     await tester.tap(find.widgetWithText(OutlinedButton, '取消导入'));
@@ -201,37 +212,74 @@ void main() {
     expect(fake.cancelCalled, isTrue);
   });
 
-  testWidgets('后台继续关闭弹层但不取消任务', (tester) async {
-    const state = ImportState(
-      phase: ImportPhase.importing,
-      progress: ImportProgress(
-        processed: 2,
-        total: 10,
-        succeeded: 1,
-        skipped: 1,
-        failed: 0,
+  testWidgets('扫描中展示计数与取消按钮（须二次确认）', (tester) async {
+    final fake = await pumpWithState(
+      tester,
+      const ImportState(
+        phase: ImportPhase.scanning,
+        source: DirectoryImportSource('/pics'),
+        scanProgress: ScanProgress(scannedCount: 42),
       ),
     );
-    final fake = await pumpWithState(tester, state);
+    // 扫描视图含不确定进度条持续动画，用显式 pump 代替 pumpAndSettle。
     showImportWizard(_viewContext(tester));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 400));
+
+    expect(find.text('已扫描 42 个文件'), findsOneWidget);
+    expect(find.widgetWithText(OutlinedButton, '取消'), findsOneWidget);
+
+    await tester.tap(find.widgetWithText(OutlinedButton, '取消'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 400));
+    expect(find.text('取消扫描？'), findsOneWidget);
+    expect(fake.cancelCalled, isFalse);
+
+    await tester.tap(find.widgetWithText(FilledButton, '取消扫描'));
+    await tester.pump();
+    expect(fake.cancelCalled, isTrue);
+  });
+
+  testWidgets('扫描取消原地展示结果态，点关闭返回 closed', (tester) async {
+    final fake = await pumpWithState(
+      tester,
+      const ImportState(
+        phase: ImportPhase.scanCanceled,
+        source: DirectoryImportSource('/pics'),
+      ),
+    );
+    ImportWizardResult? captured;
+    showImportWizard(_viewContext(tester)).then((result) => captured = result);
     await tester.pumpAndSettle();
 
-    await tester.tap(find.text('后台继续'));
+    expect(find.text('未导入任何文件。'), findsOneWidget);
+
+    await tester.tap(find.text('关闭'));
     await tester.pumpAndSettle();
-    expect(find.byType(ImportProgressView), findsNothing);
-    expect(fake.cancelCalled, isFalse);
+
+    expect(captured, ImportWizardResult.closed);
+    expect(fake.dismissCalled, isTrue);
   });
 
   testWidgets('扫描失败展示错误与关闭按钮', (tester) async {
-    const state = ImportState(phase: ImportPhase.idle, scanError: '扫描失败：目录不存在');
-    await pumpWithState(tester, state);
-    showImportWizard(_viewContext(tester));
+    final fake = await pumpWithState(
+      tester,
+      const ImportState(
+        phase: ImportPhase.idle,
+        scanError: '扫描失败：目录不存在',
+      ),
+    );
+    ImportWizardResult? captured;
+    showImportWizard(_viewContext(tester)).then((result) => captured = result);
     await tester.pumpAndSettle();
 
     expect(find.text('扫描失败'), findsOneWidget);
     expect(find.textContaining('目录不存在'), findsOneWidget);
     await tester.tap(find.text('关闭'));
     await tester.pumpAndSettle();
+
+    expect(captured, ImportWizardResult.closed);
+    expect(fake.dismissCalled, isTrue);
   });
 
   testWidgets('Android 确认弹框为贴底悬浮卡片且无拖拽指示条（AC-UX44 / AC-UX45）', (tester) async {

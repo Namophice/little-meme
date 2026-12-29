@@ -365,12 +365,6 @@ abstract class AppLocalizations {
   /// **'已导入的文件会保留，剩余文件将不再导入。'**
   String get importCancelConfirmBody;
 
-  /// No description provided for @importBackground.
-  ///
-  /// In zh, this message translates to:
-  /// **'后台继续'**
-  String get importBackground;
-
   /// No description provided for @importToastImported.
   ///
   /// In zh, this message translates to:
@@ -2026,6 +2020,156 @@ abstract class AppLocalizations {
   /// In zh, this message translates to:
   /// **'操作失败，请重试'**
   String get backupErrUnknown;
+
+  /// No description provided for @progressLockedHint.
+  ///
+  /// In zh, this message translates to:
+  /// **'任务进行中，完成后可通过按钮关闭'**
+  String get progressLockedHint;
+
+  /// No description provided for @importScanCount.
+  ///
+  /// In zh, this message translates to:
+  /// **'已扫描 {count} 个文件'**
+  String importScanCount(int count);
+
+  /// No description provided for @importScanCancelConfirmTitle.
+  ///
+  /// In zh, this message translates to:
+  /// **'取消扫描？'**
+  String get importScanCancelConfirmTitle;
+
+  /// No description provided for @importScanCancelConfirmBody.
+  ///
+  /// In zh, this message translates to:
+  /// **'确定要取消扫描吗？'**
+  String get importScanCancelConfirmBody;
+
+  /// No description provided for @importScanCanceledTitle.
+  ///
+  /// In zh, this message translates to:
+  /// **'已取消扫描'**
+  String get importScanCanceledTitle;
+
+  /// No description provided for @importScanCanceledBody.
+  ///
+  /// In zh, this message translates to:
+  /// **'未导入任何文件。'**
+  String get importScanCanceledBody;
+
+  /// No description provided for @importResultTitle.
+  ///
+  /// In zh, this message translates to:
+  /// **'导入完成'**
+  String get importResultTitle;
+
+  /// No description provided for @backupCancelConfirmTitle.
+  ///
+  /// In zh, this message translates to:
+  /// **'取消备份？'**
+  String get backupCancelConfirmTitle;
+
+  /// No description provided for @backupCancelConfirmBody.
+  ///
+  /// In zh, this message translates to:
+  /// **'确定要取消备份吗？'**
+  String get backupCancelConfirmBody;
+
+  /// No description provided for @backupCanceled.
+  ///
+  /// In zh, this message translates to:
+  /// **'已取消备份'**
+  String get backupCanceled;
+
+  /// No description provided for @backupTesting.
+  ///
+  /// In zh, this message translates to:
+  /// **'正在测试连接…'**
+  String get backupTesting;
+
+  /// No description provided for @restoreCancelConfirmTitle.
+  ///
+  /// In zh, this message translates to:
+  /// **'取消恢复？'**
+  String get restoreCancelConfirmTitle;
+
+  /// No description provided for @restoreCancelConfirmBody.
+  ///
+  /// In zh, this message translates to:
+  /// **'确定要取消恢复吗？'**
+  String get restoreCancelConfirmBody;
+
+  /// No description provided for @restoreCanceled.
+  ///
+  /// In zh, this message translates to:
+  /// **'已取消恢复，本地表情库未改变'**
+  String get restoreCanceled;
+
+  /// No description provided for @restoreCannotCancelHint.
+  ///
+  /// In zh, this message translates to:
+  /// **'正在写入本地库，不可取消'**
+  String get restoreCannotCancelHint;
+
+  /// No description provided for @settingsMemeDirectoryMigrateCancelConfirmTitle.
+  ///
+  /// In zh, this message translates to:
+  /// **'取消迁移？'**
+  String get settingsMemeDirectoryMigrateCancelConfirmTitle;
+
+  /// No description provided for @settingsMemeDirectoryMigrateCancelConfirmBody.
+  ///
+  /// In zh, this message translates to:
+  /// **'确定要取消迁移吗？已复制的临时文件将被清理，原目录保持不变。'**
+  String get settingsMemeDirectoryMigrateCancelConfirmBody;
+
+  /// No description provided for @importScanCancelConfirmContinue.
+  ///
+  /// In zh, this message translates to:
+  /// **'继续扫描'**
+  String get importScanCancelConfirmContinue;
+
+  /// No description provided for @importScanCancelConfirmAction.
+  ///
+  /// In zh, this message translates to:
+  /// **'取消扫描'**
+  String get importScanCancelConfirmAction;
+
+  /// No description provided for @backupCancelConfirmContinue.
+  ///
+  /// In zh, this message translates to:
+  /// **'继续备份'**
+  String get backupCancelConfirmContinue;
+
+  /// No description provided for @backupCancelConfirmAction.
+  ///
+  /// In zh, this message translates to:
+  /// **'取消备份'**
+  String get backupCancelConfirmAction;
+
+  /// No description provided for @restoreCancelConfirmContinue.
+  ///
+  /// In zh, this message translates to:
+  /// **'继续恢复'**
+  String get restoreCancelConfirmContinue;
+
+  /// No description provided for @restoreCancelConfirmAction.
+  ///
+  /// In zh, this message translates to:
+  /// **'取消恢复'**
+  String get restoreCancelConfirmAction;
+
+  /// No description provided for @settingsMemeDirectoryMigrateCancelConfirmContinue.
+  ///
+  /// In zh, this message translates to:
+  /// **'继续迁移'**
+  String get settingsMemeDirectoryMigrateCancelConfirmContinue;
+
+  /// No description provided for @settingsMemeDirectoryMigrateCancelConfirmAction.
+  ///
+  /// In zh, this message translates to:
+  /// **'取消迁移'**
+  String get settingsMemeDirectoryMigrateCancelConfirmAction;
 }
 
 class _AppLocalizationsDelegate

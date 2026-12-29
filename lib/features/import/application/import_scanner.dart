@@ -19,6 +19,9 @@ const Set<String> _supportedExtensions = {
 /// 每扫描多少个条目检查一次取消（设计 §7.1）。
 const int _cancelCheckInterval = 512;
 
+/// 扫描进度回调的最小间隔（毫秒，FR-PDG-03：界面实时展示已扫描条目数）。
+const int _progressThrottleMs = 100;
+
 /// 数据根目录下需要排除的自有子目录（防止把库内文件再次导入）。
 const Set<String> _reservedRootDirectories = {'memes', 'thumbs', 'tmp'};
 
@@ -63,20 +66,27 @@ class ImportScanner {
     final candidates = <ImportCandidate>[];
     final warnings = <ScanWarning>[];
     var scannedCount = 0;
+    var lastReportAt = 0;
+    final stopwatch = Stopwatch()..start();
 
     void reportProgress(String? currentName) {
       scannedCount++;
-      if (onProgress != null && scannedCount % _cancelCheckInterval == 0) {
-        onProgress(ScanProgress(scannedCount: scannedCount, currentName: currentName));
-      }
       if (scannedCount % _cancelCheckInterval == 0) {
         cancel.throwIfCanceled();
+      }
+      final elapsed = stopwatch.elapsedMilliseconds;
+      if (onProgress != null && elapsed - lastReportAt >= _progressThrottleMs) {
+        lastReportAt = elapsed;
+        onProgress(
+          ScanProgress(scannedCount: scannedCount, currentName: currentName),
+        );
       }
     }
 
     // 栈式遍历；目录符号链接不跟随（followLinks: false）。
     final pendingDirs = <String>[rootPath];
     while (pendingDirs.isNotEmpty) {
+      cancel.throwIfCanceled();
       final dirPath = pendingDirs.removeLast();
       List<FileSystemEntity> entities;
       try {
@@ -130,11 +140,11 @@ class ImportScanner {
     cancel.throwIfCanceled();
     final candidates = <ImportCandidate>[];
     final warnings = <ScanWarning>[];
+    var lastReportAt = 0;
+    final stopwatch = Stopwatch()..start();
 
     for (final filePath in filePaths) {
-      if (candidates.length % _cancelCheckInterval == 0) {
-        cancel.throwIfCanceled();
-      }
+      cancel.throwIfCanceled();
       final name = p.basename(filePath);
       // 白名单外的文件不计入总数也不计失败（设计 §7.1）。
       if (!_isSupportedName(name)) {
@@ -152,8 +162,9 @@ class ImportScanner {
           byteSize: stat.size,
         ),
       );
-      if (onProgress != null &&
-          candidates.length % _cancelCheckInterval == 0) {
+      final elapsed = stopwatch.elapsedMilliseconds;
+      if (onProgress != null && elapsed - lastReportAt >= _progressThrottleMs) {
+        lastReportAt = elapsed;
         onProgress(
           ScanProgress(
             scannedCount: candidates.length,
