@@ -32,6 +32,7 @@
 | [cloud-sync.md](./cloud-sync.md) | Issue #20（表情库 WebDAV 备份与恢复；原「云同步」，仅表情库、不同步应用设置）：范围 S-SYNC、决策 D-SYNC-01–11（用户自备 WebDAV、备份 + 恢复全量覆盖、每次新快照保留多份、恢复前强警告 + 自动备份、凭据系统安全存储、用户自填目录、不端到端加密、四平台、不打包缩略图、仅设置页）、需求 FR-SYNC-01–07、验收 AC-SYNC-01–07、A-SYNC / Q-SYNC / R-SYNC、实施拆分 T-SYNC；SYNC 编号系列 | ✅ 已实施（2026-12-29，分支 `20-feature`；analyze + 全量测试通过） |
 | [progress-dialog.md](./progress-dialog.md) | Issue #31（带进度的弹框须待按钮可用后经按钮关闭）：进度中关闭 / 退出全途径禁用（D-PDG-01）、取消保留（D-PDG-02）、终态结果态经按钮关闭（D-PDG-03）、模态阻塞（D-PDG-04）；FR-PDG-01–06 / AC-PDG-01–08 / T-PDG-01–04；PDG 编号系列 | 已实施并通过测试 |
 | [bug-report-platform.md](./bug-report-platform.md) | Bug 报告表单平台下拉补 macOS / Linux：选项采用带架构写法 `macOS (arm64 / x64)`、`Linux (x64)`（D-BRP-01），日志位置说明本轮不动（D-BRP-02）；需求 FR-BRP-01–02 / 验收 AC-BRP-01–03 / 实施 T-BRP-01–02；BRP 编号系列 | ✅ 已实施（2026-12-30，与 v0.2.0 #38 的 #43 / #40 / #41 修复同批实施于 `38-feature`） |
+| [v0.2.0.md](./v0.2.0.md) | Issue #38（v0.2.0 版本开发任务）剩余子 issue 需求批次：#42 引导页字体列表间隔、#44 设置页主题色均匀排列、#45 WebDAV 备份列表删除按钮、#46 引导页整体下移布局；V20 编号系列 | 已定稿（待实施，2026-12-30，分支 `38-feature`） |
 | [backup-list.md](./backup-list.md) | Issue #29（云端备份文件列表显示优化）：列表字号缩小（D-BL-03）、备份改纯时间命名、恢复前自动备份加 `-restore` 尾缀（D-BL-02）、新旧格式同时识别（D-BL-01）；FR-BL-01–04 / AC-BL-01–04 / T-BL-01–04；BL 编号系列 | ✅ 已实施并通过测试（2026-12-29，分支 `29-feature`；analyze + 全量 413 测试通过，用户确认） |
 
 ## 阅读顺序
