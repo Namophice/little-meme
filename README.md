@@ -1,6 +1,6 @@
 # LittleMeme
 
-> 一个本地优先的开源表情包管理器
+> 😗开源、免费、跨平台的表情包管理器✨
 
 <p align="center">
   <a href="./README.md"><img alt="简体中文" src="https://img.shields.io/badge/%E7%AE%80%E4%BD%93%E4%B8%AD%E6%96%87-FF7A45?style=for-the-badge"></a>
