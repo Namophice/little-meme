@@ -3,10 +3,13 @@ import 'dart:async';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
+import 'package:prism_ui/icons/icons.dart';
 import 'package:prism_ui/prism_ui.dart';
 
 import '../../../app/l10n/generated/app_localizations.dart';
+import '../../../app/widgets/app_glyphs.dart';
 import '../../../core/logging/app_logger.dart';
+import '../../common/widgets/banner_feedback.dart';
 import '../../common/widgets/progress_dialog_guard.dart';
 import '../../library/application/library_grid.dart';
 import '../application/backup_restore_controller.dart';
@@ -637,11 +640,16 @@ class _BackupListDialog extends ConsumerStatefulWidget {
 
 class _BackupListDialogState extends ConsumerState<_BackupListDialog> {
   BackupOpResult<List<BackupListingEntry>>? _listResult;
+  String? _deletingName;
 
   @override
   void initState() {
     super.initState();
-    unawaited(_loadInitial());
+    Future.microtask(() {
+      if (mounted) {
+        unawaited(_loadInitial());
+      }
+    });
   }
 
   Future<void> _loadInitial() async {
@@ -663,6 +671,61 @@ class _BackupListDialogState extends ConsumerState<_BackupListDialog> {
       return;
     }
     setState(() => _listResult = result);
+  }
+
+  /// 二次确认后删除远端备份文件（D-V20-02 / FR-V20-03）。
+  Future<void> _confirmDelete(BackupListingEntry entry) async {
+    if (_deletingName != null) {
+      return;
+    }
+    final l10n = AppLocalizations.of(context);
+    final confirmed = await showFloatingDialog<bool>(
+      context: context,
+      child: Builder(
+        builder: (dialogContext) => AlertDialog(
+          title: l10n.backupDeleteConfirmTitle,
+          destructive: true,
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.of(dialogContext).pop(false),
+              child: Text(l10n.commonCancel),
+            ),
+            TextButton(
+              onPressed: () => Navigator.of(dialogContext).pop(true),
+              child: Text(l10n.backupDeleteConfirmAction),
+            ),
+          ],
+          child: Text(l10n.backupDeleteConfirmBody(entry.name)),
+        ),
+      ),
+    );
+    if (confirmed != true || !mounted) {
+      return;
+    }
+    await _deleteEntry(entry);
+  }
+
+  Future<void> _deleteEntry(BackupListingEntry entry) async {
+    setState(() => _deletingName = entry.name);
+    final controller = ref.read(backupRestoreControllerProvider.notifier);
+    final result = await controller.deleteBackup(entry);
+    if (!mounted) {
+      return;
+    }
+    final l10n = AppLocalizations.of(context);
+    if (result.isSuccess) {
+      setState(() => _deletingName = null);
+      showAppBanner(context, l10n.backupDeleteSuccess, BannerLevel.success);
+      // 必须等待 deleteBackup 完成且 phase 复位为 idle 后再重新列举远端列表。
+      await _reload();
+      return;
+    }
+    setState(() => _deletingName = null);
+    showAppBanner(
+      context,
+      _failureText(l10n, result.failure),
+      BannerLevel.error,
+    );
   }
 
   @override
@@ -707,12 +770,15 @@ class _BackupListDialogState extends ConsumerState<_BackupListDialog> {
       );
     }
     final entries = result.value!;
+    final deletingName = _deletingName;
     return AlertDialog(
       title: l10n.backupRestoreTitle,
       actions: [
-        TextButton(
+        SafeEnabledButton(
+          enabled: deletingName == null,
           onPressed: () => Navigator.of(context).pop(),
-          child: Text(l10n.commonClose),
+          label: l10n.commonClose,
+          primary: true,
         ),
       ],
       child: SizedBox(
@@ -725,7 +791,13 @@ class _BackupListDialogState extends ConsumerState<_BackupListDialog> {
                   for (final entry in entries)
                     BackupFileTile(
                       entry: entry,
-                      onTap: () => Navigator.of(context).pop(entry),
+                      deleting: deletingName == entry.name,
+                      onTap: deletingName == null
+                          ? () => Navigator.of(context).pop(entry)
+                          : null,
+                      onDelete: deletingName == null
+                          ? () => unawaited(_confirmDelete(entry))
+                          : null,
                     ),
                 ],
               ),
@@ -734,27 +806,68 @@ class _BackupListDialogState extends ConsumerState<_BackupListDialog> {
   }
 }
 
-/// 恢复列表中的单个备份文件（D-BL-03：紧凑字号与 44 dp 点击目标）。
+/// 恢复列表中的单个备份文件（D-BL-03：紧凑字号与 44 dp 点击目标；
+/// V20 #45：行尾常显删除按钮与删除中忙碌态）。
 class BackupFileTile extends StatelessWidget {
-  const BackupFileTile({super.key, required this.entry, required this.onTap});
+  const BackupFileTile({
+    super.key,
+    required this.entry,
+    required this.onTap,
+    this.onDelete,
+    this.deleting = false,
+  });
 
   final BackupListingEntry entry;
-  final VoidCallback onTap;
+  final VoidCallback? onTap;
+  final VoidCallback? onDelete;
+  final bool deleting;
 
   @override
   Widget build(BuildContext context) {
     final subtitle =
         '${DateFormat('yyyy-MM-dd HH:mm').format(entry.modified)}'
         ' · ${_formatBytes(entry.size)}';
+    final deleteTooltip =
+        Localizations.of<AppLocalizations>(
+          context,
+          AppLocalizations,
+        )?.backupDeleteTooltip ??
+        '删除备份';
+    final trailing = deleting
+        ? const SizedBox.square(
+            dimension: 44,
+            child: Center(child: ActivityIndicator(size: 16)),
+          )
+        : onDelete != null
+        ? Semantics(
+            button: true,
+            label: deleteTooltip,
+            child: IconButton(
+              onPressed: onDelete,
+              tooltip: deleteTooltip,
+              icon: GlyphIcon(
+                appTrashGlyph,
+                size: 20,
+                color: Theme.of(context).colorScheme.onSurfaceVariant,
+              ),
+              style: const ButtonStyle(
+                minimumSize: Size.square(44),
+                fixedSize: Size.square(44),
+                padding: EdgeInsets.all(12),
+              ),
+            ),
+          )
+        : null;
     return ConstrainedBox(
       constraints: const BoxConstraints(minHeight: 44),
       child: Card(
-        onPressed: onTap,
+        onPressed: deleting ? null : onTap,
         padding: EdgeInsets.zero,
         child: ListRow(
           title: Text(entry.name, style: AppTextStyle.footnote.of(context)),
           subtitle: Text(subtitle, style: AppTextStyle.caption2.of(context)),
-          padding: const EdgeInsets.symmetric(horizontal: 12),
+          trailing: trailing,
+          padding: const EdgeInsets.only(left: 12, right: 4),
           minVerticalPadding: 0,
           minHeight: 44,
         ),

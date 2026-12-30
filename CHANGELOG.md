@@ -8,6 +8,22 @@ All notable changes to LittleMeme are documented here. Format based on [Keep a C
 
 ## [Unreleased] · 0.2.0 开发中
 
+### 新增 · Added
+
+- **WebDAV 备份文件列表添加删除按钮（#45）**：「从备份恢复」列表每项行尾新增常显删除按钮，点击弹出二次确认（明确提示删除远端备份不可恢复、不影响本地表情库），确认后删除 WebDAV 远端备份文件、刷新列表并提示成功；取消不改动，失败保留列表并提示错误
+
+- **Delete button in WebDAV backup file list (#45)**: each backup item in the restore list now shows a trailing delete button; tapping asks for confirmation (explicitly noting permanent remote deletion without affecting the local library), then deletes the remote WebDAV backup, refreshes the list, and shows a notice; cancel leaves everything unchanged, and failures keep the list intact with an error notice
+
+### 变更 · Changed
+
+- **引导页字体列表增加 8 dp 垂直间隔（#42）**：首启引导第 1 步「语言与字体」的字体列表相邻项之间增加 8 dp 间隔，提升条目可读性与可点按性
+- **设置页 8 套主题色单行均匀排列（#44）**：设置页外观区 8 套预设主题色改为单行 8 等分铺满容器可用宽度，桌面与移动端统一，窄屏下色块自适应缩放且保持列高 ≥ 44 dp
+- **引导页全部 4 步整体下移并居中（#46）**：引导页全部 4 步统一消费顶部栏内边距，logo 与主体内容移至顶部标题与「跳过」按钮下方，在剩余高度内垂直居中，小屏下可滚动不溢出
+
+- **8 dp vertical spacing between onboarding font items (#42)**: added 8 dp spacing between adjacent font items on step 1 (“Language & font”) of onboarding for better readability and touch comfort
+- **Even single-row layout for the 8 theme colors in Settings (#44)**: the 8 preset accent colors in Settings → Appearance now spread evenly across the container width in a single row on both desktop and mobile, scaling swatches adaptively on narrow screens while keeping column height ≥ 44 dp
+- **Lowered and vertically centered onboarding layout across all 4 steps (#46)**: all 4 onboarding steps now clear the top app bar so the logo and main content sit below the title and Skip button, centered in the remaining height and scrollable without overflow on small screens
+
 ### 修复 · Fixed
 
 - **表情库主界面动图偶发不自动播放（#43）**：动图可见集改为按网格几何位置重算，应用回到前台、切页返回、滚动、筛选 / 排序变化与窗口尺寸变化后都会自动恢复播放；同屏播放上限仍为 8 张，槽位顺序改为网格顺序

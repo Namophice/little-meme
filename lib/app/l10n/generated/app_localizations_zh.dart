@@ -929,6 +929,23 @@ class AppLocalizationsZh extends AppLocalizations {
   String get backupRestoreListFailed => '读取备份列表失败';
 
   @override
+  String get backupDeleteTooltip => '删除备份';
+
+  @override
+  String get backupDeleteConfirmTitle => '删除远端备份？';
+
+  @override
+  String backupDeleteConfirmBody(String name) {
+    return '将从 WebDAV 永久删除备份文件「$name」，删除后不可恢复，不影响本地表情库。';
+  }
+
+  @override
+  String get backupDeleteConfirmAction => '删除';
+
+  @override
+  String get backupDeleteSuccess => '已删除远端备份';
+
+  @override
   String get backupRestoreConfirmTitle => '恢复备份';
 
   @override

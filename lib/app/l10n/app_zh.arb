@@ -491,6 +491,18 @@
   "backupRestoreLoading": "正在加载备份列表…",
   "backupRestoreEmpty": "备份目录为空",
   "backupRestoreListFailed": "读取备份列表失败",
+  "backupDeleteTooltip": "删除备份",
+  "backupDeleteConfirmTitle": "删除远端备份？",
+  "backupDeleteConfirmBody": "将从 WebDAV 永久删除备份文件「{name}」，删除后不可恢复，不影响本地表情库。",
+  "@backupDeleteConfirmBody": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "backupDeleteConfirmAction": "删除",
+  "backupDeleteSuccess": "已删除远端备份",
   "backupRestoreConfirmTitle": "恢复备份",
   "backupRestoreConfirmBody": "本地当前表情库将被所选备份完全替换，且会先自动备份当前库。此操作不可撤销。",
   "backupRestoreConfirmAction": "恢复并覆盖本地",

@@ -1,5 +1,6 @@
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:little_meme/features/common/widgets/font_picker_panel.dart';
 
 import 'support/pump_prism_app.dart';
 
@@ -47,13 +48,22 @@ void main() {
       viewSize: tallViewport,
     );
 
-    // 中文界面下缺字的 Iosevka 默认隐藏；切换英文后可见（D-F13）。
+    // 中文界面下缺字的 Iosevka 默认隐藏；切换英文后在字体面板中滚动可见（D-F13）。
     expect(find.text('Iosevka Curly Medium'), findsNothing);
 
     await tester.tap(find.text('English'));
     await tester.pumpAndSettle();
 
     expect(find.text('Choose language & font'), findsOneWidget);
+    final fontScrollable = find.descendant(
+      of: find.byType(FontPickerPanel),
+      matching: find.byType(Scrollable),
+    );
+    await tester.scrollUntilVisible(
+      find.text('Iosevka Curly Medium'),
+      120,
+      scrollable: fontScrollable.first,
+    );
     expect(find.text('Iosevka Curly Medium'), findsOneWidget);
   });
 

@@ -1829,6 +1829,36 @@ abstract class AppLocalizations {
   /// **'读取备份列表失败'**
   String get backupRestoreListFailed;
 
+  /// No description provided for @backupDeleteTooltip.
+  ///
+  /// In zh, this message translates to:
+  /// **'删除备份'**
+  String get backupDeleteTooltip;
+
+  /// No description provided for @backupDeleteConfirmTitle.
+  ///
+  /// In zh, this message translates to:
+  /// **'删除远端备份？'**
+  String get backupDeleteConfirmTitle;
+
+  /// No description provided for @backupDeleteConfirmBody.
+  ///
+  /// In zh, this message translates to:
+  /// **'将从 WebDAV 永久删除备份文件「{name}」，删除后不可恢复，不影响本地表情库。'**
+  String backupDeleteConfirmBody(String name);
+
+  /// No description provided for @backupDeleteConfirmAction.
+  ///
+  /// In zh, this message translates to:
+  /// **'删除'**
+  String get backupDeleteConfirmAction;
+
+  /// No description provided for @backupDeleteSuccess.
+  ///
+  /// In zh, this message translates to:
+  /// **'已删除远端备份'**
+  String get backupDeleteSuccess;
+
   /// No description provided for @backupRestoreConfirmTitle.
   ///
   /// In zh, this message translates to:

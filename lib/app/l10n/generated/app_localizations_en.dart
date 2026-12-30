@@ -961,6 +961,23 @@ class AppLocalizationsEn extends AppLocalizations {
   String get backupRestoreListFailed => 'Failed to load backups';
 
   @override
+  String get backupDeleteTooltip => 'Delete backup';
+
+  @override
+  String get backupDeleteConfirmTitle => 'Delete remote backup?';
+
+  @override
+  String backupDeleteConfirmBody(String name) {
+    return 'This will permanently delete \"$name\" from WebDAV and cannot be undone. Your local meme library will not be affected.';
+  }
+
+  @override
+  String get backupDeleteConfirmAction => 'Delete';
+
+  @override
+  String get backupDeleteSuccess => 'Remote backup deleted';
+
+  @override
   String get backupRestoreConfirmTitle => 'Restore backup';
 
   @override

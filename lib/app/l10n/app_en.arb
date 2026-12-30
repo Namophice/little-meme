@@ -491,6 +491,18 @@
   "backupRestoreLoading": "Loading backups…",
   "backupRestoreEmpty": "No backups found",
   "backupRestoreListFailed": "Failed to load backups",
+  "backupDeleteTooltip": "Delete backup",
+  "backupDeleteConfirmTitle": "Delete remote backup?",
+  "backupDeleteConfirmBody": "This will permanently delete \"{name}\" from WebDAV and cannot be undone. Your local meme library will not be affected.",
+  "@backupDeleteConfirmBody": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "backupDeleteConfirmAction": "Delete",
+  "backupDeleteSuccess": "Remote backup deleted",
   "backupRestoreConfirmTitle": "Restore backup",
   "backupRestoreConfirmBody": "Your local meme library will be completely replaced by the selected backup, and the current library will be backed up first. This cannot be undone.",
   "backupRestoreConfirmAction": "Restore & replace local",
