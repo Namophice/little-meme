@@ -6,6 +6,16 @@ All notable changes to LittleMeme are documented here. Format based on [Keep a C
 
 ---
 
+## [0.1.4] - 2026-12-30
+
+### 变更 · Changed
+
+- 版本号调整为 `v0.1.4`
+
+- Version bumped to `v0.1.4`
+
+---
+
 ## [0.1.3] - 2026-12-29
 
 ### 变更 · Changed
