@@ -1,7 +1,7 @@
 {
   "@@locale": "en",
   "appName": "Little Meme",
-  "appTagline": "A local-first, open-source meme manager",
+  "appTagline": "An open-source, free, cross-platform meme manager",
   "navLibrary": "Library",
   "navTags": "Tags",
   "navSettings": "Settings",

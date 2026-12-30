@@ -1,7 +1,7 @@
 {
   "@@locale": "zh",
   "appName": "Little Meme",
-  "appTagline": "本地优先的开源表情包管理器",
+  "appTagline": "开源、免费、跨平台的表情包管理器",
   "navLibrary": "表情库",
   "navTags": "标签管理",
   "navSettings": "设置",

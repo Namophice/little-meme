@@ -13,7 +13,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get appName => 'Little Meme';
 
   @override
-  String get appTagline => '本地优先的开源表情包管理器';
+  String get appTagline => '开源、免费、跨平台的表情包管理器';
 
   @override
   String get navLibrary => '表情库';

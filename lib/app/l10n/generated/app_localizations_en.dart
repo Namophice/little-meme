@@ -13,7 +13,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get appName => 'Little Meme';
 
   @override
-  String get appTagline => 'A local-first, open-source meme manager';
+  String get appTagline => 'An open-source, free, cross-platform meme manager';
 
   @override
   String get navLibrary => 'Library';

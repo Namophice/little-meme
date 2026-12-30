@@ -16,10 +16,12 @@ All notable changes to LittleMeme are documented here. Format based on [Keep a C
 
 ### 变更 · Changed
 
+- **品牌标语统一为「开源、免费、跨平台的表情包管理器」**：移除程序本地化文案（`appTagline`）与应用元数据（`pubspec.yaml`、Windows `Runner.rc`、Web `index.html` / `manifest.json`）中的旧「本地优先 / local-first」标语，统一为纯文本「开源、免费、跨平台的表情包管理器」/「An open-source, free, cross-platform meme manager」，并同步优化引导页在窄屏英文长标语下的高度测算与固定头部防遮挡逻辑
 - **引导页字体列表增加 8 dp 垂直间隔（#42）**：首启引导第 1 步「语言与字体」的字体列表相邻项之间增加 8 dp 间隔，提升条目可读性与可点按性
 - **设置页 8 套主题色单行均匀排列（#44）**：设置页外观区 8 套预设主题色改为单行 8 等分铺满容器可用宽度，桌面与移动端统一，窄屏下色块自适应缩放且保持列高 ≥ 44 dp
 - **引导页全部 4 步整体下移并居中（#46）**：引导页全部 4 步统一消费顶部栏内边距，logo 与主体内容移至顶部标题与「跳过」按钮下方，在剩余高度内垂直居中，小屏下可滚动不溢出
 
+- **Unified brand tagline to “开源、免费、跨平台的表情包管理器”**: replaced the legacy “local-first” tagline across localized UI strings (`appTagline`) and app metadata (`pubspec.yaml`, Windows `Runner.rc`, Web `index.html` / `manifest.json`) with plain-text “开源、免费、跨平台的表情包管理器” / “An open-source, free, cross-platform meme manager”, and updated onboarding height measurement so the longer English tagline stays clear of the top bar on narrow screens
 - **8 dp vertical spacing between onboarding font items (#42)**: added 8 dp spacing between adjacent font items on step 1 (“Language & font”) of onboarding for better readability and touch comfort
 - **Even single-row layout for the 8 theme colors in Settings (#44)**: the 8 preset accent colors in Settings → Appearance now spread evenly across the container width in a single row on both desktop and mobile, scaling swatches adaptively on narrow screens while keeping column height ≥ 44 dp
 - **Lowered and vertically centered onboarding layout across all 4 steps (#46)**: all 4 onboarding steps now clear the top app bar so the logo and main content sit below the title and Skip button, centered in the remaining height and scrollable without overflow on small screens

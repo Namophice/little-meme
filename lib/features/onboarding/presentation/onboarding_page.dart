@@ -25,9 +25,9 @@ import '../../settings/application/settings_controller.dart';
 const double _onboardingStepMinHeight = 280;
 const double _onboardingStepMaxCap = 420;
 
-// 除步骤区外引导页固定上下栏高度估值（上下内边距 48 + logo 64 + 间距 48 +
-// 标语 18 + 指示器 8 + 主按钮 44 ≈ 230 dp），用于从剩余高度推算步骤区高度。
-const double _onboardingChromeHeightEstimate = 236;
+// 除标语与步骤区外的固定高度常量之和：
+// 上下内边距 48 + logo 64 + 四处间距 56 + 指示器 8 + 主按钮 48 = 224 dp。
+const double _onboardingFixedChromeHeight = 224;
 
 // 第 1 步语言与字体面板的最小可读高度；可用高度过低时回退为步骤内整体滚动，
 // 避免小屏或大字号下触发 RenderFlex 溢出。
@@ -113,6 +113,29 @@ class _OnboardingPageState extends ConsumerState<OnboardingPage> {
     }
   }
 
+  /// 测量当前文本样式与宽度下品牌标语的实际排版高度，避免长标语在小屏下
+  /// 因硬编码估值偏小而挤压步骤区并引发溢出。
+  double _measureTaglineHeight(
+    BuildContext context,
+    double maxWidth,
+    String text,
+  ) {
+    if (maxWidth <= 0) {
+      return 18;
+    }
+    final defaultStyle = DefaultTextStyle.of(context);
+    final style = defaultStyle.style.merge(AppTextStyle.footnote.of(context));
+    final painter = TextPainter(
+      text: TextSpan(text: text, style: style),
+      textAlign: defaultStyle.textAlign ?? TextAlign.start,
+      textDirection: Directionality.of(context),
+      textScaler: MediaQuery.textScalerOf(context),
+    )..layout(maxWidth: maxWidth);
+    final height = painter.height;
+    painter.dispose();
+    return height;
+  }
+
   /// 引导第 3 步入口按钮：桌面双按钮 / 移动仅文件按钮。
   Widget _buildImportActions(BuildContext context, AppLocalizations l10n) {
     final isAndroid = defaultTargetPlatform == TargetPlatform.android;
@@ -185,93 +208,166 @@ class _OnboardingPageState extends ConsumerState<OnboardingPage> {
           child: LayoutBuilder(
             builder: (context, constraints) {
               final availableHeight = constraints.maxHeight;
-              final stepMaxHeight =
-                  (availableHeight - _onboardingChromeHeightEstimate).clamp(
-                    _onboardingStepMinHeight,
-                    _onboardingStepMaxCap,
-                  );
-              return SingleChildScrollView(
-                child: ConstrainedBox(
-                  constraints: BoxConstraints(minHeight: availableHeight),
-                  child: Center(
-                    child: ConstrainedBox(
-                      constraints: const BoxConstraints(maxWidth: 560),
-                      child: Padding(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 24,
-                          vertical: 24,
-                        ),
-                        child: Column(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            const BrandMark(size: 64),
-                            const SizedBox(height: 8),
-                            Text(
-                              l10n.appTagline,
-                              style: AppTextStyle.footnote.of(context),
-                            ),
-                            const SizedBox(height: 16),
-                            ConstrainedBox(
-                              constraints: BoxConstraints(
-                                maxHeight: stepMaxHeight,
-                              ),
-                              child: SizedBox(
-                                height: stepMaxHeight,
-                                child: PageView(
-                                  controller: _pageController,
-                                  onPageChanged: (index) =>
-                                      setState(() => _index = index),
-                                  children: steps,
+              final contentMaxWidth = constraints.maxWidth > 560
+                  ? 560.0
+                  : constraints.maxWidth;
+              final taglineMaxWidth = (contentMaxWidth - 48).clamp(
+                0.0,
+                double.infinity,
+              );
+              final taglineHeight = _measureTaglineHeight(
+                context,
+                taglineMaxWidth,
+                l10n.appTagline,
+              );
+              final chromeHeight = _onboardingFixedChromeHeight + taglineHeight;
+              final fitCentered =
+                  availableHeight >= chromeHeight + _onboardingStepMinHeight;
+
+              final brandHeader = Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  const BrandMark(size: 64),
+                  const SizedBox(height: 8),
+                  Text(
+                    l10n.appTagline,
+                    style: AppTextStyle.footnote.of(context),
+                  ),
+                  const SizedBox(height: 16),
+                ],
+              );
+
+              final indicators = Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  for (var i = 0; i < steps.length; i++)
+                    AnimatedContainer(
+                      duration: const Duration(milliseconds: 150),
+                      margin: const EdgeInsets.symmetric(horizontal: 4),
+                      width: i == _index ? 20 : 8,
+                      height: 8,
+                      decoration: BoxDecoration(
+                        color: i == _index
+                            ? scheme.primary
+                            : scheme.outlineVariant,
+                        borderRadius: BorderRadius.circular(999),
+                      ),
+                    ),
+                ],
+              );
+
+              final primaryButton = SizedBox(
+                width: double.infinity,
+                child: FilledButton(
+                  onPressed: () {
+                    if (_index == 0) {
+                      _confirmFirstStep();
+                      return;
+                    }
+                    if (isLast) {
+                      _finish();
+                      return;
+                    }
+                    _nextPage();
+                  },
+                  child: Text(
+                    isLast ? l10n.onboardingStart : l10n.onboardingNext,
+                  ),
+                ),
+              );
+
+              if (fitCentered) {
+                final stepMaxHeight = (availableHeight - chromeHeight).clamp(
+                  _onboardingStepMinHeight,
+                  _onboardingStepMaxCap,
+                );
+                return SingleChildScrollView(
+                  child: ConstrainedBox(
+                    constraints: BoxConstraints(minHeight: availableHeight),
+                    child: Center(
+                      child: ConstrainedBox(
+                        constraints: const BoxConstraints(maxWidth: 560),
+                        child: Padding(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 24,
+                            vertical: 24,
+                          ),
+                          child: Column(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              brandHeader,
+                              ConstrainedBox(
+                                constraints: BoxConstraints(
+                                  maxHeight: stepMaxHeight,
                                 ),
-                              ),
-                            ),
-                            const SizedBox(height: 8),
-                            Row(
-                              mainAxisAlignment: MainAxisAlignment.center,
-                              children: [
-                                for (var i = 0; i < steps.length; i++)
-                                  AnimatedContainer(
-                                    duration: const Duration(milliseconds: 150),
-                                    margin: const EdgeInsets.symmetric(
-                                      horizontal: 4,
-                                    ),
-                                    width: i == _index ? 20 : 8,
-                                    height: 8,
-                                    decoration: BoxDecoration(
-                                      color: i == _index
-                                          ? scheme.primary
-                                          : scheme.outlineVariant,
-                                      borderRadius: BorderRadius.circular(999),
-                                    ),
+                                child: SizedBox(
+                                  height: stepMaxHeight,
+                                  child: PageView(
+                                    controller: _pageController,
+                                    onPageChanged: (index) =>
+                                        setState(() => _index = index),
+                                    children: steps,
                                   ),
-                              ],
-                            ),
-                            const SizedBox(height: 24),
-                            SizedBox(
-                              width: double.infinity,
-                              child: FilledButton(
-                                onPressed: () {
-                                  if (_index == 0) {
-                                    _confirmFirstStep();
-                                    return;
-                                  }
-                                  if (isLast) {
-                                    _finish();
-                                    return;
-                                  }
-                                  _nextPage();
-                                },
-                                child: Text(
-                                  isLast
-                                      ? l10n.onboardingStart
-                                      : l10n.onboardingNext,
                                 ),
                               ),
-                            ),
-                          ],
+                              const SizedBox(height: 8),
+                              indicators,
+                              const SizedBox(height: 24),
+                              primaryButton,
+                            ],
+                          ),
                         ),
                       ),
                     ),
+                  ),
+                );
+              }
+
+              // 极小屏高度不足以整组容纳时：logo 与标语固定在顶栏下方不随滚动上移，
+              // 仅对步骤区与主按钮提供纵向滚动，确保 logo 始终位于 header 下方且按钮可达。
+              return Center(
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(maxWidth: 560),
+                  child: Column(
+                    children: [
+                      Padding(
+                        padding: const EdgeInsets.only(
+                          left: 24,
+                          right: 24,
+                          top: 24,
+                        ),
+                        child: brandHeader,
+                      ),
+                      Expanded(
+                        child: SingleChildScrollView(
+                          child: Padding(
+                            padding: const EdgeInsets.only(
+                              left: 24,
+                              right: 24,
+                              bottom: 24,
+                            ),
+                            child: Column(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                SizedBox(
+                                  height: _onboardingStepMinHeight,
+                                  child: PageView(
+                                    controller: _pageController,
+                                    onPageChanged: (index) =>
+                                        setState(() => _index = index),
+                                    children: steps,
+                                  ),
+                                ),
+                                const SizedBox(height: 8),
+                                indicators,
+                                const SizedBox(height: 24),
+                                primaryButton,
+                              ],
+                            ),
+                          ),
+                        ),
+                      ),
+                    ],
                   ),
                 ),
               );
