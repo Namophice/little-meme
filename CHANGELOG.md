@@ -6,6 +6,20 @@ All notable changes to LittleMeme are documented here. Format based on [Keep a C
 
 ---
 
+## [Unreleased] · 0.2.0 开发中
+
+### 修复 · Fixed
+
+- **表情库主界面动图偶发不自动播放（#43）**：动图可见集改为按网格几何位置重算，应用回到前台、切页返回、滚动、筛选 / 排序变化与窗口尺寸变化后都会自动恢复播放；同屏播放上限仍为 8 张，槽位顺序改为网格顺序
+- **移动端分享 GIF 到聊天软件变成静图（#40）**：分享前把动图压进聊天软件的可动规格（最长边 ≤1000px、体积 ≤1 MiB、帧数 ≤200、总时长 ≤10 秒），只发送临时副本，库内原图不改动；规格化失败时回退原图并提示
+- **分享图片尺寸偏大（#41）**：静态图超过 1920px 或 3 MiB 时先压缩再发送（带透明保持 PNG，不透明走 JPEG）
+
+- **Animated GIFs on the library screen sometimes did not autoplay (#43)**: the visible set of animated tiles is now recomputed from the grid geometry, so playback recovers automatically after returning to the app, switching pages, scrolling, filter / sort changes and window resizes; the 8 concurrent playback limit is unchanged and slots now follow grid order
+- **Sharing a GIF to chat apps turned it into a still image (#40)**: animated images are compressed into chat-app-friendly GIF specs (longest edge ≤1000px, ≤1 MiB, ≤200 frames, ≤10 s) before sharing; only a temporary copy is sent and the library original is never modified, with a fallback to the original plus a notice when normalization fails
+- **Shared images were too large (#41)**: still images above 1920px or 3 MiB are compressed before sending (PNG for transparent images, JPEG otherwise)
+
+---
+
 ## [0.1.4] - 2026-12-30 · 已发布
 
 ### 变更 · Changed

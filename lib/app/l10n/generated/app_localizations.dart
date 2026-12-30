@@ -1667,6 +1667,12 @@ abstract class AppLocalizations {
   /// **'分享失败，请重试'**
   String get shareFailed;
 
+  /// No description provided for @shareNormalizedFailed.
+  ///
+  /// In zh, this message translates to:
+  /// **'压缩失败，已分享原图，聊天软件可能显示为静图'**
+  String get shareNormalizedFailed;
+
   /// No description provided for @settingsBackup.
   ///
   /// In zh, this message translates to:

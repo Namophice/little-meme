@@ -19,7 +19,6 @@ import 'package:little_meme/core/storage/storage_providers.dart';
 import 'package:little_meme/features/library/application/library_grid.dart';
 import 'package:little_meme/features/settings/application/settings_controller.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-import 'package:visibility_detector/visibility_detector.dart';
 
 import 'font_test_fakes.dart';
 import 'takeout_test_fakes.dart';
@@ -59,9 +58,10 @@ List<Override> standardAppOverrides(
   FakeHotkeyService? hotkey,
   FakeTrayService? tray,
   FakeWindowModeService? windowMode,
+  AppPaths? paths,
 }) => [
   sharedPreferencesProvider.overrideWithValue(preferences),
-  appPathsProvider.overrideWithValue(testAppPaths()),
+  appPathsProvider.overrideWithValue(paths ?? testAppPaths()),
   secureCredentialStoreProvider.overrideWithValue(
     MemorySecureCredentialStore(),
   ),
@@ -119,12 +119,11 @@ Future<SharedPreferences> pumpPrismApp(
   FakeHotkeyService? hotkey,
   FakeTrayService? tray,
   FakeWindowModeService? windowMode,
+  AppPaths? paths,
   Size? viewSize,
   bool settle = true,
 }) async {
   SharedPreferences.setMockInitialValues(initialValues);
-  // 可见性上报定时器置零：动图瓦片的 VisibilityDetector 不在收尾残留计时器。
-  VisibilityDetectorController.instance.updateInterval = Duration.zero;
   final preferences = await SharedPreferences.getInstance();
   if (viewSize != null) {
     tester.view.physicalSize = viewSize;
@@ -144,6 +143,7 @@ Future<SharedPreferences> pumpPrismApp(
           hotkey: hotkey,
           tray: tray,
           windowMode: windowMode,
+          paths: paths,
         ),
         ...extraOverrides,
       ],

@@ -3,12 +3,13 @@ import 'package:flutter/foundation.dart'
 import 'package:flutter/widgets.dart' show ClipRRect, Size;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:little_meme/core/db/app_database.dart' show Meme;
+import 'package:little_meme/core/image/share_normalizer.dart';
 import 'package:little_meme/features/common/widgets/diagonal_stripes.dart';
 import 'package:little_meme/features/library/presentation/meme_grid.dart';
 import 'package:little_meme/platform/platform_services.dart';
 
-
 import '../support/pump_prism_app.dart';
+import '../support/share_test_support.dart';
 
 /// 点按平台分叉与斜线图片框测试（FR-UX15 / FR-UX18 / AC-UX17 / AC-UX19）。
 class _RecordingPlatformServices implements PlatformServices {
@@ -48,12 +49,25 @@ void main() {
     debugDefaultTargetPlatformOverride = TargetPlatform.android;
     addTearDown(() => debugDefaultTargetPlatformOverride = null);
     final fake = _RecordingPlatformServices();
+    // 分享准备会涉及文件与编解码（Issue #40），widget 测试注入假规格化器与
+    // 文件存在性检查，避免在 FakeAsync 中挂起。
+    final workspace = ShareTestWorkspace.create();
+    addTearDown(workspace.dispose);
+    final normalizer = FakeShareNormalizer(const ShareNormalized.unchanged());
     await pumpPrismApp(
       tester,
       viewSize: const Size(400, 800),
       memeCount: 1,
       gridMemes: [_meme(1)],
-      extraOverrides: [platformServicesProvider.overrideWithValue(fake)],
+      paths: workspace.paths,
+      extraOverrides: [
+        platformServicesProvider.overrideWithValue(fake),
+        shareServiceOverride(
+          paths: workspace.paths,
+          platformServices: fake,
+          normalizer: normalizer,
+        ),
+      ],
     );
 
     final tile = find.descendant(

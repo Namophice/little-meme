@@ -846,6 +846,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get shareFailed => '分享失败，请重试';
 
   @override
+  String get shareNormalizedFailed => '压缩失败，已分享原图，聊天软件可能显示为静图';
+
+  @override
   String get settingsBackup => '备份与恢复';
 
   @override

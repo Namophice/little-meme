@@ -35,12 +35,15 @@ class _AppShellState extends ConsumerState<AppShell> {
   @override
   void initState() {
     super.initState();
-    // 应用非前台时清空动图播放槽（§2.7）。
+    // 应用非前台时清空动图播放槽（§2.7）；回到前台时请求网格按几何位置
+    // 重算可见集（Issue #43：原先只清不建，导致回到主界面后动图不播放）。
     _lifecycleListener = AppLifecycleListener(
       onStateChange: (state) {
         if (state != AppLifecycleState.resumed) {
           ref.read(memePlaybackControllerProvider.notifier).clear();
+          return;
         }
+        ref.read(memePlaybackResyncProvider.notifier).bump();
       },
     );
     // 首帧后执行一次启动任务（D-P04）；重复挂载不重复执行。
@@ -179,6 +182,10 @@ class _AppShellState extends ConsumerState<AppShell> {
       // 离开库页退出多选（A-M3-03）；筛选 / 搜索 / 滚动位置保持。
       ref.read(librarySelectionControllerProvider.notifier).clear();
       ref.read(navigationControllerProvider.notifier).select(section);
+      if (section == AppSection.library) {
+        // 切回库页后重新计算可见动图集（A-M3-03：可见集几何重算）。
+        ref.read(memePlaybackResyncProvider.notifier).bump();
+      }
     }
   }
 

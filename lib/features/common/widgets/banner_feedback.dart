@@ -3,8 +3,9 @@ import 'dart:io';
 import 'package:flutter/widgets.dart';
 import 'package:prism_ui/prism_ui.dart';
 
-import '../../../core/logging/app_logger.dart';
 import '../../../app/l10n/generated/app_localizations.dart';
+import '../../../core/logging/app_logger.dart';
+import '../../../features/takeout/application/share_service.dart';
 
 /// 轻提示（D-C03）：无 Banner 容器时静默降级，仅记日志。
 void showAppBanner(BuildContext context, String text, BannerLevel level) {
@@ -82,4 +83,17 @@ Future<bool> showShareFeedback(
         }
         return false;
     }
+}
+
+/// 分享准备结果反馈（Issue #40 / #41）：规格化失败回退原图时给一条警告，
+/// 说明聊天软件可能显示为静图；其余成功路径不提示（系统分享面板即反馈）。
+void showShareOutcomeFeedback(BuildContext context, ShareOutcome outcome) {
+    if (outcome != ShareOutcome.originalFallback || !context.mounted) {
+        return;
+    }
+    showAppBanner(
+        context,
+        AppLocalizations.of(context).shareNormalizedFailed,
+        BannerLevel.warning,
+    );
 }

@@ -6,7 +6,6 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:prism_ui/icons/icons.dart';
 import 'package:prism_ui/prism_ui.dart';
-import 'package:visibility_detector/visibility_detector.dart';
 
 import '../../../app/l10n/generated/app_localizations.dart';
 import '../../../app/theme/app_tokens.dart';
@@ -23,13 +22,14 @@ import '../../common/widgets/outlined_shape.dart';
 import '../../common/widgets/tag_picker_panel.dart';
 import '../../settings/application/settings_controller.dart';
 import '../../settings/domain/app_settings.dart' show AnimationPolicy;
+import '../../takeout/application/share_service.dart';
 import '../application/library_grid.dart';
 import '../application/library_selection_controller.dart';
 import '../application/meme_actions.dart';
 import '../application/meme_playback_controller.dart';
 
 /// 表情网格（D-P07 回退链 + M3 多选 / 角标 / 动图播放 / 分页 footer）。
-class MemeGrid extends ConsumerWidget {
+class MemeGrid extends ConsumerStatefulWidget {
   const MemeGrid({
     super.key,
     required this.memes,
@@ -54,7 +54,159 @@ class MemeGrid extends ConsumerWidget {
   final Widget? footer;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<MemeGrid> createState() => _MemeGridState();
+}
+
+/// 网格状态：负责按几何位置重算可见动图集（§2.7 / Issue #43）。
+///
+/// 可见集不再由瓦片各自的可见性事件累积，而是随时可从当前布局重新计算，
+/// 因此生命周期清空、瓦片重建、尺寸变化后都能自愈。
+class _MemeGridState extends ConsumerState<MemeGrid>
+    with WidgetsBindingObserver {
+  /// 滚动视图（即视口）的 key。
+  final GlobalKey _viewportKey = GlobalKey(debugLabel: 'meme_grid_viewport');
+
+  /// 动图瓦片 id → 根节点 key；只在需要时创建，重建时清理已移除的 id。
+  final Map<int, GlobalKey> _animatedTileKeys = <int, GlobalKey>{};
+
+  bool _resyncScheduled = false;
+  bool _resyncRunning = false;
+  bool _resyncQueuedWhileRunning = false;
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addObserver(this);
+  }
+
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    super.dispose();
+  }
+
+  @override
+  void didUpdateWidget(MemeGrid oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (!identical(oldWidget.memes, widget.memes)) {
+      _scheduleResync();
+    }
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    // 视口尺寸 / 像素比等依赖变化（窗口缩放、旋转、键盘弹出）。
+    _scheduleResync();
+  }
+
+  @override
+  void didChangeMetrics() {
+    _scheduleResync();
+  }
+
+  /// 合并到下一帧重算：一帧最多一次，重算期间的新请求在重算后再跑一次。
+  void _scheduleResync() {
+    if (!mounted) {
+      return;
+    }
+    if (_resyncRunning) {
+      _resyncQueuedWhileRunning = true;
+      return;
+    }
+    if (_resyncScheduled) {
+      return;
+    }
+    _resyncScheduled = true;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      _resyncScheduled = false;
+      if (mounted) {
+        _resync();
+      }
+    });
+  }
+
+  void _resync() {
+    _resyncRunning = true;
+    try {
+      final viewportBox = _boxOf(_viewportKey);
+      // 视口尚未布局（首帧前 / 无内容）：保留现有可见集，等下次触发。
+      if (viewportBox == null || !viewportBox.attached) {
+        return;
+      }
+      final viewport =
+          viewportBox.localToGlobal(Offset.zero) & viewportBox.size;
+      final visibleIds = <int>[];
+      final aliveIds = <int>{};
+      for (final meme in widget.memes) {
+        if (!meme.isAnimated) {
+          continue;
+        }
+        aliveIds.add(meme.id);
+        final key = _animatedTileKeys[meme.id];
+        if (key == null) {
+          continue;
+        }
+        final tileBox = _boxOf(key);
+        if (tileBox == null || !tileBox.attached || !tileBox.hasSize) {
+          continue;
+        }
+        final tile = tileBox.localToGlobal(Offset.zero) & tileBox.size;
+        // 交集面积 > 0 即可见，与旧版 visibleFraction > 0 口径一致。
+        if (tile.width <= 0 || tile.height <= 0) {
+          continue;
+        }
+        final overlap = tile.intersect(viewport);
+        if (overlap.width > 0 && overlap.height > 0) {
+          visibleIds.add(meme.id);
+        }
+      }
+      _animatedTileKeys.removeWhere((id, _) => !aliveIds.contains(id));
+      ref.read(memePlaybackControllerProvider.notifier).setVisible(visibleIds);
+    } finally {
+      _resyncRunning = false;
+      if (_resyncQueuedWhileRunning) {
+        _resyncQueuedWhileRunning = false;
+        _scheduleResync();
+      }
+    }
+  }
+
+  static RenderBox? _boxOf(GlobalKey key) {
+    final context = key.currentContext;
+    if (context == null) {
+      return null;
+    }
+    final renderObject = context.findRenderObject();
+    return renderObject is RenderBox ? renderObject : null;
+  }
+
+  Widget _tileWithKey(Meme meme, {required Color outlineColor, required double tileExtent}) {
+    final tile = _MemeTile(
+      key: ValueKey('meme_tile_${meme.id}'),
+      meme: meme,
+      outlineColor: outlineColor,
+      tileExtent: tileExtent,
+    );
+    if (!meme.isAnimated) {
+      // 静态图不占播放槽，无需定位，直接渲染。
+      return tile;
+    }
+    // 动图瓦片外层套 key，供几何重算时定位其显示矩形；内层 ValueKey 不变，
+    // 瓦片元素身份与选中 / 悬停状态保持。
+    return KeyedSubtree(
+      key: _animatedTileKeys.putIfAbsent(
+        meme.id,
+        () => GlobalKey(debugLabel: 'meme_tile_box_${meme.id}'),
+      ),
+      child: tile,
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    // 应用回到前台 / 导航切回库页：重算可见集（AppShell 递增世代号）。
+    ref.listen(memePlaybackResyncProvider, (_, _) => _scheduleResync());
     // 描边令牌逐网格计算一次，避免逐瓦片重复派生（D-L05）。
     final outlineColor = AppTokens.tileOutline(Theme.of(context).colorScheme);
     // 预览图片框尺寸档位（FR-UX19 / D-UX19）：瓦片边长按档位取值。
@@ -64,33 +216,41 @@ class MemeGrid extends ConsumerWidget {
     // 表情包文件目录切换（FR-UX34）：memeDir 变化时重建网格，重新按新根目录
     // 解析原图 / 缩略图路径。
     ref.watch(settingsControllerProvider.select((settings) => settings.memeDir));
-    return CustomScrollView(
-      controller: scrollController,
-      slivers: [
-        SliverPadding(
-          padding: padding,
-          sliver: SliverGrid(
-            gridDelegate: SliverGridDelegateWithMaxCrossAxisExtent(
-              maxCrossAxisExtent: tileExtent,
-              mainAxisSpacing: spacing,
-              crossAxisSpacing: spacing,
-            ),
-            delegate: SliverChildBuilderDelegate(
-              (context, index) {
-                final meme = memes[index];
-                return _MemeTile(
-                  key: ValueKey('meme_tile_${meme.id}'),
-                  meme: meme,
-                  outlineColor: outlineColor,
-                  tileExtent: tileExtent,
-                );
-              },
-              childCount: memes.length,
+    // 瓦片边长随布局变化，可见范围随之变化。
+    _scheduleResync();
+    return NotificationListener<ScrollNotification>(
+      onNotification: (notification) {
+        _scheduleResync();
+        return false;
+      },
+      child: CustomScrollView(
+        key: _viewportKey,
+        controller: widget.scrollController,
+        slivers: [
+          SliverPadding(
+            padding: MemeGrid.padding,
+            sliver: SliverGrid(
+              gridDelegate: SliverGridDelegateWithMaxCrossAxisExtent(
+                maxCrossAxisExtent: tileExtent,
+                mainAxisSpacing: MemeGrid.spacing,
+                crossAxisSpacing: MemeGrid.spacing,
+              ),
+              delegate: SliverChildBuilderDelegate(
+                (context, index) {
+                  final meme = widget.memes[index];
+                  return _tileWithKey(
+                    meme,
+                    outlineColor: outlineColor,
+                    tileExtent: tileExtent,
+                  );
+                },
+                childCount: widget.memes.length,
+              ),
             ),
           ),
-        ),
-        if (footer != null) SliverToBoxAdapter(child: footer),
-      ],
+          if (widget.footer != null) SliverToBoxAdapter(child: widget.footer),
+        ],
+      ),
     );
   }
 }
@@ -222,14 +382,6 @@ class _MemeTileState extends ConsumerState<_MemeTile> {
       ),
     );
 
-    if (meme.isAnimated) {
-      // 可见性只上报动图（静态图不占播放槽）。
-      content = VisibilityDetector(
-        key: ValueKey('meme_visibility_${meme.id}'),
-        onVisibilityChanged: _handleVisibility,
-        child: content,
-      );
-    }
     content = MouseRegion(
       onEnter: (_) => setState(() => _hovered = true),
       onExit: (_) => setState(() => _hovered = false),
@@ -500,17 +652,7 @@ class _MemeTileState extends ConsumerState<_MemeTile> {
     return [for (final meme in grid.memes) meme.id];
   }
 
-  void _handleVisibility(VisibilityInfo info) {
-    if (!mounted) {
-      return;
-    }
-    final controller = ref.read(memePlaybackControllerProvider.notifier);
-    if (info.visibleFraction > 0) {
-      controller.markVisible(meme.id);
-    } else {
-      controller.markInvisible(meme.id);
-    }
-  }
+
 
   /// 点击即复制（D-C01 / D-C02）：复制**原图**，不复制缩略图。
   Future<void> _copyOriginalImage() {
@@ -532,23 +674,26 @@ class _MemeTileState extends ConsumerState<_MemeTile> {
     });
   }
 
-  /// 移动端点按分享（FR-UX15）：分享原图文件，不转码；进行中守卫防重。
-  Future<void> _shareOriginalImage() {
+  /// 移动端点按分享（FR-UX15 / Issue #40 / #41）：经分享服务准备后再调起系统
+  /// 分享面板（动图规格化 / 大图压缩，原图不动）；进行中守卫防重。
+  Future<void> _shareOriginalImage() async {
     if (_sharing) {
-      return Future.value();
+      return;
     }
     _sharing = true;
-    return showShareFeedback(context, () async {
+    ShareOutcome? outcome;
+    final shared = await showShareFeedback(context, () async {
       try {
-        final original = ref
-            .read(appPathsProvider)
-            .memeFile(meme.fileName)
-            .path;
-        await ref.read(platformServicesProvider).shareImage(original);
+        outcome = await ref.read(shareServiceProvider).share(meme);
       } finally {
         _sharing = false;
       }
     });
+    final result = outcome;
+    if (!shared || result == null || !mounted) {
+      return;
+    }
+    showShareOutcomeFeedback(context, result);
   }
 
   /// 单张收藏 / 取消收藏（右下角按钮与右键菜单共用，D-UX16）。

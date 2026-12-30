@@ -457,6 +457,7 @@
   "shareUnsupported": "当前平台不支持系统分享",
   "shareFileUnreadable": "文件不可读，无法分享",
   "shareFailed": "分享失败，请重试",
+  "shareNormalizedFailed": "压缩失败，已分享原图，聊天软件可能显示为静图",
   "settingsBackup": "备份与恢复",
   "backupNotConfigured": "请先完成 WebDAV 配置",
   "backupConfigure": "配置 WebDAV",

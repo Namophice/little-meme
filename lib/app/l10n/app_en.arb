@@ -457,6 +457,7 @@
   "shareUnsupported": "System share is not supported on this platform",
   "shareFileUnreadable": "File is unreadable and cannot be shared",
   "shareFailed": "Share failed, please retry",
+  "shareNormalizedFailed": "Could not compress; shared the original. Chat apps may show it as a still image",
   "settingsBackup": "Backup & Restore",
   "backupNotConfigured": "Complete WebDAV configuration first",
   "backupConfigure": "Configure WebDAV",

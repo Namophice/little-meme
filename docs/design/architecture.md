@@ -23,11 +23,11 @@
 | 文件选择 | `file_picker` | Windows 可选目录 / 多文件；Android 仅多选文件（不提供目录导入，2026-12-17 从设计移除，D-043） |
 | 哈希 | `crypto`（流式 SHA-256） | 大文件分块读取，避免一次性载入内存 |
 | 图片处理 | `image`（纯 Dart，跑在 isolate） | 生成缩略图、读取尺寸、取动图首帧；不引入原生编译依赖 |
-| 动图可见性 | `visibility_detector` | 判断瓦片是否在视口内，控制播放/暂停 |
+| 动图可见性 | 无额外依赖（2026-12-30 移除 `visibility_detector`） | 网格几何重算判断瓦片是否在视口内，控制播放/暂停（Issue #43） |
 | 全局快捷键 | `hotkey_manager` | Windows 使用 `RegisterHotKey`，无需管理员权限 |
 | 窗口控制 | `window_manager` | 窗口位置 / 尺寸持久化与恢复、前置、关窗分流到托盘（快捷面板的置顶 / 无边框 / 失焦隐藏已随面板移除，2026-12-17 `ux-fixes.md` D-UX03） |
 | 剪贴板图片 | `super_clipboard` | 跨平台写入图片；Windows 上如遇兼容问题用 `win32` 写 DIB 兜底 |
-| 分享 | `share_plus` | Android 系统分享面板 |
+| 分享 | `share_plus` | Android 系统分享面板；分享前规格化（动图压进可动规格、大图压缩）与显式 MIME 由应用侧完成（Issue #40 / #41，2026-12-30） |
 | 国际化 | `flutter_localizations` + ARB | 首版简体中文 + 英文，文案全部走资源文件 |
 | 字体加载 | Flutter `FontLoader` + `assets/fonts/` | 启动只加载默认字体 Noto Sans SC；其余字体懒加载；仅支持 TTF/OTF |
 | 字体元数据 | `tief_fonts`（候选）或自研 `name`/`cmap` 解析 | 读取族名、显示名与语言覆盖；解析失败以文件名降级 |
@@ -419,7 +419,7 @@ lib/app/
 
 ### 15.2 依赖与约束
 
-- 不新增依赖（`visibility_detector`、`super_clipboard` 已在 `pubspec.yaml`）；不改 schema v1、不改偏好键；不改导入流水线与复制内容契约。
+- 不新增依赖（`visibility_detector` 已于 2026-12-30 随 Issue #43 移除，可见性改为网格几何重算；`super_clipboard` 已在 `pubspec.yaml`）；不改 schema v1、不改偏好键；不改导入流水线与复制内容契约。
 - `memeCountProvider` 改为按当前筛选条件（含搜索交集）计数；`importFiltersM3Hint` 提示键删除。
 - 依赖方向保持 `features → core`、`features → platform`；`core` 不依赖 features。
 - 性能：万级库下分页 120 条 / 页；筛选、搜索、计数查询按 `data-model.md` §4.1 / §4.6 的索引与 CTE 形状实现；动图同屏播放并发 ≤ 8 张。

@@ -876,6 +876,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get shareFailed => 'Share failed, please retry';
 
   @override
+  String get shareNormalizedFailed =>
+      'Could not compress; shared the original. Chat apps may show it as a still image';
+
+  @override
   String get settingsBackup => 'Backup & Restore';
 
   @override
