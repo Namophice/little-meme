@@ -1,5 +1,14 @@
 /// 导入任务的状态机阶段。
-enum ImportPhase { idle, scanning, confirming, importing, finished }
+enum ImportPhase {
+  idle,
+  scanning,
+  confirming,
+  importing,
+  finished,
+
+  /// 扫描期间确认取消后的终态结果态（D-PDG-02 / D-PDG-03）。
+  scanCanceled,
+}
 
 /// 单个待导入文件的候选信息（扫描阶段产出，不读内容）。
 class ImportCandidate {

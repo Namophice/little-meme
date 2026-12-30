@@ -7,6 +7,8 @@ import 'package:prism_ui/prism_ui.dart';
 
 import '../../../app/l10n/generated/app_localizations.dart';
 import '../../../core/logging/app_logger.dart';
+import '../../common/widgets/progress_dialog_guard.dart';
+import '../../library/application/library_grid.dart';
 import '../application/backup_restore_controller.dart';
 import '../application/backup_service.dart';
 import '../application/restore_service.dart';
@@ -110,33 +112,23 @@ class _BackupSectionState extends ConsumerState<BackupSection> {
 
   Future<void> _startBackup() async {
     final controller = ref.read(backupRestoreControllerProvider.notifier);
-    final result = await showFloatingDialog<BackupOpResult<String>>(
+    // 结果原地由进度弹框展示，关闭后不再发底层 Toast（D-PDG-03）。
+    await showLockedProgressDialog<BackupOpResult<String>>(
       context: context,
+      lockKey: 'backup',
       child: _ProgressDialog<String>(
         title: AppLocalizations.of(context).backupNow,
         isRestore: false,
         run: controller.startBackup,
       ),
     );
-    if (result == null || !mounted) {
-      return;
-    }
-    final l10n = AppLocalizations.of(context);
-    if (result.isSuccess) {
-      _showBanner(context, l10n.backupSuccess, BannerLevel.success);
-    } else {
-      _showBanner(
-        context,
-        _failureText(l10n, result.failure),
-        BannerLevel.error,
-      );
-    }
   }
 
   Future<void> _startRestore() async {
     final l10n = AppLocalizations.of(context);
-    final entry = await showFloatingDialog<BackupListingEntry>(
+    final entry = await showLockedProgressDialog<BackupListingEntry>(
       context: context,
+      lockKey: 'backupList',
       child: const _BackupListDialog(),
     );
     if (entry == null || !mounted) {
@@ -166,137 +158,149 @@ class _BackupSectionState extends ConsumerState<BackupSection> {
       return;
     }
     final controller = ref.read(backupRestoreControllerProvider.notifier);
-    var result = await _runRestore(controller, entry);
-    if (result == null || !mounted) {
-      return;
-    }
-
-    // 本地原图损坏导致自动备份失败：询问是否跳过自动备份继续恢复。
-    if (result.isFailure &&
-        result.failure!.code == BackupErrorCode.sourceFileCorrupted) {
-      final skipConfirmed = await showFloatingDialog<bool>(
-        context: context,
-        child: Builder(
-          builder: (dialogContext) => AlertDialog(
-            title: l10n.backupRestoreCorruptedTitle,
-            destructive: true,
-            actions: [
-              TextButton(
-                onPressed: () => Navigator.of(dialogContext).pop(false),
-                child: Text(l10n.commonCancel),
-              ),
-              TextButton(
-                onPressed: () => Navigator.of(dialogContext).pop(true),
-                child: Text(l10n.backupRestoreCorruptedAction),
-              ),
-            ],
-            child: Text(l10n.backupRestoreCorruptedBody),
-          ),
-        ),
-      );
-      if (skipConfirmed != true || !mounted) {
-        return;
-      }
-      result = await _runRestore(
-        controller,
-        entry,
-        allowSkipAutoBackupOnCorruption: true,
-      );
-      if (result == null || !mounted) {
-        return;
-      }
-    }
-
-    if (result.isSuccess) {
-      final skipped = result.value == RestoreOutcome.autoBackupSkipped;
-      _showBanner(
-        context,
-        skipped
-            ? l10n.backupRestoreSuccessSkipped
-            : l10n.backupRestoreSuccess,
-        BannerLevel.success,
-      );
-    } else {
-      _showBanner(
-        context,
-        _failureText(l10n, result.failure),
-        BannerLevel.error,
-      );
+    final result = await _runRestore(controller, entry);
+    if (result != null && result.isSuccess && mounted) {
+      ref.invalidate(libraryResultCountProvider);
     }
   }
 
   Future<BackupOpResult<RestoreOutcome>?> _runRestore(
     BackupRestoreController controller,
-    BackupListingEntry entry, {
-    bool allowSkipAutoBackupOnCorruption = false,
-  }) {
-    return showFloatingDialog<BackupOpResult<RestoreOutcome>>(
+    BackupListingEntry entry,
+  ) {
+    return showLockedProgressDialog<BackupOpResult<RestoreOutcome>>(
       context: context,
+      lockKey: 'restore',
       child: _ProgressDialog<RestoreOutcome>(
         title: AppLocalizations.of(context).backupRestore,
         isRestore: true,
-        run: () => controller.startRestore(
+        run: () => controller.startRestore(entry),
+        runSkipAutoBackup: () => controller.startRestore(
           entry,
-          allowSkipAutoBackupOnCorruption: allowSkipAutoBackupOnCorruption,
+          allowSkipAutoBackupOnCorruption: true,
         ),
       ),
     );
   }
-
-  String _failureText(AppLocalizations l10n, BackupFailure? failure) {
-    if (failure == null) {
-      return l10n.backupErrUnknown;
-    }
-    if (failure.code == BackupErrorCode.unknown) {
-      return failure.message;
-    }
-    return backupErrorText(l10n, failure.code);
-  }
-
-  void _showBanner(BuildContext context, String message, BannerLevel level) {
-    BannerHost.maybeOf(context)?.show(message, level: level);
-  }
 }
 
-/// 进度对话框：展示阶段与进度，支持取消（恢复进入自动备份后不可取消）。
+/// 把备份 / 恢复分类错误码映射为本地化文案；`unknown` 时用原始 message。
+String _failureText(AppLocalizations l10n, BackupFailure? failure) {
+  if (failure == null) {
+    return l10n.backupErrUnknown;
+  }
+  if (failure.code == BackupErrorCode.unknown) {
+    return failure.message;
+  }
+  return backupErrorText(l10n, failure.code);
+}
+
+/// 进度对话框：展示阶段与进度，支持取消（恢复进入自动备份 / 写入后不可取消）；
+/// 完成后原地转入结果态，不再自动关闭（D-PDG-03）。
 class _ProgressDialog<T> extends ConsumerStatefulWidget {
   const _ProgressDialog({
     required this.title,
     required this.isRestore,
     required this.run,
+    this.runSkipAutoBackup,
   });
 
   final String title;
   final bool isRestore;
   final Future<BackupOpResult<T>> Function() run;
 
+  /// 恢复遇到损坏源时的「跳过自动备份继续恢复」重跑入口（仅恢复提供）。
+  final Future<BackupOpResult<T>> Function()? runSkipAutoBackup;
+
   @override
   ConsumerState<_ProgressDialog<T>> createState() => _ProgressDialogState<T>();
 }
 
 class _ProgressDialogState<T> extends ConsumerState<_ProgressDialog<T>> {
+  BackupOpResult<T>? _result;
+  bool _cancelling = false;
+
   @override
   void initState() {
     super.initState();
-    unawaited(_run());
+    unawaited(_runInitial());
   }
 
-  Future<void> _run() async {
+  Future<void> _runInitial() async {
     final result = await widget.run();
     if (!mounted) {
       return;
     }
-    Navigator.of(context).pop(result);
+    setState(() => _result = result);
+  }
+
+  Future<void> _runSkipAutoBackup() async {
+    setState(() {
+      _result = null;
+      _cancelling = false;
+    });
+    final result = await widget.runSkipAutoBackup!();
+    if (!mounted) {
+      return;
+    }
+    setState(() => _result = result);
+  }
+
+  Future<void> _confirmCancel() async {
+    final l10n = AppLocalizations.of(context);
+    final isRestore = widget.isRestore;
+    final confirmed = await showFloatingDialog<bool>(
+      context: context,
+      child: AlertDialog(
+        title: isRestore
+            ? l10n.restoreCancelConfirmTitle
+            : l10n.backupCancelConfirmTitle,
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(context).pop(false),
+            child: Text(
+              isRestore
+                  ? l10n.restoreCancelConfirmContinue
+                  : l10n.backupCancelConfirmContinue,
+            ),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.of(context).pop(true),
+            child: Text(
+              isRestore
+                  ? l10n.restoreCancelConfirmAction
+                  : l10n.backupCancelConfirmAction,
+            ),
+          ),
+        ],
+        child: Text(
+          isRestore ? l10n.restoreCancelConfirmBody : l10n.backupCancelConfirmBody,
+        ),
+      ),
+    );
+    if (confirmed == true && mounted) {
+      setState(() => _cancelling = true);
+      ref.read(backupRestoreControllerProvider.notifier).cancel();
+    }
   }
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
+    final result = _result;
+    if (result != null) {
+      return _buildResult(context, l10n, result);
+    }
+    return _buildProgress(context, l10n);
+  }
+
+  Widget _buildProgress(BuildContext context, AppLocalizations l10n) {
     final state = ref.watch(backupRestoreControllerProvider);
-    final label = widget.isRestore
+    final isRestore = widget.isRestore;
+    final label = isRestore
         ? _restoreStageLabel(l10n, state.restoreStage)
         : _backupStageLabel(l10n, state.backupStage);
-    final canCancel = widget.isRestore
+    final canCancel = isRestore
         ? state.restoreStage == RestoreStage.downloading ||
               state.restoreStage == RestoreStage.validating
         : state.phase == BackupPhase.backingUp;
@@ -305,12 +309,10 @@ class _ProgressDialogState<T> extends ConsumerState<_ProgressDialog<T>> {
     return AlertDialog(
       title: widget.title,
       actions: [
-        TextButton(
-          onPressed: canCancel
-              ? () =>
-                    ref.read(backupRestoreControllerProvider.notifier).cancel()
-              : null,
-          child: Text(l10n.commonCancel),
+        SafeEnabledButton(
+          enabled: canCancel && !_cancelling,
+          onPressed: () => _confirmCancel(),
+          label: l10n.commonCancel,
         ),
       ],
       child: Column(
@@ -318,11 +320,76 @@ class _ProgressDialogState<T> extends ConsumerState<_ProgressDialog<T>> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           if (label != null) Text(label),
+          if (isRestore && !canCancel) ...[
+            const SizedBox(height: 8),
+            Text(
+              l10n.restoreCannotCancelHint,
+              style: AppTextStyle.footnote.of(context),
+            ),
+          ],
           const SizedBox(height: 12),
           LinearProgressIndicator(value: progress),
+          const SizedBox(height: 8),
+          Text(
+            l10n.progressLockedHint,
+            style: AppTextStyle.footnote.of(context),
+          ),
         ],
       ),
     );
+  }
+
+  Widget _buildResult(
+    BuildContext context,
+    AppLocalizations l10n,
+    BackupOpResult<T> result,
+  ) {
+    // 恢复坏源跳过自动备份衔接（Issue #30）：原地两按钮，不叠弹窗。
+    if (result.isFailure &&
+        result.failure!.code == BackupErrorCode.sourceFileCorrupted &&
+        widget.runSkipAutoBackup != null) {
+      return AlertDialog(
+        title: l10n.backupRestoreCorruptedTitle,
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(context).pop(),
+            child: Text(l10n.commonClose),
+          ),
+          FilledButton(
+            onPressed: () => _runSkipAutoBackup(),
+            child: Text(l10n.backupRestoreCorruptedAction),
+          ),
+        ],
+        child: Text(l10n.backupRestoreCorruptedBody),
+      );
+    }
+
+    final text = _resultText(l10n, result);
+    return AlertDialog(
+      title: widget.title,
+      actions: [
+        FilledButton(
+          onPressed: () => Navigator.of(context).pop(result),
+          child: Text(l10n.commonClose),
+        ),
+      ],
+      child: Text(text),
+    );
+  }
+
+  String _resultText(AppLocalizations l10n, BackupOpResult<T> result) {
+    if (result.isSuccess) {
+      if (widget.isRestore) {
+        return result.value == RestoreOutcome.autoBackupSkipped
+            ? l10n.backupRestoreSuccessSkipped
+            : l10n.backupRestoreSuccess;
+      }
+      return l10n.backupSuccess;
+    }
+    if (result.failure!.code == BackupErrorCode.cancelled) {
+      return widget.isRestore ? l10n.restoreCanceled : l10n.backupCanceled;
+    }
+    return _failureText(l10n, result.failure);
   }
 }
 
@@ -345,6 +412,9 @@ String? _restoreStageLabel(AppLocalizations l10n, RestoreStage? stage) {
 }
 
 /// 配置表单对话框（FR-SYNC-01）：地址 / 用户名 / 密码（遮蔽）/ 备份目录。
+///
+/// 连接测试进行中与测完出结果后锁定弹窗（仅按钮可关），未测试时保持普通弹窗可
+/// 自由关闭（D-PDG-01 / D-PDG-03）。
 class _ConfigDialog extends StatefulWidget {
   const _ConfigDialog({required this.initial});
 
@@ -361,8 +431,11 @@ class _ConfigDialogState extends State<_ConfigDialog> {
   late final TextEditingController _backupDir;
 
   bool _testing = false;
+  bool _hasTested = false;
   bool? _testOk;
   String? _testMessage;
+
+  bool get _locked => _testing || _hasTested;
 
   @override
   void initState() {
@@ -386,53 +459,82 @@ class _ConfigDialogState extends State<_ConfigDialog> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final scheme = Theme.of(context).colorScheme;
-    return AlertDialog(
-      title: l10n.backupConfigure,
-      hasFields: true,
-      actions: [
-        TextButton(
-          onPressed: _testing ? null : () => unawaited(_test()),
-          child: Text(l10n.backupTestConnection),
-        ),
-        TextButton(
-          onPressed: _testing ? null : _save,
-          child: Text(l10n.backupSave),
-        ),
-      ],
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          TextField(
-            controller: _address,
-            decoration: InputDecoration(hintText: l10n.backupWebdavAddressHint),
+    return DialogCloseGuard(
+      locked: _locked,
+      lockKey: 'webdavTest',
+      child: AlertDialog(
+        title: l10n.backupConfigure,
+        hasFields: true,
+        actions: [
+          SafeEnabledButton(
+            enabled: !_testing,
+            onPressed: () => Navigator.of(context).pop(),
+            label: l10n.commonCancel,
           ),
-          const SizedBox(height: 12),
-          TextField(
-            controller: _username,
-            decoration: InputDecoration(hintText: l10n.backupUsername),
+          SafeEnabledButton(
+            enabled: !_testing,
+            onPressed: _save,
+            label: l10n.backupSave,
+            primary: true,
           ),
-          const SizedBox(height: 12),
-          TextField(
-            controller: _password,
-            obscureText: true,
-            decoration: InputDecoration(hintText: l10n.backupPassword),
-          ),
-          const SizedBox(height: 12),
-          TextField(
-            controller: _backupDir,
-            decoration: InputDecoration(hintText: l10n.backupBackupDirHint),
-          ),
-          if (_testMessage != null) ...[
-            const SizedBox(height: 12),
-            Text(
-              _testMessage!,
-              style: TextStyle(
-                color: _testOk == true ? scheme.primary : scheme.error,
+        ],
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            TextField(
+              controller: _address,
+              enabled: !_testing,
+              decoration: InputDecoration(
+                hintText: l10n.backupWebdavAddressHint,
               ),
             ),
+            const SizedBox(height: 12),
+            TextField(
+              controller: _username,
+              enabled: !_testing,
+              decoration: InputDecoration(hintText: l10n.backupUsername),
+            ),
+            const SizedBox(height: 12),
+            TextField(
+              controller: _password,
+              enabled: !_testing,
+              obscureText: true,
+              decoration: InputDecoration(hintText: l10n.backupPassword),
+            ),
+            const SizedBox(height: 12),
+            TextField(
+              controller: _backupDir,
+              enabled: !_testing,
+              decoration: InputDecoration(hintText: l10n.backupBackupDirHint),
+            ),
+            const SizedBox(height: 16),
+            if (_testing)
+              Row(
+                children: [
+                  const ActivityIndicator(),
+                  const SizedBox(width: 12),
+                  Text(l10n.backupTesting),
+                ],
+              )
+            else ...[
+              SafeEnabledButton(
+                enabled: true,
+                onPressed: () => unawaited(_test()),
+                label: l10n.backupTestConnection,
+              ),
+              if (_testMessage != null) ...[
+                const SizedBox(height: 12),
+                Text(
+                  _testMessage!,
+                  style: TextStyle(
+                    color: _testOk == true ? scheme.primary : scheme.error,
+                  ),
+                ),
+              ],
+            ],
           ],
-        ],
+        ),
       ),
     );
   }
@@ -491,6 +593,7 @@ class _ConfigDialogState extends State<_ConfigDialog> {
       }
       setState(() {
         _testing = false;
+        _hasTested = true;
         _testOk = true;
         _testMessage = l10n.backupTestSuccess;
       });
@@ -500,6 +603,7 @@ class _ConfigDialogState extends State<_ConfigDialog> {
       }
       setState(() {
         _testing = false;
+        _hasTested = true;
         _testOk = false;
         _testMessage = backupErrorText(l10n, error.code);
       });
@@ -510,6 +614,7 @@ class _ConfigDialogState extends State<_ConfigDialog> {
       }
       setState(() {
         _testing = false;
+        _hasTested = true;
         _testOk = false;
         _testMessage = l10n.backupTestFailed;
       });
@@ -522,7 +627,7 @@ class _ConfigDialogState extends State<_ConfigDialog> {
   }
 }
 
-/// 备份文件列表对话框（FR-SYNC-04）。
+/// 备份文件列表对话框（FR-SYNC-04）：加载中锁定，加载完成仍仅限按钮关闭。
 class _BackupListDialog extends ConsumerStatefulWidget {
   const _BackupListDialog();
 
@@ -531,40 +636,99 @@ class _BackupListDialog extends ConsumerStatefulWidget {
 }
 
 class _BackupListDialogState extends ConsumerState<_BackupListDialog> {
+  BackupOpResult<List<BackupListingEntry>>? _listResult;
+
   @override
   void initState() {
     super.initState();
-    unawaited(ref.read(backupRestoreControllerProvider.notifier).loadBackups());
+    unawaited(_loadInitial());
+  }
+
+  Future<void> _loadInitial() async {
+    final result = await ref
+        .read(backupRestoreControllerProvider.notifier)
+        .loadBackups();
+    if (!mounted) {
+      return;
+    }
+    setState(() => _listResult = result);
+  }
+
+  Future<void> _reload() async {
+    setState(() => _listResult = null);
+    final result = await ref
+        .read(backupRestoreControllerProvider.notifier)
+        .loadBackups();
+    if (!mounted) {
+      return;
+    }
+    setState(() => _listResult = result);
   }
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final state = ref.watch(backupRestoreControllerProvider);
+    final result = _listResult;
+    if (result == null) {
+      return AlertDialog(
+        title: l10n.backupRestoreTitle,
+        child: SizedBox(
+          width: 320,
+          child: Center(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                const ActivityIndicator(),
+                const SizedBox(height: 12),
+                Text(l10n.backupRestoreLoading),
+              ],
+            ),
+          ),
+        ),
+      );
+    }
+    if (result.isFailure) {
+      return AlertDialog(
+        title: l10n.backupRestoreTitle,
+        actions: [
+          TextButton(
+            onPressed: () => _reload(),
+            child: Text(l10n.commonRetry),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.of(context).pop(),
+            child: Text(l10n.commonClose),
+          ),
+        ],
+        child: SizedBox(
+          width: 320,
+          child: Text(_failureText(l10n, result.failure)),
+        ),
+      );
+    }
+    final entries = result.value!;
     return AlertDialog(
       title: l10n.backupRestoreTitle,
       actions: [
         TextButton(
           onPressed: () => Navigator.of(context).pop(),
-          child: Text(l10n.commonCancel),
+          child: Text(l10n.commonClose),
         ),
       ],
       child: SizedBox(
         width: 320,
-        child: switch (state.phase) {
-          BackupPhase.listing => const Center(child: ActivityIndicator()),
-          _ when state.backups.isEmpty => Text(l10n.backupRestoreEmpty),
-          _ => Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              for (final entry in state.backups)
-                BackupFileTile(
-                  entry: entry,
-                  onTap: () => Navigator.of(context).pop(entry),
-                ),
-            ],
-          ),
-        },
+        child: entries.isEmpty
+            ? Text(l10n.backupRestoreEmpty)
+            : Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  for (final entry in entries)
+                    BackupFileTile(
+                      entry: entry,
+                      onTap: () => Navigator.of(context).pop(entry),
+                    ),
+                ],
+              ),
       ),
     );
   }

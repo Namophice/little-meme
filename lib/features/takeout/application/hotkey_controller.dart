@@ -4,6 +4,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../app/shell/navigation_controller.dart';
+import '../../common/progress_lock.dart';
 import '../../../platform/hotkey_service.dart';
 import '../../settings/application/settings_controller.dart';
 import '../../settings/domain/app_settings.dart';
@@ -50,8 +51,11 @@ class HotkeyController extends Notifier<HotkeyState> {
   }
 
   /// 唤起编排：切到表情库页 + 显示并前置主窗（重复按下幂等，不隐藏）。
+  /// 带进度弹框锁定期间仅前置主窗，不强制切库页（D-PDG-01 / D-PDG-04）。
   Future<void> _invokeHotkey() async {
-    ref.read(navigationControllerProvider.notifier).showLibrary();
+    if (!ref.read(progressLockProvider.notifier).isLocked) {
+      ref.read(navigationControllerProvider.notifier).showLibrary();
+    }
     await ref.read(windowModeControllerProvider.notifier).openMainWindow();
   }
 

@@ -22,6 +22,7 @@ import '../../../platform/url_launcher_service.dart';
 import '../../library/application/library_grid.dart';
 import '../../common/widgets/font_picker_dialog.dart';
 import '../../common/widgets/font_ui_helpers.dart';
+import '../../common/widgets/progress_dialog_guard.dart';
 import '../../takeout/application/hotkey_controller.dart';
 import '../../backup/presentation/backup_section.dart';
 import '../application/settings_controller.dart';
@@ -487,6 +488,8 @@ class SettingsPage extends ConsumerWidget {
   }
 
   /// 运行迁移并处理结果：成功切换偏好并刷新，失败 / 取消保持原目录与原配置。
+  /// 结果原地由进度弹框展示，关闭后不再发底层 Toast（D-PDG-03）；成功时由弹框内
+  /// 回调立即切换配置并刷新。
   Future<void> _runMigration(
     BuildContext context,
     WidgetRef ref, {
@@ -494,31 +497,21 @@ class SettingsPage extends ConsumerWidget {
     required bool isDefault,
   }) async {
     final migrator = ref.read(memeDirMigratorProvider);
-    final result = await showFloatingDialog<MemeDirMigrationResult>(
+    await showLockedProgressDialog<MemeDirMigrationResult>(
       context: context,
-      child: _MemeDirMigrationDialog(migrator: migrator, target: target),
+      lockKey: 'memeDirMigration',
+      child: _MemeDirMigrationDialog(
+        migrator: migrator,
+        target: target,
+        onSuccess: () {
+          ref
+              .read(settingsControllerProvider.notifier)
+              .setMemeDir(isDefault ? null : target.path);
+          ref.invalidate(libraryGridProvider);
+          ref.invalidate(libraryResultCountProvider);
+        },
+      ),
     );
-    if (result == null || !context.mounted) {
-      return;
-    }
-    final l10n = AppLocalizations.of(context);
-    switch (result.status) {
-      case MemeDirMigrationStatus.success:
-        ref
-            .read(settingsControllerProvider.notifier)
-            .setMemeDir(isDefault ? null : target.path);
-        ref.invalidate(libraryGridProvider);
-        ref.invalidate(libraryResultCountProvider);
-        _showBanner(context, l10n.settingsMemeDirectoryMigrated);
-      case MemeDirMigrationStatus.cancelled:
-        _showBanner(context, l10n.settingsMemeDirectoryMigrateCancelled);
-      case MemeDirMigrationStatus.failed:
-        _showBanner(
-          context,
-          l10n.settingsMemeDirectoryMigrateFailed,
-          level: BannerLevel.error,
-        );
-    }
   }
 
   bool _samePath(String a, String b) =>
@@ -712,16 +705,20 @@ class _PreviewTileSizeSelector extends StatelessWidget {
   }
 }
 
-/// 目录迁移进度对话框（FR-UX34 / D-UX32）：显示已处理 / 总数与取消入口；
-/// 完成后自动关闭并返回 [MemeDirMigrationResult]。
+/// 目录迁移进度对话框（FR-UX34 / D-UX32 / D-PDG-01）：显示已处理 / 总数与取消
+/// 入口（须二次确认）；完成后原地转入结果态，不再自动关闭。
 class _MemeDirMigrationDialog extends StatefulWidget {
   const _MemeDirMigrationDialog({
     required this.migrator,
     required this.target,
+    required this.onSuccess,
   });
 
   final MemeDirMigrator migrator;
   final Directory target;
+
+  /// 迁移成功时立即回调（由调用方切换配置与刷新）。
+  final VoidCallback onSuccess;
 
   @override
   State<_MemeDirMigrationDialog> createState() =>
@@ -732,6 +729,7 @@ class _MemeDirMigrationDialogState extends State<_MemeDirMigrationDialog> {
   int _processed = 0;
   int _total = 0;
   bool _cancelled = false;
+  MemeDirMigrationResult? _result;
 
   @override
   void initState() {
@@ -756,20 +754,55 @@ class _MemeDirMigrationDialogState extends State<_MemeDirMigrationDialog> {
     if (!mounted) {
       return;
     }
-    Navigator.of(context).pop(result);
+    if (result.isSuccess) {
+      widget.onSuccess();
+    }
+    setState(() => _result = result);
+  }
+
+  Future<void> _confirmCancel() async {
+    final l10n = AppLocalizations.of(context);
+    final confirmed = await showFloatingDialog<bool>(
+      context: context,
+      child: AlertDialog(
+        title: l10n.settingsMemeDirectoryMigrateCancelConfirmTitle,
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(context).pop(false),
+            child: Text(l10n.settingsMemeDirectoryMigrateCancelConfirmContinue),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.of(context).pop(true),
+            child: Text(l10n.settingsMemeDirectoryMigrateCancelConfirmAction),
+          ),
+        ],
+        child: Text(l10n.settingsMemeDirectoryMigrateCancelConfirmBody),
+      ),
+    );
+    if (confirmed == true && mounted) {
+      setState(() => _cancelled = true);
+    }
   }
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
+    final result = _result;
+    if (result != null) {
+      return _buildResult(context, l10n, result);
+    }
+    return _buildProgress(context, l10n);
+  }
+
+  Widget _buildProgress(BuildContext context, AppLocalizations l10n) {
+    final progress = _total > 0 ? _processed / _total : null;
     return AlertDialog(
       title: l10n.settingsMemeDirectoryMigrating,
       actions: [
-        TextButton(
-          onPressed: _cancelled
-              ? null
-              : () => setState(() => _cancelled = true),
-          child: Text(l10n.commonCancel),
+        SafeEnabledButton(
+          enabled: !_cancelled,
+          onPressed: () => _confirmCancel(),
+          label: l10n.commonCancel,
         ),
       ],
       child: Column(
@@ -778,9 +811,39 @@ class _MemeDirMigrationDialogState extends State<_MemeDirMigrationDialog> {
         children: [
           Text(l10n.settingsMemeDirectoryMigrateProgress(_processed, _total)),
           const SizedBox(height: 12),
-          const ActivityIndicator(),
+          LinearProgressIndicator(value: progress),
+          const SizedBox(height: 8),
+          Text(
+            l10n.progressLockedHint,
+            style: AppTextStyle.footnote.of(context),
+          ),
         ],
       ),
+    );
+  }
+
+  Widget _buildResult(
+    BuildContext context,
+    AppLocalizations l10n,
+    MemeDirMigrationResult result,
+  ) {
+    final text = switch (result.status) {
+      MemeDirMigrationStatus.success => l10n.settingsMemeDirectoryMigrated,
+      MemeDirMigrationStatus.cancelled =>
+        l10n.settingsMemeDirectoryMigrateCancelled,
+      MemeDirMigrationStatus.failed => result.message == null
+          ? l10n.settingsMemeDirectoryMigrateFailed
+          : '${l10n.settingsMemeDirectoryMigrateFailed}（${result.message}）',
+    };
+    return AlertDialog(
+      title: l10n.settingsMemeDirectoryMigrating,
+      actions: [
+        FilledButton(
+          onPressed: () => Navigator.of(context).pop(result),
+          child: Text(l10n.commonClose),
+        ),
+      ],
+      child: Text(text),
     );
   }
 }

@@ -89,7 +89,9 @@ class _OnboardingPageState extends ConsumerState<OnboardingPage> {
     _finishIfDone(await pickFolderAndShowWizard(context, ref));
   }
 
-  /// 导入结束（自动关闭返回 done）时结束引导进入主界面（D-UX13）。
+  /// 导入终态结果态点击「关闭」返回 [ImportWizardResult.done] 时结束引导进入
+  /// 主界面；扫描取消 / 扫描失败关闭返回 [ImportWizardResult.closed]，留在引导页
+  /// 不误结束（D-PDG-03）。
   void _finishIfDone(ImportWizardResult? result) {
     if (result == ImportWizardResult.done) {
       _finish();

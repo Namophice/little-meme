@@ -161,9 +161,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get importCancelConfirmBody => '已导入的文件会保留，剩余文件将不再导入。';
 
   @override
-  String get importBackground => '后台继续';
-
-  @override
   String importToastImported(int count) {
     return '已导入 $count 张';
   }
@@ -1028,4 +1025,82 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get backupErrUnknown => '操作失败，请重试';
+
+  @override
+  String get progressLockedHint => '任务进行中，完成后可通过按钮关闭';
+
+  @override
+  String importScanCount(int count) {
+    return '已扫描 $count 个文件';
+  }
+
+  @override
+  String get importScanCancelConfirmTitle => '取消扫描？';
+
+  @override
+  String get importScanCancelConfirmBody => '确定要取消扫描吗？';
+
+  @override
+  String get importScanCanceledTitle => '已取消扫描';
+
+  @override
+  String get importScanCanceledBody => '未导入任何文件。';
+
+  @override
+  String get importResultTitle => '导入完成';
+
+  @override
+  String get backupCancelConfirmTitle => '取消备份？';
+
+  @override
+  String get backupCancelConfirmBody => '确定要取消备份吗？';
+
+  @override
+  String get backupCanceled => '已取消备份';
+
+  @override
+  String get backupTesting => '正在测试连接…';
+
+  @override
+  String get restoreCancelConfirmTitle => '取消恢复？';
+
+  @override
+  String get restoreCancelConfirmBody => '确定要取消恢复吗？';
+
+  @override
+  String get restoreCanceled => '已取消恢复，本地表情库未改变';
+
+  @override
+  String get restoreCannotCancelHint => '正在写入本地库，不可取消';
+
+  @override
+  String get settingsMemeDirectoryMigrateCancelConfirmTitle => '取消迁移？';
+
+  @override
+  String get settingsMemeDirectoryMigrateCancelConfirmBody =>
+      '确定要取消迁移吗？已复制的临时文件将被清理，原目录保持不变。';
+
+  @override
+  String get importScanCancelConfirmContinue => '继续扫描';
+
+  @override
+  String get importScanCancelConfirmAction => '取消扫描';
+
+  @override
+  String get backupCancelConfirmContinue => '继续备份';
+
+  @override
+  String get backupCancelConfirmAction => '取消备份';
+
+  @override
+  String get restoreCancelConfirmContinue => '继续恢复';
+
+  @override
+  String get restoreCancelConfirmAction => '取消恢复';
+
+  @override
+  String get settingsMemeDirectoryMigrateCancelConfirmContinue => '继续迁移';
+
+  @override
+  String get settingsMemeDirectoryMigrateCancelConfirmAction => '取消迁移';
 }

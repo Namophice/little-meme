@@ -5,10 +5,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../core/logging/app_logger.dart';
 import '../core/db/sort.dart';
-import '../features/common/widgets/banner_feedback.dart';
+import '../features/common/progress_lock.dart';
 import '../features/import/application/import_controller.dart';
 import '../features/import/domain/import_models.dart';
-import '../features/import/presentation/import_wizard.dart';
 import '../features/library/application/library_filter_controller.dart';
 import '../platform/autostart_service.dart';
 import '../platform/hide_from_recents_service.dart';
@@ -148,9 +147,16 @@ class _AppRootState extends ConsumerState<AppRoot> {
   }
 
   /// 单实例唤起（FR-UX02）：已有实例收到二次启动通知 → 显示并切到表情库页。
+  /// 带进度弹框锁定期间仅前置主窗，不强制切库页（D-PDG-01 / D-PDG-04）。
   void _initSingleInstance() {
     final service = ref.read(singleInstanceServiceProvider);
     service.onInvoked = () {
+      if (ref.read(progressLockProvider.notifier).isLocked) {
+        unawaited(
+          ref.read(windowModeControllerProvider.notifier).openMainWindow(),
+        );
+        return;
+      }
       ref.read(navigationControllerProvider.notifier).showLibrary();
       unawaited(
         ref.read(windowModeControllerProvider.notifier).openMainWindow(),
@@ -187,9 +193,14 @@ class _AppRootState extends ConsumerState<AppRoot> {
         onOpenMain: () => unawaited(
           ref.read(windowModeControllerProvider.notifier).openMainWindow(),
         ),
-        onExit: () => unawaited(
-          ref.read(windowModeControllerProvider.notifier).quit(),
-        ),
+        onExit: () {
+          if (ref.read(progressLockProvider.notifier).isLocked) {
+            return;
+          }
+          unawaited(
+            ref.read(windowModeControllerProvider.notifier).quit(),
+          );
+        },
       );
     } catch (error, stackTrace) {
       AppLogger.error('托盘初始化失败', error, stackTrace);
@@ -200,12 +211,16 @@ class _AppRootState extends ConsumerState<AppRoot> {
   Widget build(BuildContext context) {
     final settings = ref.watch(settingsControllerProvider);
 
-    // 导入结束统一处理（D-UX13）：Toast + 复位 + 切回库页最新优先。放在
-    // 始终挂载的 AppRoot（而非 AppShell），覆盖引导期导入与最小化到进度条的
-    // 场景。
+    // 导入结束统一处理（D-PDG-03）：结果态点击「关闭」（finished → idle）后
+    // 切回库页最新优先。放在始终挂载的 AppRoot（而非 AppShell），覆盖引导期导入
+    // 场景。不再发完成 Toast（结果已由进度页原地展示）。
     ref.listen(importControllerProvider, (previous, next) {
-      if (next.phase == ImportPhase.finished) {
-        _handleImportFinished(next.result);
+      if (previous?.phase == ImportPhase.finished &&
+          next.phase == ImportPhase.idle) {
+        ref.read(navigationControllerProvider.notifier).showLibrary();
+        ref
+            .read(libraryFilterControllerProvider.notifier)
+            .setSort(MemeSort.newest);
       }
     });
 
@@ -218,23 +233,5 @@ class _AppRootState extends ConsumerState<AppRoot> {
     return settings.onboardingCompleted
         ? const AppShell()
         : const OnboardingPage();
-  }
-
-  /// 导入结束：发一条 Toast，失败明细只写日志，复位控制器并切回库页
-  /// （最新导入优先，AC-IM-08）。
-  void _handleImportFinished(ImportResult? result) {
-    final toast = importResultToast(AppLocalizations.of(context), result);
-    if (toast != null) {
-      showAppBanner(context, toast.text, toast.level);
-    }
-    // 失败明细只进日志（D-UX13）：文件名 + 错误码，不提供界面入口。
-    for (final failure in result?.failures ?? const <ImportFailure>[]) {
-      AppLogger.warning('导入失败：${failure.displayName}（${failure.code.name}）');
-    }
-    ref.read(importControllerProvider.notifier).dismiss();
-    ref.read(navigationControllerProvider.notifier).showLibrary();
-    ref
-        .read(libraryFilterControllerProvider.notifier)
-        .setSort(MemeSort.newest);
   }
 }

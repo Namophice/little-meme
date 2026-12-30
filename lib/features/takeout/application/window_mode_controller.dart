@@ -3,6 +3,8 @@ import 'dart:async';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../core/logging/app_logger.dart';
+import '../../common/progress_lock.dart';
 import '../../../platform/hotkey_service.dart';
 import '../../../platform/tray_service.dart';
 import '../../../platform/window_mode_service.dart';
@@ -64,6 +66,11 @@ class WindowModeController extends Notifier<WindowModeState> {
   /// 关窗请求拦截（FR-UX06 固定托盘驻留）：托盘可用 → 驻留并取消关闭；
   /// 返回 false 取消关闭、true 放行退出（托盘不可用时始终放行）。
   Future<bool> handleCloseRequest() async {
+    // 带进度弹框锁定期间不放行关闭：保持弹框显示、进度继续推进（D-PDG-01）。
+    if (ref.read(progressLockProvider.notifier).isLocked) {
+      AppLogger.info('进度锁定中，忽略关窗请求。');
+      return false;
+    }
     final trayUsable = ref.read(trayServiceProvider).isSupported;
     if (!trayUsable) {
       return true;
@@ -87,6 +94,11 @@ class WindowModeController extends Notifier<WindowModeState> {
 
   /// 退出路径（take-out §4.3）：保存 bounds → 注销热键 → 销毁托盘 → 退出窗口。
   Future<void> quit() async {
+    // 带进度弹框锁定期间拦截托盘「退出」强杀进程（D-PDG-01）。
+    if (ref.read(progressLockProvider.notifier).isLocked) {
+      AppLogger.info('进度锁定中，忽略托盘退出。');
+      return;
+    }
     await _saveBounds();
     await ref.read(hotkeyServiceProvider).unregister();
     await ref.read(trayServiceProvider).dispose();

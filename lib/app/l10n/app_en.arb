@@ -110,7 +110,6 @@
   "importCancel": "Cancel import",
   "importCancelConfirmTitle": "Cancel import?",
   "importCancelConfirmBody": "Imported files are kept; remaining files will not be imported.",
-  "importBackground": "Continue in background",
   "importToastImported": "Imported {count}",
   "@importToastImported": {
     "placeholders": {
@@ -523,5 +522,37 @@
   "backupErrSourceFileCorrupted": "A local source image is corrupted and cannot be backed up",
   "backupErrWriteFailed": "Write failed",
   "backupErrCancelled": "Cancelled",
-  "backupErrUnknown": "Operation failed, please retry"
+  "backupErrUnknown": "Operation failed, please retry",
+  "progressLockedHint": "Task in progress. You can close this once it finishes.",
+  "importScanCount": "Scanned {count} files",
+  "@importScanCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "importScanCancelConfirmTitle": "Cancel scan?",
+  "importScanCancelConfirmBody": "Cancel the scan? Nothing has been imported yet.",
+  "importScanCanceledTitle": "Scan canceled",
+  "importScanCanceledBody": "No files were imported.",
+  "importResultTitle": "Import complete",
+  "backupCancelConfirmTitle": "Cancel backup?",
+  "backupCancelConfirmBody": "Cancel the backup?",
+  "backupCanceled": "Backup canceled",
+  "backupTesting": "Testing connection…",
+  "restoreCancelConfirmTitle": "Cancel restore?",
+  "restoreCancelConfirmBody": "Cancel the restore?",
+  "restoreCanceled": "Restore canceled. Your library is unchanged.",
+  "restoreCannotCancelHint": "Writing to the local library, cannot cancel",
+  "settingsMemeDirectoryMigrateCancelConfirmTitle": "Cancel migration?",
+  "settingsMemeDirectoryMigrateCancelConfirmBody": "Cancel the migration? Copied temporary files will be cleaned up and the original directory stays unchanged.",
+  "importScanCancelConfirmContinue": "Continue scan",
+  "importScanCancelConfirmAction": "Cancel scan",
+  "backupCancelConfirmContinue": "Continue backup",
+  "backupCancelConfirmAction": "Cancel backup",
+  "restoreCancelConfirmContinue": "Continue restore",
+  "restoreCancelConfirmAction": "Cancel restore",
+  "settingsMemeDirectoryMigrateCancelConfirmContinue": "Continue migration",
+  "settingsMemeDirectoryMigrateCancelConfirmAction": "Cancel migration"
 }
