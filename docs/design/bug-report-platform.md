@@ -1,6 +1,6 @@
 # Bug 报告表单补充 macOS / Linux 平台选项（需求梳理）
 
-> 日期：2026-12-30 · 状态：**已定稿（待实施）** · 来源：用户口述「BugReport模板中平台选择框架上mac和linux」（2026-12-30 会话）
+> 日期：2026-12-30 · 状态：**已实施（2026-12-30，T-BRP-01–02 完成，见 §10）** · 来源：用户口述「BugReport模板中平台选择框架上mac和linux」（2026-12-30 会话）
 > 编号：新系列 **BRP**（bug report platform，Bug 报告表单平台选项）—— A-BRP / Q-BRP / D-BRP / FR-BRP / AC-BRP / T-BRP / R-BRP
 > 关联：`github-collab.md`（§4.1 表单规格，本次变更回写）、`macos-linux-packaging.md`（平台口径与产物形态，D-PKG-05 / D-PKG-08）
 > 说明：简短变更专题，含 §1 需求解析、§2 澄清与决策、§3 范围、§4 需求条目、§5 验收标准、§6 假设与风险、§7 回写清单、§8 待数据建模、§9 实施拆分、§10 变更记录。
@@ -71,8 +71,8 @@
 
 | 编号 | 需求 | 优先级 | 来源 | 状态 |
 | ---- | ---- | ---- | ---- | ---- |
-| FR-BRP-01 | **平台下拉新增 macOS / Linux**：`bug_report.yml` 的 `platform` 字段 options 在 `Android (arm64-v8a)` 之后、`其他 / Other` 之前，依次插入 `macOS (arm64 / x64)`、`Linux (x64)`；其余三项文字、`required: true` 与字段 id 均不变（D-BRP-01） | P0 | 用户原话、Q-BRP-01 | 待实施 |
-| FR-BRP-02 | **规格文档同步**：`github-collab.md` §4.1 的 `bug_report.yml` 平台字段描述改为含 macOS / Linux 的完整五项（D-BRP-01）；日志说明按 D-BRP-02 保持不变 | P1 | 变更一致性 | 待实施 |
+| FR-BRP-01 | **平台下拉新增 macOS / Linux**：`bug_report.yml` 的 `platform` 字段 options 在 `Android (arm64-v8a)` 之后、`其他 / Other` 之前，依次插入 `macOS (arm64 / x64)`、`Linux (x64)`；其余三项文字、`required: true` 与字段 id 均不变（D-BRP-01） | P0 | 用户原话、Q-BRP-01 | ✅ 已实施（2026-12-30） |
+| FR-BRP-02 | **规格文档同步**：`github-collab.md` §4.1 的 `bug_report.yml` 平台字段描述改为含 macOS / Linux 的完整五项（D-BRP-01）；日志说明按 D-BRP-02 保持不变 | P1 | 变更一致性 | ✅ 已实施（2026-12-30，随设计轮完成 §4.1 回写） |
 
 ## 5. 验收标准（AC-BRP）
 
@@ -94,9 +94,9 @@
 
 | 文档 | 回写内容 | 状态 |
 | ---- | ---- | ---- |
-| `github-collab.md` | §4.1 `bug_report.yml` 平台字段描述补 macOS / Linux；加注变更来源 | 待回写 |
-| `docs/design/README.md` | 索引、阅读顺序、实现状态 | 待回写 |
-| `进展.md` | 本轮变更记录 | 待回写 |
+| `github-collab.md` | §4.1 `bug_report.yml` 平台字段描述补 macOS / Linux；加注变更来源 | ✅ 已回写（设计轮完成） |
+| `docs/design/README.md` | 索引、阅读顺序、实现状态 | ✅ 已回写（实施轮更新状态为已实施） |
+| `进展.md` | 本轮变更记录 | ✅ 已回写（实施轮补记） |
 
 ## 8. 待数据建模
 
@@ -106,10 +106,16 @@
 
 | 编号 | 任务 | 涉及设计条目 |
 | ---- | ---- | ---- |
-| T-BRP-01 | 编辑 `.github/ISSUE_TEMPLATE/bug_report.yml`：`platform.options` 在 Android 与「其他 / Other」之间插入 `macOS (arm64 / x64)`、`Linux (x64)`；其余不动 | FR-BRP-01、D-BRP-01 |
-| T-BRP-02 | 回写 `github-collab.md` §4.1 平台字段描述 + `docs/design/README.md` / `进展.md` | FR-BRP-02、AC-BRP-03 |
+| T-BRP-01 | 编辑 `.github/ISSUE_TEMPLATE/bug_report.yml`：`platform.options` 在 Android 与「其他 / Other」之间插入 `macOS (arm64 / x64)`、`Linux (x64)`；其余不动 | FR-BRP-01、D-BRP-01 | ✅ 已完成（2026-12-30） |
+| T-BRP-02 | 回写 `github-collab.md` §4.1 平台字段描述 + `docs/design/README.md` / `进展.md` | FR-BRP-02、AC-BRP-03 | ✅ 已完成（2026-12-30） |
 
 ## 10. 变更记录
 
 - 2026-12-30：初稿（需求解析）。定位 `.github/ISSUE_TEMPLATE/bug_report.yml` 平台下拉现状（Windows / Android / 其他三项）；读取 `macos-linux-packaging.md` 确认 macOS / Linux 平台口径（实验性支持、macOS arm64 / x64 universal dmg、Linux x64 tar.gz）。
 - 2026-12-30：一轮澄清完成——**Q-BRP-01 选 A 带架构**（→ D-BRP-01：`macOS (arm64 / x64)`、`Linux (x64)`）；**Q-BRP-02 选 A 暂不动日志说明**（→ D-BRP-02）。补全 S / FR / AC / T；状态改为 **已定稿（待实施）**；回写 `docs/design/README.md` 与 `进展.md`。
+
+### 10.1 实施记录（2026-12-30）
+
+- **T-BRP-01 完成**：`.github/ISSUE_TEMPLATE/bug_report.yml` 的 `platform.options` 在 `Android (arm64-v8a)` 与 `其他 / Other` 之间插入 `macOS (arm64 / x64)`、`Linux (x64)`；`Windows 10/11 (x64)` / `Android (arm64-v8a)` / `其他 / Other` 三项文字、`required: true`、字段 id `platform`、`labels: ["bug"]`、`title: "[Bug]: "` 与其余字段（含「日志与截图」说明，D-BRP-02）均未改动。
+- **T-BRP-02 完成**：`github-collab.md` §4.1 平台字段描述为五项（设计轮已回写，本轮核对无「仅 Windows / Android」残留，AC-BRP-03）；`docs/design/README.md` 索引与 `进展.md` 已同步状态。
+- **验证**：YAML 解析通过——`platform` 为 dropdown、`required: true`、`options` 依次为 `Windows 10/11 (x64)`、`Android (arm64-v8a)`、`macOS (arm64 / x64)`、`Linux (x64)`、`其他 / Other` 五项（AC-BRP-01）；`labels: ["bug"]` 与两个必选 checkbox 未变（AC-BRP-02 静态部分）。**未验证**：GitHub 网页端实际渲染下拉顺序与提交流程（需推送后在 GitHub 上目检）。

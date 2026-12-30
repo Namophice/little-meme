@@ -19,6 +19,8 @@ body:
       options:
         - Windows 10/11 (x64)
         - Android (arm64-v8a)
+        - macOS (arm64 / x64)
+        - Linux (x64)
         - 其他 / Other
     validations:
       required: true
