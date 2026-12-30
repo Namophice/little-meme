@@ -31,6 +31,7 @@
 | [macos-linux-packaging.md](./macos-linux-packaging.md) | Issue #19（macOS 与 Linux 打包支持）：范围 S-PKG、决策 D-PKG-01–08（实验性/预览支持、CI 验收）、需求 FR-PKG-01–06、验收 AC-PKG、架构规格 §10、实施记录 T-PKG-01–08 §11；Q-PKG-07 低影响待确认；PKG 编号系列 | ✅ 已实施并通过测试（2026-12-28，T-PKG-01–08；真机项「未验证 / 待补」） |
 | [cloud-sync.md](./cloud-sync.md) | Issue #20（表情库 WebDAV 备份与恢复；原「云同步」，仅表情库、不同步应用设置）：范围 S-SYNC、决策 D-SYNC-01–11（用户自备 WebDAV、备份 + 恢复全量覆盖、每次新快照保留多份、恢复前强警告 + 自动备份、凭据系统安全存储、用户自填目录、不端到端加密、四平台、不打包缩略图、仅设置页）、需求 FR-SYNC-01–07、验收 AC-SYNC-01–07、A-SYNC / Q-SYNC / R-SYNC、实施拆分 T-SYNC；SYNC 编号系列 | ✅ 已实施（2026-12-29，分支 `20-feature`；analyze + 全量测试通过） |
 | [progress-dialog.md](./progress-dialog.md) | Issue #31（带进度的弹框须待按钮可用后经按钮关闭）：进度中关闭 / 退出全途径禁用（D-PDG-01）、取消保留（D-PDG-02）、终态结果态经按钮关闭（D-PDG-03）、模态阻塞（D-PDG-04）；FR-PDG-01–06 / AC-PDG-01–08 / T-PDG-01–04；PDG 编号系列 | 已实施并通过测试 |
+| [bug-report-platform.md](./bug-report-platform.md) | Bug 报告表单平台下拉补 macOS / Linux：选项采用带架构写法 `macOS (arm64 / x64)`、`Linux (x64)`（D-BRP-01），日志位置说明本轮不动（D-BRP-02）；需求 FR-BRP-01–02 / 验收 AC-BRP-01–03 / 实施 T-BRP-01–02；BRP 编号系列 | 已定稿（待实施） |
 | [backup-list.md](./backup-list.md) | Issue #29（云端备份文件列表显示优化）：列表字号缩小（D-BL-03）、备份改纯时间命名、恢复前自动备份加 `-restore` 尾缀（D-BL-02）、新旧格式同时识别（D-BL-01）；FR-BL-01–04 / AC-BL-01–04 / T-BL-01–04；BL 编号系列 | ✅ 已实施并通过测试（2026-12-29，分支 `29-feature`；analyze + 全量 413 测试通过，用户确认） |
 
 ## 阅读顺序
@@ -60,8 +61,11 @@
 23. `cloud-sync.md`：Issue #20（表情库 WebDAV 备份与恢复，原云同步）——已实施并通过测试（2026-12-29）。
 24. `backup-list.md`：Issue #29（云端备份文件列表显示优化）——已实施并通过测试（2026-12-29，用户确认）。
 25. `progress-dialog.md`：Issue #31（带进度的弹框须待按钮可用后经按钮关闭）——已实施并通过测试。
+26. `bug-report-platform.md`：Bug 报告表单平台下拉补 macOS / Linux（带架构写法，日志说明不动）——已定稿（待实施）。
 
 ## 实现状态
+
+- **Bug 报告表单平台选项补充（2026-12-30 已定稿，待实施）**：`bug-report-platform.md`（BRP 系列）——`bug_report.yml` 的 `platform` 下拉在 Android 与「其他 / Other」之间新增 `macOS (arm64 / x64)`、`Linux (x64)`（D-BRP-01，对齐 D-PKG-05 产物口径）；日志位置说明本轮不动（D-BRP-02）；实施项 T-BRP-01–02。
 
 - **Issue #31 带进度弹框关闭规则（2026-12-30 已实施并通过测试）**：`progress-dialog.md`（PDG 系列，S-PDG / D-PDG-01–04 / FR-PDG-01–06 / AC-PDG-01–08 / T-PDG-01–04）——进度中关闭 / 退出全途径禁用并移除「最小化」（D-PDG-01）、取消保留 + 二次确认（D-PDG-02）、终态原地结果态经按钮关闭且导入完成不发 Toast（D-PDG-03，修订 D-UX13）、进度中模态阻塞（D-PDG-04，修订 REQ-IM-07）；覆盖 7 处带进度弹框（导入向导 / 手动备份 / 恢复 / 备份列表加载 / WebDAV 连接测试 / 设置页目录迁移等）；验证：`flutter analyze` 零告警、全量 443 测试通过（新增 `progress_dialog_guard_test` 等 3 个测试文件）；用户确认已全部实现且通过验证（2026-12-30）。
 - **Issue #29 云端备份文件列表显示优化（2026-12-29 已实施并通过测试）**：`backup-list.md`（BL 系列）——纯时间命名、同秒序号、恢复前自动备份 `-restore` 标识、新旧格式识别与文件名时间排序、恢复列表 13/18 主文字及 ≥ 44 dp 行高；验证：`flutter analyze` 通过、`test/backup/` 27 项通过、全量 413 项测试通过；用户确认已全部实现且通过测试（2026-12-29）。
