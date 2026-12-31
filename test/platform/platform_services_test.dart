@@ -6,6 +6,23 @@ import 'package:little_meme/platform/platform_services.dart';
 import 'package:little_meme/platform/windows/windows_platform_services.dart';
 
 void main() {
+  group('shareMimeTypeForPath（Issue #40 显式 MIME）', () {
+    test('按扩展名声明图片类型，不再依赖插件按路径推导', () {
+      expect(shareMimeTypeForPath('/data/memes/ab/cd/x.gif'), 'image/gif');
+      expect(shareMimeTypeForPath('/data/memes/ab/cd/x.GIF'), 'image/gif');
+      expect(shareMimeTypeForPath('/data/memes/ab/cd/x.png'), 'image/png');
+      expect(shareMimeTypeForPath('/data/memes/ab/cd/x.jpg'), 'image/jpeg');
+      expect(shareMimeTypeForPath('/data/memes/ab/cd/x.jpeg'), 'image/jpeg');
+      expect(shareMimeTypeForPath('/data/memes/ab/cd/x.webp'), 'image/webp');
+    });
+
+    test('未知扩展名回退为二进制流，接收端按文件处理', () {
+      expect(shareMimeTypeForPath('/data/memes/ab/cd/x'), unknownImageMimeType);
+      expect(shareMimeTypeForPath('/data/memes/ab/cd/x.bin'), unknownImageMimeType);
+      expect(unknownImageMimeType, 'application/octet-stream');
+    });
+  });
+
   group('platformServicesFor（D-C04 平台矩阵）', () {
     test('Windows → WindowsPlatformServices，剪贴板可用', () {
       final services = platformServicesFor(

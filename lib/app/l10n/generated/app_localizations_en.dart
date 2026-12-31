@@ -13,13 +13,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get appName => 'Little Meme';
 
   @override
-  String get appTagline => 'A local-first, open-source meme manager';
+  String get appTagline => 'An open-source, free, cross-platform meme manager';
 
   @override
   String get navLibrary => 'Library';
-
-  @override
-  String get navTags => 'Tags';
 
   @override
   String get navSettings => 'Settings';
@@ -28,16 +25,80 @@ class AppLocalizationsEn extends AppLocalizations {
   String get libraryAll => 'All';
 
   @override
-  String get libraryFavorites => 'Favorites';
+  String get librarySearchHint => 'Search online';
 
   @override
-  String get libraryUntagged => 'Untagged';
+  String get onlineSearchSubmit => 'Search';
 
   @override
-  String get libraryTagGroup => 'Tags';
+  String get onlineSearchLoading => 'Searching online…';
 
   @override
-  String get librarySearchHint => 'Search tags';
+  String get onlineSearchEmptyTitle => 'No online memes found';
+
+  @override
+  String onlineSearchEmptyBody(String query) {
+    return 'No memes matched “$query”. Try another keyword.';
+  }
+
+  @override
+  String get onlineSearchExit => 'Back to library';
+
+  @override
+  String get onlineSearchErrorTitle => 'Online search failed';
+
+  @override
+  String get onlineSearchErrorNetwork =>
+      'Network connection failed. Check your network and try again.';
+
+  @override
+  String get onlineSearchErrorTimeout => 'Request timed out. Please try again.';
+
+  @override
+  String get onlineSearchErrorParseFailed =>
+      'Failed to parse the market page. Please try again later.';
+
+  @override
+  String get onlineSearchErrorNotFound =>
+      'Market page not found. Please try again later.';
+
+  @override
+  String get onlineSearchErrorUnknown =>
+      'An unexpected error occurred. Please try again.';
+
+  @override
+  String get onlineSearchLoadMoreFailed => 'Failed to load more';
+
+  @override
+  String onlineSearchImportFailed(String reason) {
+    return 'Failed to import meme: $reason';
+  }
+
+  @override
+  String get onlineSearchDownloadFailed =>
+      'Failed to download image. Please try again';
+
+  @override
+  String get onlineSearchImageLazyHint => 'Tap to download';
+
+  @override
+  String get onlineSearchImageLoadFailed =>
+      'Preview failed to load. Tap to retry';
+
+  @override
+  String get onlineSearchMarketAttributionTitle => 'Meme market credits';
+
+  @override
+  String get onlineSearchMarketAttributionRow => 'Online meme market';
+
+  @override
+  String onlineSearchMarketAttributionSubtitle(String name, String url) {
+    return 'Thanks to $name ($url) for online search; image copyrights belong to original authors and the market';
+  }
+
+  @override
+  String get onlineSearchOpenMarketFailed =>
+      'Couldn\'t open the market website';
 
   @override
   String get librarySortLabel => 'Sort';
@@ -79,15 +140,10 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get libraryNoResultBody =>
-      'Try clearing filters or picking different tags.';
+      'Try clearing filters or switching back to All.';
 
   @override
   String get libraryClearFilters => 'Clear filters';
-
-  @override
-  String librarySelectedTags(int count) {
-    return '$count tags selected (intersection first)';
-  }
 
   @override
   String get importTitle => 'Import memes';
@@ -223,35 +279,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get importErrorUnknown => 'Unknown error';
-
-  @override
-  String get tagsTitle => 'Tags';
-
-  @override
-  String get tagsMerge => 'Merge tags';
-
-  @override
-  String get tagsCreate => 'Create tag';
-
-  @override
-  String get tagsActionsTooltip => 'Tag actions';
-
-  @override
-  String get tagsEmptyTitle => 'No tags yet';
-
-  @override
-  String get tagsEmptyBody => 'Tag memes in bulk and they will show up here.';
-
-  @override
-  String tagsCount(int count) {
-    return '$count items';
-  }
-
-  @override
-  String get tagsRename => 'Rename';
-
-  @override
-  String get tagsDelete => 'Delete';
 
   @override
   String get settingsTitle => 'Settings';
@@ -618,13 +645,6 @@ class AppLocalizationsEn extends AppLocalizations {
       'Import from folders or files; duplicates are skipped by content hash, and deleting the originals won\'t affect your library.';
 
   @override
-  String get onboardingTitle3 => 'Find memes fast with tags';
-
-  @override
-  String get onboardingBody3 =>
-      'Tag memes in bulk; multi-tag filtering favors intersections, and favorites stay pinned on top.';
-
-  @override
   String get commonCancel => 'Cancel';
 
   @override
@@ -733,9 +753,6 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get multiSelectTag => 'Tags';
-
-  @override
   String get multiSelectSelectAll => 'Select all';
 
   @override
@@ -746,9 +763,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get memeActionUnfavorite => 'Unfavorite';
-
-  @override
-  String get memeActionTag => 'Tag';
 
   @override
   String get memeActionDelete => 'Delete';
@@ -775,85 +789,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get deleteConfirmAction => 'Delete';
 
   @override
-  String tagPanelTitle(int count) {
-    return 'Add tags to $count memes';
-  }
-
-  @override
-  String get tagPanelSearchHint => 'Search or type a new tag name';
-
-  @override
-  String tagPanelCreateItem(String name) {
-    return 'Create tag \"$name\"';
-  }
-
-  @override
-  String tagPanelCreateConfirm(String name) {
-    return 'Create tag \"$name\"?';
-  }
-
-  @override
-  String get tagPanelStateNone => 'Not included';
-
-  @override
-  String get tagPanelStatePartial => 'Partially included';
-
-  @override
-  String get tagPanelStateIncluded => 'Included';
-
-  @override
-  String get tagPanelPendingAdd => 'Pending add';
-
-  @override
-  String get tagPanelPendingRemove => 'Pending remove';
-
-  @override
-  String get tagPanelRemoveMode => 'Remove selected tags';
-
-  @override
-  String get tagPanelSuccess => 'Tags updated';
-
-  @override
-  String get tagPanelNoTags => 'No tags yet';
-
-  @override
-  String get tagsNameHint => 'Tag name';
-
-  @override
-  String get tagsNameEmpty => 'Name can\'t be empty';
-
-  @override
-  String get tagsNameTooLong => 'Name can\'t exceed 64 characters';
-
-  @override
-  String get tagsNameDuplicate => 'A tag with this name already exists';
-
-  @override
-  String tagsDeleteConfirmTitle(String name) {
-    return 'Delete tag \"$name\"?';
-  }
-
-  @override
-  String get tagsDeleteConfirmBody =>
-      'Only the tag is removed. Memes will not be deleted.';
-
-  @override
-  String tagsRenameMergeConfirm(String target) {
-    return 'This will merge into \"$target\". The source tag will be deleted.';
-  }
-
-  @override
-  String get tagsMergeSourceLabel => 'Source tag';
-
-  @override
-  String get tagsMergeTargetLabel => 'Target tag';
-
-  @override
-  String tagsMergeConfirm(int count, String target) {
-    return '$count memes will be merged into \"$target\". The source tag will be deleted.';
-  }
-
-  @override
   String get libraryRandomMeme => 'Random meme';
 
   @override
@@ -874,6 +809,10 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get shareFailed => 'Share failed, please retry';
+
+  @override
+  String get shareNormalizedFailed =>
+      'Could not compress; shared the original. Chat apps may show it as a still image';
 
   @override
   String get settingsBackup => 'Backup & Restore';
@@ -955,6 +894,23 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get backupRestoreListFailed => 'Failed to load backups';
+
+  @override
+  String get backupDeleteTooltip => 'Delete backup';
+
+  @override
+  String get backupDeleteConfirmTitle => 'Delete remote backup?';
+
+  @override
+  String backupDeleteConfirmBody(String name) {
+    return 'This will permanently delete \"$name\" from WebDAV and cannot be undone. Your local meme library will not be affected.';
+  }
+
+  @override
+  String get backupDeleteConfirmAction => 'Delete';
+
+  @override
+  String get backupDeleteSuccess => 'Remote backup deleted';
 
   @override
   String get backupRestoreConfirmTitle => 'Restore backup';

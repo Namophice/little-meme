@@ -314,6 +314,29 @@ class WebdavClient {
     }
   }
 
+  /// 删除备份目录下名为 [remoteName] 的远端备份文件（FR-V20-03 / D-V20-02）。
+  Future<void> delete(String remoteName) async {
+    final trimmedName = remoteName.trim();
+    if (trimmedName.isEmpty) {
+      throw const BackupException(BackupErrorCode.notFound, '备份文件名不能为空');
+    }
+    try {
+      final request = await _http
+          .openUrl('DELETE', _fileUri(trimmedName))
+          .timeout(timeout);
+      _applyAuth(request);
+      final response = await request.close().timeout(timeout);
+      await response.drain<void>().timeout(timeout);
+      final status = response.statusCode;
+      // HTTP DELETE 2xx（200 / 202 / 204）视为删除成功。
+      if (status < 200 || status >= 300) {
+        throw _statusException(status);
+      }
+    } catch (error) {
+      throw _mapNetworkError(error);
+    }
+  }
+
   void _applyAuth(HttpClientRequest request) {
     request.headers.set(HttpHeaders.authorizationHeader, _authHeader);
   }

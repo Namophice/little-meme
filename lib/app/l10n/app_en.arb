@@ -1,15 +1,55 @@
 {
   "@@locale": "en",
   "appName": "Little Meme",
-  "appTagline": "A local-first, open-source meme manager",
+  "appTagline": "An open-source, free, cross-platform meme manager",
   "navLibrary": "Library",
-  "navTags": "Tags",
   "navSettings": "Settings",
   "libraryAll": "All",
-  "libraryFavorites": "Favorites",
-  "libraryUntagged": "Untagged",
-  "libraryTagGroup": "Tags",
-  "librarySearchHint": "Search tags",
+  "librarySearchHint": "Search online",
+  "onlineSearchSubmit": "Search",
+  "onlineSearchLoading": "Searching online…",
+  "onlineSearchEmptyTitle": "No online memes found",
+  "onlineSearchEmptyBody": "No memes matched “{query}”. Try another keyword.",
+  "@onlineSearchEmptyBody": {
+    "placeholders": {
+      "query": {
+        "type": "String"
+      }
+    }
+  },
+  "onlineSearchExit": "Back to library",
+  "onlineSearchErrorTitle": "Online search failed",
+  "onlineSearchErrorNetwork": "Network connection failed. Check your network and try again.",
+  "onlineSearchErrorTimeout": "Request timed out. Please try again.",
+  "onlineSearchErrorParseFailed": "Failed to parse the market page. Please try again later.",
+  "onlineSearchErrorNotFound": "Market page not found. Please try again later.",
+  "onlineSearchErrorUnknown": "An unexpected error occurred. Please try again.",
+  "onlineSearchLoadMoreFailed": "Failed to load more",
+  "onlineSearchImportFailed": "Failed to import meme: {reason}",
+  "@onlineSearchImportFailed": {
+    "placeholders": {
+      "reason": {
+        "type": "String"
+      }
+    }
+  },
+  "onlineSearchDownloadFailed": "Failed to download image. Please try again",
+  "onlineSearchImageLazyHint": "Tap to download",
+  "onlineSearchImageLoadFailed": "Preview failed to load. Tap to retry",
+  "onlineSearchMarketAttributionTitle": "Meme market credits",
+  "onlineSearchMarketAttributionRow": "Online meme market",
+  "onlineSearchMarketAttributionSubtitle": "Thanks to {name} ({url}) for online search; image copyrights belong to original authors and the market",
+  "@onlineSearchMarketAttributionSubtitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "url": {
+        "type": "String"
+      }
+    }
+  },
+  "onlineSearchOpenMarketFailed": "Couldn't open the market website",
   "librarySortLabel": "Sort",
   "sortNewest": "Newest first",
   "sortOldest": "Oldest first",
@@ -35,16 +75,8 @@
   "libraryEmptyBody": "Import your first batch of memes and start building your own library.",
   "libraryEmptyAction": "Import memes",
   "libraryNoResultTitle": "No matching results",
-  "libraryNoResultBody": "Try clearing filters or picking different tags.",
+  "libraryNoResultBody": "Try clearing filters or switching back to All.",
   "libraryClearFilters": "Clear filters",
-  "librarySelectedTags": "{count} tags selected (intersection first)",
-  "@librarySelectedTags": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
   "importTitle": "Import memes",
   "importFromFolder": "Import from folder",
   "importFromFolderHint": "Includes subfolders by default; import an entire collection in one go",
@@ -173,22 +205,6 @@
   "importErrorDiskFull": "Not enough disk space",
   "importErrorDbError": "Failed to write to database",
   "importErrorUnknown": "Unknown error",
-  "tagsTitle": "Tags",
-  "tagsMerge": "Merge tags",
-  "tagsCreate": "Create tag",
-  "tagsActionsTooltip": "Tag actions",
-  "tagsEmptyTitle": "No tags yet",
-  "tagsEmptyBody": "Tag memes in bulk and they will show up here.",
-  "tagsCount": "{count} items",
-  "@tagsCount": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "tagsRename": "Rename",
-  "tagsDelete": "Delete",
   "settingsTitle": "Settings",
   "settingsAppearance": "Appearance",
   "settingsTheme": "Theme",
@@ -319,8 +335,6 @@
   "onboardingBody1": "Little Meme is local-first and works offline; imported images live in the app data directory.",
   "onboardingTitle2": "Import once, dedupe automatically",
   "onboardingBody2": "Import from folders or files; duplicates are skipped by content hash, and deleting the originals won't affect your library.",
-  "onboardingTitle3": "Find memes fast with tags",
-  "onboardingBody3": "Tag memes in bulk; multi-tag filtering favors intersections, and favorites stay pinned on top.",
   "commonCancel": "Cancel",
   "commonConfirm": "Confirm",
   "commonClose": "Close",
@@ -363,12 +377,10 @@
       }
     }
   },
-  "multiSelectTag": "Tags",
   "multiSelectSelectAll": "Select all",
   "memeActionCopy": "Copy",
   "memeActionFavorite": "Favorite",
   "memeActionUnfavorite": "Unfavorite",
-  "memeActionTag": "Tag",
   "memeActionDelete": "Delete",
   "memeSelectedSemantics": "Selected",
   "memeBadgeAnimated": "Animated",
@@ -383,73 +395,6 @@
   },
   "deleteConfirmBody": "The local files will also be deleted. This can't be undone.",
   "deleteConfirmAction": "Delete",
-  "tagPanelTitle": "Add tags to {count} memes",
-  "@tagPanelTitle": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "tagPanelSearchHint": "Search or type a new tag name",
-  "tagPanelCreateItem": "Create tag \"{name}\"",
-  "@tagPanelCreateItem": {
-    "placeholders": {
-      "name": {
-        "type": "String"
-      }
-    }
-  },
-  "tagPanelCreateConfirm": "Create tag \"{name}\"?",
-  "@tagPanelCreateConfirm": {
-    "placeholders": {
-      "name": {
-        "type": "String"
-      }
-    }
-  },
-  "tagPanelStateNone": "Not included",
-  "tagPanelStatePartial": "Partially included",
-  "tagPanelStateIncluded": "Included",
-  "tagPanelPendingAdd": "Pending add",
-  "tagPanelPendingRemove": "Pending remove",
-  "tagPanelRemoveMode": "Remove selected tags",
-  "tagPanelSuccess": "Tags updated",
-  "tagPanelNoTags": "No tags yet",
-  "tagsNameHint": "Tag name",
-  "tagsNameEmpty": "Name can't be empty",
-  "tagsNameTooLong": "Name can't exceed 64 characters",
-  "tagsNameDuplicate": "A tag with this name already exists",
-  "tagsDeleteConfirmTitle": "Delete tag \"{name}\"?",
-  "@tagsDeleteConfirmTitle": {
-    "placeholders": {
-      "name": {
-        "type": "String"
-      }
-    }
-  },
-  "tagsDeleteConfirmBody": "Only the tag is removed. Memes will not be deleted.",
-  "tagsRenameMergeConfirm": "This will merge into \"{target}\". The source tag will be deleted.",
-  "@tagsRenameMergeConfirm": {
-    "placeholders": {
-      "target": {
-        "type": "String"
-      }
-    }
-  },
-  "tagsMergeSourceLabel": "Source tag",
-  "tagsMergeTargetLabel": "Target tag",
-  "tagsMergeConfirm": "{count} memes will be merged into \"{target}\". The source tag will be deleted.",
-  "@tagsMergeConfirm": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      },
-      "target": {
-        "type": "String"
-      }
-    }
-  },
   "libraryRandomMeme": "Random meme",
   "trayMenuOpenMain": "Open main window",
   "trayMenuExit": "Exit",
@@ -457,6 +402,7 @@
   "shareUnsupported": "System share is not supported on this platform",
   "shareFileUnreadable": "File is unreadable and cannot be shared",
   "shareFailed": "Share failed, please retry",
+  "shareNormalizedFailed": "Could not compress; shared the original. Chat apps may show it as a still image",
   "settingsBackup": "Backup & Restore",
   "backupNotConfigured": "Complete WebDAV configuration first",
   "backupConfigure": "Configure WebDAV",
@@ -490,6 +436,18 @@
   "backupRestoreLoading": "Loading backups…",
   "backupRestoreEmpty": "No backups found",
   "backupRestoreListFailed": "Failed to load backups",
+  "backupDeleteTooltip": "Delete backup",
+  "backupDeleteConfirmTitle": "Delete remote backup?",
+  "backupDeleteConfirmBody": "This will permanently delete \"{name}\" from WebDAV and cannot be undone. Your local meme library will not be affected.",
+  "@backupDeleteConfirmBody": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "backupDeleteConfirmAction": "Delete",
+  "backupDeleteSuccess": "Remote backup deleted",
   "backupRestoreConfirmTitle": "Restore backup",
   "backupRestoreConfirmBody": "Your local meme library will be completely replaced by the selected backup, and the current library will be backed up first. This cannot be undone.",
   "backupRestoreConfirmAction": "Restore & replace local",

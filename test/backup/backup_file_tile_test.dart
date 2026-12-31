@@ -11,24 +11,40 @@ void main() {
     modified: DateTime.utc(2026, 12, 29, 14, 30),
   );
 
-  Future<void> pumpTile(WidgetTester tester, {VoidCallback? onTap}) async {
+  Future<void> pumpTile(
+    WidgetTester tester, {
+    VoidCallback? onTap,
+    VoidCallback? onDelete,
+    bool deleting = false,
+  }) async {
     await tester.pumpWidget(
       Directionality(
         textDirection: TextDirection.ltr,
         child: MediaQuery(
           data: const MediaQueryData(size: Size(400, 800)),
-          child: Theme(
-            data: ThemeData(
-              platform: TargetPlatform.windows,
-              visualDensity: VisualDensity.compact,
-              tapTargetSize: TapTargetSize.shrinkWrap,
-            ),
-            child: Center(
-              child: SizedBox(
-                width: 320,
-                child: BackupFileTile(entry: entry, onTap: onTap ?? () {}),
+          child: Overlay(
+            initialEntries: [
+              OverlayEntry(
+                builder: (context) => Theme(
+                  data: ThemeData(
+                    platform: TargetPlatform.windows,
+                    visualDensity: VisualDensity.compact,
+                    tapTargetSize: TapTargetSize.shrinkWrap,
+                  ),
+                  child: Center(
+                    child: SizedBox(
+                      width: 320,
+                      child: BackupFileTile(
+                        entry: entry,
+                        onTap: onTap ?? () {},
+                        onDelete: onDelete,
+                        deleting: deleting,
+                      ),
+                    ),
+                  ),
+                ),
               ),
-            ),
+            ],
           ),
         ),
       ),
@@ -64,5 +80,47 @@ void main() {
     await tester.pump();
 
     expect(tapped, isTrue);
+  });
+
+  testWidgets('行尾删除按钮存在且点击不触发行选择（AC-V20-03）', (tester) async {
+    var tapped = false;
+    var deleted = false;
+    await pumpTile(
+      tester,
+      onTap: () => tapped = true,
+      onDelete: () => deleted = true,
+    );
+
+    final buttonFinder = find.byType(IconButton);
+    expect(buttonFinder, findsOneWidget);
+    final buttonSize = tester.getSize(buttonFinder);
+    expect(buttonSize.width, greaterThanOrEqualTo(44));
+    expect(buttonSize.height, greaterThanOrEqualTo(44));
+
+    await tester.tap(buttonFinder);
+    await tester.pump();
+
+    expect(deleted, isTrue);
+    expect(tapped, isFalse);
+  });
+
+  testWidgets('删除进行中显示忙碌指示并禁用行点击与删除按钮（D-V20-02）', (tester) async {
+    var tapped = false;
+    var deleted = false;
+    await pumpTile(
+      tester,
+      onTap: () => tapped = true,
+      onDelete: () => deleted = true,
+      deleting: true,
+    );
+
+    expect(find.byType(ActivityIndicator), findsOneWidget);
+    expect(find.byType(IconButton), findsNothing);
+
+    await tester.tap(find.text(entry.name));
+    await tester.pump();
+
+    expect(tapped, isFalse);
+    expect(deleted, isFalse);
   });
 }

@@ -38,12 +38,21 @@ Uint8List _realPng() {
   return img.encodePng(image);
 }
 
-/// 伪造 findByHash 恒为空的 DAO，用于触发唯一键冲突分支。
+/// 伪造首次 findByHash 为空的 DAO，用于触发唯一键冲突分支，
+/// 冲突后的二次 findByHash 委托真实查询以验证既有记录回填（D-OS-14）。
 class _RacingMemeDao extends MemeDao {
   _RacingMemeDao(super.db);
 
+  bool _firstCheck = true;
+
   @override
-  Future<Meme?> findByHash(String hash) async => null;
+  Future<Meme?> findByHash(String hash) {
+    if (_firstCheck) {
+      _firstCheck = false;
+      return Future.value(null);
+    }
+    return super.findByHash(hash);
+  }
 }
 
 void main() {
@@ -102,10 +111,13 @@ void main() {
 
     final result = await processFile(source);
     expect(result.status, ImportItemStatus.succeeded);
+    expect(result.meme, isNotNull);
 
     final memes = await database.memeDao.all();
     expect(memes, hasLength(1));
     final meme = memes.single;
+    expect(result.meme, meme);
+    expect(result.meme!.id, meme.id);
     expect(meme.contentHash, sha256OfBytes(bytes));
     expect(meme.format, 'png');
     expect(meme.width, 16);
@@ -129,6 +141,9 @@ void main() {
     final second = await processFile(source);
     expect(first.status, ImportItemStatus.succeeded);
     expect(second.status, ImportItemStatus.skipped);
+    expect(first.meme, isNotNull);
+    expect(second.meme, isNotNull);
+    expect(second.meme!.id, first.meme!.id);
     expect(await database.memeDao.all(), hasLength(1));
   });
 
@@ -165,6 +180,8 @@ void main() {
     );
 
     expect(result.status, ImportItemStatus.skipped);
+    expect(result.meme, isNotNull);
+    expect(result.meme!.fileName, 'ff/ff/racer.png');
     // 库内仍只有预插入的那一条，刚落盘的文件被清理。
     expect(await database.memeDao.all(), hasLength(1));
     expect(
@@ -180,6 +197,7 @@ void main() {
     final result = await processFile(source);
     expect(result.status, ImportItemStatus.failed);
     expect(result.failureCode, ImportFailureCode.unsupportedFormat);
+    expect(result.meme, isNull);
     expect(await database.memeDao.all(), isEmpty);
     expect(paths.memes.listSync(recursive: true), isEmpty);
   });

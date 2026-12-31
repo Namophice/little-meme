@@ -128,6 +128,36 @@ void main() {
     await file.delete();
   });
 
+  test('删除远端备份成功后文件从服务端与列表消失（AC-V20-03）', () async {
+    final client = WebdavClient(config);
+    await client.ensureBackupDirectory();
+    server.putFile('/backups/20260101-000001.zip', [1, 2, 3]);
+    server.putFile('/backups/20260102-000002.zip', [4, 5, 6]);
+
+    await client.delete('20260101-000001.zip');
+
+    expect(server.files.containsKey('/backups/20260101-000001.zip'), isFalse);
+    expect(server.files.containsKey('/backups/20260102-000002.zip'), isTrue);
+    final entries = await client.listBackups();
+    expect(entries.map((e) => e.name), ['20260102-000002.zip']);
+  });
+
+  test('删除不存在的远端备份（404）映射为 notFound（AC-V20-04）', () async {
+    final client = WebdavClient(config);
+    await client.ensureBackupDirectory();
+
+    await expectLater(
+      client.delete('20260101-999999.zip'),
+      throwsA(
+        isA<BackupException>().having(
+          (e) => e.code,
+          'code',
+          BackupErrorCode.notFound,
+        ),
+      ),
+    );
+  });
+
   test('下载与上传内容一致', () async {
     final client = WebdavClient(config);
     await client.ensureBackupDirectory();

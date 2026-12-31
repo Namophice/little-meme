@@ -45,8 +45,13 @@ void main() {
       gridMemes: [_meme(1)],
     );
 
-    // 宽屏分组侧栏的「收藏」筛选行。
-    await tester.tap(find.text('收藏'));
+    // 库页筛选行的「仅收藏」胶囊（D-TS-03）。
+    await tester.tap(
+      find.descendant(
+        of: find.byKey(const ValueKey('library_filter_row')),
+        matching: find.text('仅收藏'),
+      ),
+    );
     await tester.pumpAndSettle();
 
     expect(find.text('筛选将在 M3 上线'), findsNothing);

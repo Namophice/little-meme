@@ -49,13 +49,6 @@ class _RecordingMemeActions implements MemeActions {
     }
 
     @override
-    Future<void> applyTagChanges({
-        required Iterable<int> memeIds,
-        required Iterable<int> addTagIds,
-        required Iterable<int> removeTagIds,
-    }) async {}
-
-    @override
     Future<bool> copyRandom() async => true;
 }
 
@@ -132,7 +125,7 @@ void main() {
         expect(fakePlatform.copied, isEmpty, reason: '收藏按钮点击不触发瓦片复制');
     });
 
-    testWidgets('桌面右键菜单：复制 / 收藏 / 设标签 / 删除（§2.10）', (tester) async {
+    testWidgets('桌面右键菜单：复制 / 收藏 / 删除，无「设标签」（D-TS-01）', (tester) async {
         debugDefaultTargetPlatformOverride = TargetPlatform.windows;
         addTearDown(() => debugDefaultTargetPlatformOverride = null);
         final fakeActions = _RecordingMemeActions();
@@ -149,9 +142,10 @@ void main() {
         await tester.tap(_tile(1), buttons: kSecondaryMouseButton);
         await tester.pumpAndSettle();
 
-        for (final label in ['复制', '收藏', '设标签', '删除']) {
+        for (final label in ['复制', '收藏', '删除']) {
             expect(find.text(label), findsWidgets);
         }
+        expect(find.text('设标签'), findsNothing);
 
         // 删除走二次确认（§2.5），确认后调用删除动作。
         await tester.tap(find.text('删除'));

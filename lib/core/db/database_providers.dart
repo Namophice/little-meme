@@ -23,7 +23,3 @@ final tagDaoProvider = Provider<TagDao>(
 final memeCountProvider = StreamProvider<int>(
   (ref) => ref.watch(memeDaoProvider).watchCount(),
 );
-
-final tagSummariesProvider = StreamProvider<List<TagWithCount>>(
-  (ref) => ref.watch(tagDaoProvider).watchAllWithCounts(),
-);

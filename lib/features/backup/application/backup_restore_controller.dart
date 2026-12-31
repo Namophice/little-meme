@@ -10,8 +10,8 @@ import '../domain/webdav_config.dart';
 import 'backup_service.dart';
 import 'restore_service.dart';
 
-/// 备份 / 恢复的运行阶段（cloud-sync A-SYNC-12）。
-enum BackupPhase { idle, testing, backingUp, listing, restoring }
+/// 备份 / 恢复的运行阶段（cloud-sync A-SYNC-12；V20 #45 新增 deleting）。
+enum BackupPhase { idle, testing, backingUp, listing, deleting, restoring }
 
 /// 备份 / 恢复控制器状态。
 class BackupRestoreState {
@@ -84,6 +84,9 @@ class BackupRestoreController extends Notifier<BackupRestoreState> {
 
   RestoreService get _restoreService => ref.read(restoreServiceProvider);
 
+  WebdavClient _createClient(WebdavConfig config) =>
+      ref.read(webdavClientFactoryProvider)(config);
+
   @override
   BackupRestoreState build() => const BackupRestoreState();
 
@@ -118,7 +121,7 @@ class BackupRestoreController extends Notifier<BackupRestoreState> {
     }
     state = state.copyWith(phase: BackupPhase.testing, clearError: true);
     try {
-      final client = WebdavClient(config);
+      final client = _createClient(config);
       await client.testConnection();
       return const BackupOpResult.success(null);
     } on BackupException catch (error) {
@@ -191,7 +194,7 @@ class BackupRestoreController extends Notifier<BackupRestoreState> {
     }
     state = state.copyWith(phase: BackupPhase.listing, clearError: true);
     try {
-      final client = WebdavClient(config);
+      final client = _createClient(config);
       final backups = await client.listBackups();
       state = state.copyWith(backups: backups);
       return BackupOpResult.success(backups);
@@ -204,6 +207,44 @@ class BackupRestoreController extends Notifier<BackupRestoreState> {
       AppLogger.error('列举备份失败', error);
       return const BackupOpResult.failure(
         BackupFailure(BackupErrorCode.unknown, '列举备份失败'),
+      );
+    } finally {
+      state = state.copyWith(phase: BackupPhase.idle);
+    }
+  }
+
+  /// 删除远端备份文件（FR-V20-03 / D-V20-02）：仅作用于 WebDAV 远端文件，
+  /// 不涉及本地表情库；失败保留既有列表不做本地预删。
+  Future<BackupOpResult<void>> deleteBackup(BackupListingEntry entry) async {
+    final config = state.config;
+    if (config == null || !config.isComplete) {
+      return const BackupOpResult.failure(
+        BackupFailure(BackupErrorCode.invalidConfig, '请先完成 WebDAV 配置'),
+      );
+    }
+    if (state.busy) {
+      return const BackupOpResult.failure(
+        BackupFailure(BackupErrorCode.unknown, '已有备份 / 恢复操作进行中'),
+      );
+    }
+    state = state.copyWith(phase: BackupPhase.deleting, clearError: true);
+    try {
+      final client = _createClient(config);
+      await client.delete(entry.name);
+      final remaining = state.backups
+          .where((item) => item.name != entry.name)
+          .toList();
+      state = state.copyWith(backups: remaining);
+      return const BackupOpResult.success(null);
+    } on BackupException catch (error) {
+      state = state.copyWith(
+        lastError: BackupFailure(error.code, error.message),
+      );
+      return BackupOpResult.failure(BackupFailure(error.code, error.message));
+    } catch (error) {
+      AppLogger.error('删除备份失败', error);
+      return const BackupOpResult.failure(
+        BackupFailure(BackupErrorCode.unknown, '删除备份失败'),
       );
     } finally {
       state = state.copyWith(phase: BackupPhase.idle);

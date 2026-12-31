@@ -1,6 +1,6 @@
 import 'dart:io';
 
-/// 内存版 WebDAV 服务：支持 PROPFIND / MKCOL / PUT / GET，供备份 / 恢复测试用。
+/// 内存版 WebDAV 服务：支持 PROPFIND / MKCOL / PUT / GET / DELETE，供备份 / 恢复测试用。
 class FakeWebdavServer {
   FakeWebdavServer._(this._server);
 
@@ -8,12 +8,33 @@ class FakeWebdavServer {
   final Map<String, List<int>> _files = {};
   final Map<String, DateTime> _modified = {};
 
+  /// 可选故障注入：返回非空状态码时，DELETE 直接以该状态码响应。
+  int? deleteFailureStatusCode;
+
   int get port => _server.port;
 
   Uri get baseUri => Uri.parse('http://127.0.0.1:$port/');
 
   /// 已上传对象的路径 → 内容。
   Map<String, List<int>> get files => Map.unmodifiable(_files);
+
+  /// 直接预置远端文件，便于删除 / 列举测试构造初始状态。
+  void putFile(String path, List<int> bytes, {DateTime? modified}) {
+    _files[path] = List<int>.from(bytes);
+    if (modified != null) {
+      _modified[path] = modified;
+    }
+  }
+
+  /// 直接移除远端文件，成功返回 true（与 HTTP DELETE 语义一致）。
+  bool removeFile(String path) {
+    final removed = _files.remove(path);
+    if (removed != null) {
+      _modified.remove(path);
+      return true;
+    }
+    return false;
+  }
 
   /// 设置 PROPFIND 返回的文件修改时间，供排序测试使用。
   void setModified(String path, DateTime modified) {
@@ -62,6 +83,20 @@ class FakeWebdavServer {
         }
       case 'PROPFIND':
         await _handlePropfind(request);
+      case 'DELETE':
+        if (deleteFailureStatusCode != null) {
+          request.response.statusCode = deleteFailureStatusCode!;
+          await request.response.close();
+          break;
+        }
+        if (_files.remove(request.uri.path) == null) {
+          request.response.statusCode = 404;
+          await request.response.close();
+        } else {
+          _modified.remove(request.uri.path);
+          request.response.statusCode = 204;
+          await request.response.close();
+        }
       default:
         request.response.statusCode = 405;
         await request.response.close();

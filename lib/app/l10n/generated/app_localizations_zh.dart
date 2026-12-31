@@ -13,13 +13,10 @@ class AppLocalizationsZh extends AppLocalizations {
   String get appName => 'Little Meme';
 
   @override
-  String get appTagline => '本地优先的开源表情包管理器';
+  String get appTagline => '开源、免费、跨平台的表情包管理器';
 
   @override
   String get navLibrary => '表情库';
-
-  @override
-  String get navTags => '标签管理';
 
   @override
   String get navSettings => '设置';
@@ -28,16 +25,73 @@ class AppLocalizationsZh extends AppLocalizations {
   String get libraryAll => '全部';
 
   @override
-  String get libraryFavorites => '收藏';
+  String get librarySearchHint => '在线搜索';
 
   @override
-  String get libraryUntagged => '未打标签';
+  String get onlineSearchSubmit => '搜索';
 
   @override
-  String get libraryTagGroup => '标签';
+  String get onlineSearchLoading => '正在在线搜索…';
 
   @override
-  String get librarySearchHint => '搜索标签';
+  String get onlineSearchEmptyTitle => '未找到相关表情';
+
+  @override
+  String onlineSearchEmptyBody(String query) {
+    return '没有找到与「$query」相关的表情，换个关键词试试。';
+  }
+
+  @override
+  String get onlineSearchExit => '返回表情库';
+
+  @override
+  String get onlineSearchErrorTitle => '在线搜索失败';
+
+  @override
+  String get onlineSearchErrorNetwork => '网络连接失败，请检查网络后重试。';
+
+  @override
+  String get onlineSearchErrorTimeout => '请求超时，请稍后重试。';
+
+  @override
+  String get onlineSearchErrorParseFailed => '市场页面解析失败，请稍后重试。';
+
+  @override
+  String get onlineSearchErrorNotFound => '未找到市场服务页面，请稍后重试。';
+
+  @override
+  String get onlineSearchErrorUnknown => '发生未知错误，请重试。';
+
+  @override
+  String get onlineSearchLoadMoreFailed => '加载更多失败';
+
+  @override
+  String onlineSearchImportFailed(String reason) {
+    return '导入表情失败：$reason';
+  }
+
+  @override
+  String get onlineSearchDownloadFailed => '下载图片失败，请重试';
+
+  @override
+  String get onlineSearchImageLazyHint => '点击下载';
+
+  @override
+  String get onlineSearchImageLoadFailed => '加载预览失败，点按重试';
+
+  @override
+  String get onlineSearchMarketAttributionTitle => '表情包市场致谢';
+
+  @override
+  String get onlineSearchMarketAttributionRow => '在线表情包市场';
+
+  @override
+  String onlineSearchMarketAttributionSubtitle(String name, String url) {
+    return '感谢 $name（$url）提供在线搜索；图片版权归原作者与市场所有';
+  }
+
+  @override
+  String get onlineSearchOpenMarketFailed => '无法打开市场主页';
 
   @override
   String get librarySortLabel => '排序';
@@ -77,15 +131,10 @@ class AppLocalizationsZh extends AppLocalizations {
   String get libraryNoResultTitle => '没有符合条件的结果';
 
   @override
-  String get libraryNoResultBody => '试试清除筛选或换一组标签。';
+  String get libraryNoResultBody => '试试清除筛选或切换到「全部」。';
 
   @override
   String get libraryClearFilters => '清除筛选';
-
-  @override
-  String librarySelectedTags(int count) {
-    return '已选 $count 个标签（交集优先展示）';
-  }
 
   @override
   String get importTitle => '导入表情';
@@ -217,35 +266,6 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get importErrorUnknown => '未知错误';
-
-  @override
-  String get tagsTitle => '标签管理';
-
-  @override
-  String get tagsMerge => '合并标签';
-
-  @override
-  String get tagsCreate => '新建标签';
-
-  @override
-  String get tagsActionsTooltip => '标签操作';
-
-  @override
-  String get tagsEmptyTitle => '还没有标签';
-
-  @override
-  String get tagsEmptyBody => '选中表情后批量打标签，标签会显示在这里。';
-
-  @override
-  String tagsCount(int count) {
-    return '$count 张';
-  }
-
-  @override
-  String get tagsRename => '重命名';
-
-  @override
-  String get tagsDelete => '删除';
 
   @override
   String get settingsTitle => '设置';
@@ -593,12 +613,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get onboardingBody2 => '从目录或文件导入，按内容哈希跳过重复图片，原文件删除不影响库内表情。';
 
   @override
-  String get onboardingTitle3 => '用标签快速找图';
-
-  @override
-  String get onboardingBody3 => '选中表情批量打标签；多选标签时交集优先展示，常用表情可以收藏置顶。';
-
-  @override
   String get commonCancel => '取消';
 
   @override
@@ -706,9 +720,6 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String get multiSelectTag => '标签';
-
-  @override
   String get multiSelectSelectAll => '全选';
 
   @override
@@ -719,9 +730,6 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get memeActionUnfavorite => '取消收藏';
-
-  @override
-  String get memeActionTag => '设标签';
 
   @override
   String get memeActionDelete => '删除';
@@ -747,84 +755,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get deleteConfirmAction => '删除';
 
   @override
-  String tagPanelTitle(int count) {
-    return '为 $count 张表情添加标签';
-  }
-
-  @override
-  String get tagPanelSearchHint => '搜索或输入新标签名';
-
-  @override
-  String tagPanelCreateItem(String name) {
-    return '创建标签「$name」';
-  }
-
-  @override
-  String tagPanelCreateConfirm(String name) {
-    return '创建标签「$name」？';
-  }
-
-  @override
-  String get tagPanelStateNone => '未包含';
-
-  @override
-  String get tagPanelStatePartial => '部分已含';
-
-  @override
-  String get tagPanelStateIncluded => '已含';
-
-  @override
-  String get tagPanelPendingAdd => '待追加';
-
-  @override
-  String get tagPanelPendingRemove => '待移除';
-
-  @override
-  String get tagPanelRemoveMode => '移除选中标签';
-
-  @override
-  String get tagPanelSuccess => '已更新标签';
-
-  @override
-  String get tagPanelNoTags => '还没有标签';
-
-  @override
-  String get tagsNameHint => '标签名称';
-
-  @override
-  String get tagsNameEmpty => '名称不能为空';
-
-  @override
-  String get tagsNameTooLong => '名称不能超过 64 个字符';
-
-  @override
-  String get tagsNameDuplicate => '已存在同名标签';
-
-  @override
-  String tagsDeleteConfirmTitle(String name) {
-    return '删除标签「$name」？';
-  }
-
-  @override
-  String get tagsDeleteConfirmBody => '仅移除标签，表情不会被删除。';
-
-  @override
-  String tagsRenameMergeConfirm(String target) {
-    return '将合并到「$target」，源标签会被删除';
-  }
-
-  @override
-  String get tagsMergeSourceLabel => '源标签';
-
-  @override
-  String get tagsMergeTargetLabel => '目标标签';
-
-  @override
-  String tagsMergeConfirm(int count, String target) {
-    return '将把 $count 张表情合并到「$target」，源标签会被删除';
-  }
-
-  @override
   String get libraryRandomMeme => '随机一张';
 
   @override
@@ -844,6 +774,9 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get shareFailed => '分享失败，请重试';
+
+  @override
+  String get shareNormalizedFailed => '压缩失败，已分享原图，聊天软件可能显示为静图';
 
   @override
   String get settingsBackup => '备份与恢复';
@@ -924,6 +857,23 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get backupRestoreListFailed => '读取备份列表失败';
+
+  @override
+  String get backupDeleteTooltip => '删除备份';
+
+  @override
+  String get backupDeleteConfirmTitle => '删除远端备份？';
+
+  @override
+  String backupDeleteConfirmBody(String name) {
+    return '将从 WebDAV 永久删除备份文件「$name」，删除后不可恢复，不影响本地表情库。';
+  }
+
+  @override
+  String get backupDeleteConfirmAction => '删除';
+
+  @override
+  String get backupDeleteSuccess => '已删除远端备份';
 
   @override
   String get backupRestoreConfirmTitle => '恢复备份';

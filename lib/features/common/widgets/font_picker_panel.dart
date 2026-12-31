@@ -23,12 +23,17 @@ class FontPickerPanel extends ConsumerStatefulWidget {
     super.key,
     required this.onSelectionChanged,
     this.initialPreference,
-  });
+    this.itemSpacing = 0,
+  }) : assert(itemSpacing >= 0, '参数 - itemSpacing 不能为负数');
 
   final ValueChanged<FontFamilyInfo> onSelectionChanged;
 
   /// 初始选中项；null 时使用当前活动字体。
   final FontPreference? initialPreference;
+
+  /// 相邻字体列表项之间的垂直间距（FR-V20-01 / D-V20-04）。
+  /// 默认 0 保持既有紧凑布局，仅首启引导页传入 8。
+  final double itemSpacing;
 
   @override
   ConsumerState<FontPickerPanel> createState() => _FontPickerPanelState();
@@ -91,31 +96,40 @@ class _FontPickerPanelState extends ConsumerState<FontPickerPanel> {
     final genericVisible = visible.where((item) => !item.isBundled).toList();
 
     final listChildren = <Widget>[];
+    final itemSpacing = widget.itemSpacing;
     if (bundledVisible.isNotEmpty) {
       listChildren.add(_sectionHeader(theme, l10n.fontSectionBundled));
-      listChildren.addAll(
-        bundledVisible.map(
-          (item) => _FontTile(
+      for (var index = 0; index < bundledVisible.length; index++) {
+        if (index > 0 && itemSpacing > 0) {
+          listChildren.add(SizedBox(height: itemSpacing));
+        }
+        final item = bundledVisible[index];
+        listChildren.add(
+          _FontTile(
             item: item,
             locale: locale,
             selected: item.id == selected?.id,
             onTap: () => _select(item),
           ),
-        ),
-      );
+        );
+      }
     }
     if (genericVisible.isNotEmpty) {
       listChildren.add(_sectionHeader(theme, l10n.fontSectionGeneric));
-      listChildren.addAll(
-        genericVisible.map(
-          (item) => _FontTile(
+      for (var index = 0; index < genericVisible.length; index++) {
+        if (index > 0 && itemSpacing > 0) {
+          listChildren.add(SizedBox(height: itemSpacing));
+        }
+        final item = genericVisible[index];
+        listChildren.add(
+          _FontTile(
             item: item,
             locale: locale,
             selected: item.id == selected?.id,
             onTap: () => _select(item),
           ),
-        ),
-      );
+        );
+      }
     }
 
     // 可滚动布局：小窗口（首启移动端 / 测试视口）下整体滚动，

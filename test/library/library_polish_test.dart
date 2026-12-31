@@ -1,8 +1,11 @@
+import 'package:drift/drift.dart' show Value;
+import 'package:drift/native.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:little_meme/app/shell/app_dock.dart';
 import 'package:little_meme/app/theme/app_tokens.dart';
-import 'package:little_meme/core/db/app_database.dart' show Meme;
+import 'package:little_meme/core/db/app_database.dart';
+import 'package:little_meme/core/db/database_providers.dart';
 import 'package:little_meme/features/common/widgets/outlined_shape.dart';
 import 'package:little_meme/features/library/presentation/library_page.dart';
 import 'package:little_meme/features/library/presentation/meme_grid.dart';
@@ -137,8 +140,8 @@ void main() {
       final outlined = tester
           .widgetList<OutlinedShape>(find.byType(OutlinedShape))
           .toList();
-      // 搜索框 + 2 个瓦片（仅收藏已移出桌面工具条，D-UX38）。
-      expect(outlined, hasLength(3));
+      // 搜索框 + 2 个筛选胶囊（全部 / 仅收藏）+ 2 个瓦片（D-TS-03）。
+      expect(outlined, hasLength(5));
 
       final tiles = outlined
           .where((widget) => widget.shape is RoundedRectangleBorder)
@@ -156,25 +159,35 @@ void main() {
       final toolbar = outlined
           .where((widget) => widget.shape is! RoundedRectangleBorder)
           .toList();
-      expect(toolbar, hasLength(1), reason: '仅搜索框');
+      expect(toolbar, hasLength(3), reason: '搜索框 + 全部 / 仅收藏两个筛选胶囊');
+      // 搜索框与未选中胶囊走描边令牌，选中态胶囊描边与主色填充同色（D-L04 / D-TS-03）。
+      expect(toolbar[0].color, toolbarOutline, reason: '搜索框描边');
+      expect(toolbar[1].color, scheme.primary, reason: '选中态「全部」胶囊描边');
+      expect(toolbar[2].color, toolbarOutline, reason: '未选中「仅收藏」胶囊描边');
       for (final item in toolbar) {
-        expect(item.color, toolbarOutline);
         expect(item.width, 1);
       }
       // 输入框控件圆角 12（superellipse）。
       expect(
-        (toolbar.first.shape as RoundedSuperellipseBorder).borderRadius,
+        (toolbar[0].shape as RoundedSuperellipseBorder).borderRadius,
         AppShape.all(12).borderRadius,
       );
     });
 
-    testWidgets('搜索独占首行，排序、随机一张依次位于第二行（AC-UX26）', (tester) async {
+    testWidgets('搜索独占首行，排序、随机一张位于第二行，下方独立筛选行含全部 / 仅收藏（AC-TS-04 / AC-TS-08）', (tester) async {
       await pumpPrismApp(
         tester,
         viewSize: const Size(1400, 900),
         memeCount: 2,
         gridMemes: _memes(2),
       );
+
+      final searchField = tester.widget<SearchField>(
+        find.byKey(const ValueKey('library_search_field')),
+      );
+      expect(searchField.hintText, '在线搜索');
+      expect(searchField.onChanged, isNotNull);
+      expect(searchField.onSubmitted, isNotNull);
 
       final searchRect = tester.getRect(
         find.byKey(const ValueKey('library_search_field')),
@@ -185,6 +198,9 @@ void main() {
       final randomRect = tester.getRect(
         find.byKey(const ValueKey('library_random_button')),
       );
+      final filterRow = find.byKey(const ValueKey('library_filter_row'));
+      expect(filterRow, findsOneWidget);
+      final filterRowRect = tester.getRect(filterRow);
       final actionsScroll = find.byKey(
         const ValueKey('library_toolbar_actions_scroll'),
       );
@@ -198,8 +214,43 @@ void main() {
         tester.widget<SingleChildScrollView>(actionsScroll).scrollDirection,
         Axis.horizontal,
       );
-      // 桌面工具条不再有「仅收藏」（D-UX38）。
-      expect(find.text('仅收藏'), findsNothing);
+
+      // 独立筛选行位于工具条下方，仅含「全部」「仅收藏」，工具条内无「仅收藏」（D-TS-03 / AC-TS-04）。
+      expect(filterRowRect.top, greaterThanOrEqualTo(randomRect.bottom));
+      expect(
+        find.descendant(of: filterRow, matching: find.text('全部')),
+        findsOneWidget,
+      );
+      expect(
+        find.descendant(of: filterRow, matching: find.text('仅收藏')),
+        findsOneWidget,
+      );
+      expect(find.text('未打标签'), findsNothing);
+      expect(find.text('仅收藏'), findsOneWidget, reason: '全页仅筛选行一处「仅收藏」');
+
+      // 点击「仅收藏」选中，再点回到「全部」。
+      final favChip = find.ancestor(
+        of: find.descendant(of: filterRow, matching: find.text('仅收藏')),
+        matching: find.byType(Chip),
+      );
+      final allChip = find.ancestor(
+        of: find.descendant(of: filterRow, matching: find.text('全部')),
+        matching: find.byType(Chip),
+      );
+      expect(tester.widget<Chip>(allChip).selected, isTrue);
+      expect(tester.widget<Chip>(favChip).selected, isFalse);
+
+      await tester.tap(favChip);
+      await tester.pumpAndSettle();
+      expect(tester.widget<Chip>(favChip).selected, isTrue);
+      expect(tester.widget<Chip>(allChip).selected, isFalse);
+      expect(find.text('筛选出 2 张'), findsOneWidget);
+
+      await tester.tap(allChip);
+      await tester.pumpAndSettle();
+      expect(tester.widget<Chip>(allChip).selected, isTrue);
+      expect(tester.widget<Chip>(favChip).selected, isFalse);
+      expect(find.text('共 2 张'), findsOneWidget);
     });
 
     testWidgets('排序按钮走描边令牌与控件圆角（AC-L03）', (tester) async {
@@ -287,11 +338,13 @@ void main() {
         lessThan(tester.getRect(find.byType(AppDock)).top),
       );
 
-      // 搜索框 + 仅收藏 + 全部 / 未打标签 chips + 2 个瓦片。
-      expect(find.byType(OutlinedShape), findsNWidgets(6));
+      // 搜索框 + 全部 / 仅收藏 chips + 2 个瓦片（AC-TS-02）。
+      expect(find.byType(OutlinedShape), findsNWidgets(5));
     });
 
-    testWidgets('移动筛选胶囊顺序为 全部 → 仅收藏 → 未打标签（AC-UX37）', (tester) async {
+    testWidgets('移动筛选胶囊仅含 全部 → 仅收藏，无未打标签且互斥切换（AC-TS-02 / AC-TS-08）', (
+      tester,
+    ) async {
       await pumpPrismApp(
         tester,
         viewSize: const Size(400, 800),
@@ -299,7 +352,12 @@ void main() {
         gridMemes: _memes(2),
       );
 
-      final filterBar = find.byKey(const ValueKey('library_mobile_filter_bar'));
+      final searchField = tester.widget<SearchField>(
+        find.byKey(const ValueKey('library_search_field')),
+      );
+      expect(searchField.hintText, '在线搜索');
+
+      final filterBar = find.byKey(const ValueKey('library_filter_row'));
       expect(
         find.descendant(of: filterBar, matching: find.text('全部')),
         findsOneWidget,
@@ -308,37 +366,129 @@ void main() {
         find.descendant(of: filterBar, matching: find.text('仅收藏')),
         findsOneWidget,
       );
-      expect(
-        find.descendant(of: filterBar, matching: find.text('未打标签')),
-        findsOneWidget,
-      );
+      expect(find.text('未打标签'), findsNothing);
 
-      // 顺序：全部 → 仅收藏 → 未打标签（D-UX38）。
+      // 顺序：全部 → 仅收藏（D-TS-03）。
       final allRect = tester.getRect(
         find.descendant(of: filterBar, matching: find.text('全部')),
       );
       final favRect = tester.getRect(
         find.descendant(of: filterBar, matching: find.text('仅收藏')),
       );
-      final untaggedRect = tester.getRect(
-        find.descendant(of: filterBar, matching: find.text('未打标签')),
-      );
       expect(allRect.right, lessThanOrEqualTo(favRect.left));
-      expect(favRect.right, lessThanOrEqualTo(untaggedRect.left));
 
-      // 仅收藏胶囊与 onlyFavorites 同源：点击选中 / 再点取消。
-      final favoritesChip = find.ancestor(
-        of: find.text('仅收藏'),
+      // 仅收藏胶囊与 onlyFavorites 同源：点击选中 / 再点取消，与「全部」互斥。
+      final allChip = find.ancestor(
+        of: find.descendant(of: filterBar, matching: find.text('全部')),
         matching: find.byType(Chip),
       );
+      final favoritesChip = find.ancestor(
+        of: find.descendant(of: filterBar, matching: find.text('仅收藏')),
+        matching: find.byType(Chip),
+      );
+      expect(tester.widget<Chip>(allChip).selected, isTrue);
       expect(tester.widget<Chip>(favoritesChip).selected, isFalse);
+
       await tester.tap(favoritesChip);
       await tester.pumpAndSettle();
       expect(tester.widget<Chip>(favoritesChip).selected, isTrue);
+      expect(tester.widget<Chip>(allChip).selected, isFalse);
 
       await tester.tap(favoritesChip);
       await tester.pumpAndSettle();
       expect(tester.widget<Chip>(favoritesChip).selected, isFalse);
+      expect(tester.widget<Chip>(allChip).selected, isTrue);
+    });
+
+    testWidgets('桌面重启恢复「仅收藏」筛选态，列表与计数按仅收藏结果展示（AC-TS-05）', (
+      tester,
+    ) async {
+      final dbWithFav = AppDatabase(NativeDatabase.memory());
+      addTearDown(dbWithFav.close);
+      final favId = await dbWithFav.memeDao.insertMeme(
+        MemesCompanion.insert(
+          fileName: 'ab/cd/fav1.png',
+          contentHash: 'hash-fav1',
+          format: 'png',
+          width: 16,
+          height: 16,
+          byteSize: 10,
+          importedAt: 1,
+          favoritedAt: const Value(1000),
+        ),
+      );
+      expect(favId, 1);
+      await dbWithFav.memeDao.insertMeme(
+        MemesCompanion.insert(
+          fileName: 'ab/cd/plain2.png',
+          contentHash: 'hash-plain2',
+          format: 'png',
+          width: 16,
+          height: 16,
+          byteSize: 10,
+          importedAt: 2,
+        ),
+      );
+
+      final prefs = await pumpPrismApp(
+        tester,
+        viewSize: const Size(1400, 900),
+        initialValues: {
+          'settings.locale': 'zh',
+          'onboarding.completed': true,
+          'settings.library_filter': 'favorites',
+        },
+        useRealGrid: true,
+        extraOverrides: [appDatabaseProvider.overrideWithValue(dbWithFav)],
+      );
+      expect(prefs.getString('settings.library_filter'), 'favorites');
+      final favChip = find.ancestor(
+        of: find.text('仅收藏'),
+        matching: find.byType(Chip),
+      );
+      expect(tester.widget<Chip>(favChip).selected, isTrue);
+      expect(find.text('筛选出 1 张'), findsOneWidget);
+      expect(find.byType(ClipRRect), findsOneWidget);
+
+      // 卸载树取消 drift 订阅。
+      await tester.pumpWidget(const SizedBox());
+      await tester.pump(const Duration(milliseconds: 1));
+    });
+
+    testWidgets('移动重启恢复「仅收藏」且无收藏时展示空态与「清除筛选」，点击后回退「全部」（AC-TS-06）', (
+      tester,
+    ) async {
+      final emptyDb = AppDatabase(NativeDatabase.memory());
+      addTearDown(emptyDb.close);
+      final mobilePrefs = await pumpPrismApp(
+        tester,
+        viewSize: const Size(400, 800),
+        initialValues: {
+          'settings.locale': 'zh',
+          'onboarding.completed': true,
+          'settings.library_filter': 'favorites',
+        },
+        useRealGrid: true,
+        extraOverrides: [appDatabaseProvider.overrideWithValue(emptyDb)],
+      );
+      final mobileFavChip = find.ancestor(
+        of: find.text('仅收藏'),
+        matching: find.byType(Chip),
+      );
+      expect(tester.widget<Chip>(mobileFavChip).selected, isTrue);
+      expect(find.text('没有符合条件的结果'), findsOneWidget);
+      expect(find.text('清除筛选'), findsOneWidget);
+
+      // 点击「清除筛选」回退「全部」并写回偏好。
+      await tester.tap(find.text('清除筛选'));
+      await tester.pumpAndSettle();
+      expect(find.text('还没有表情'), findsOneWidget);
+      expect(tester.widget<Chip>(mobileFavChip).selected, isFalse);
+      expect(mobilePrefs.getString('settings.library_filter'), 'all');
+
+      // 卸载树取消 drift 订阅。
+      await tester.pumpWidget(const SizedBox());
+      await tester.pump(const Duration(milliseconds: 1));
     });
 
     testWidgets('状态栏高度不压工具条（AC-L02）', (tester) async {

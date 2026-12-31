@@ -105,10 +105,11 @@ class ImportPipeline implements ImportProcessor {
       }
       final format = signature.format;
 
-      // 查重：内容哈希已在库中 → 跳过。
-      if (await dao.findByHash(hash) != null) {
+      // 查重：内容哈希已在库中 → 跳过并返回既有记录（D-OS-14）。
+      final existing = await dao.findByHash(hash);
+      if (existing != null) {
         await storage.deleteQuietly(temp);
-        return const ImportItemResult.skipped();
+        return ImportItemResult.skipped(meme: existing);
       }
 
       // 解码探测：失败 / 超限不入库（isAnimated 以探测为准）。
@@ -149,27 +150,26 @@ class ImportPipeline implements ImportProcessor {
             importedAt: now().millisecondsSinceEpoch,
           ),
         );
-        await _notifyImported(
-          onImported,
-          Meme(
-            id: id,
-            fileName: relativePath,
-            thumbName: null,
-            contentHash: hash,
-            format: fileExtensionFor(format),
-            isAnimated: probeResult.isAnimated,
-            width: probeResult.width,
-            height: probeResult.height,
-            byteSize: after.size,
-            importedAt: now().millisecondsSinceEpoch,
-            favoritedAt: null,
-          ),
+        final importedMeme = Meme(
+          id: id,
+          fileName: relativePath,
+          thumbName: null,
+          contentHash: hash,
+          format: fileExtensionFor(format),
+          isAnimated: probeResult.isAnimated,
+          width: probeResult.width,
+          height: probeResult.height,
+          byteSize: after.size,
+          importedAt: now().millisecondsSinceEpoch,
+          favoritedAt: null,
         );
-        return const ImportItemResult.succeeded();
+        await _notifyImported(onImported, importedMeme);
+        return ImportItemResult.succeeded(meme: importedMeme);
       } on SqliteException catch (error) {
         if (error.extendedResultCode == _sqliteConstraintUnique) {
           await storage.deleteQuietly(storage.paths.memeFile(relativePath));
-          return const ImportItemResult.skipped();
+          final existing = await dao.findByHash(hash);
+          return ImportItemResult.skipped(meme: existing);
         }
         rethrow;
       }

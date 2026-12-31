@@ -1,7 +1,7 @@
 # LittleMeme 技术架构设计
 
-> 状态：初稿 · 含字体/语言迭代 · 含视觉/主题重构（§14）
-> 最后更新：2026-12-27
+> 状态：初稿 · 含字体/语言迭代 · 含视觉/主题重构（§14）· 含在线搜索与表情包市场接入（§19）
+> 最后更新：2026-12-31
 
 ## 1. 架构目标
 
@@ -23,16 +23,17 @@
 | 文件选择 | `file_picker` | Windows 可选目录 / 多文件；Android 仅多选文件（不提供目录导入，2026-12-17 从设计移除，D-043） |
 | 哈希 | `crypto`（流式 SHA-256） | 大文件分块读取，避免一次性载入内存 |
 | 图片处理 | `image`（纯 Dart，跑在 isolate） | 生成缩略图、读取尺寸、取动图首帧；不引入原生编译依赖 |
-| 动图可见性 | `visibility_detector` | 判断瓦片是否在视口内，控制播放/暂停 |
+| 动图可见性 | 无额外依赖（2026-12-30 移除 `visibility_detector`） | 网格几何重算判断瓦片是否在视口内，控制播放/暂停（Issue #43） |
 | 全局快捷键 | `hotkey_manager` | Windows 使用 `RegisterHotKey`，无需管理员权限 |
 | 窗口控制 | `window_manager` | 窗口位置 / 尺寸持久化与恢复、前置、关窗分流到托盘（快捷面板的置顶 / 无边框 / 失焦隐藏已随面板移除，2026-12-17 `ux-fixes.md` D-UX03） |
 | 剪贴板图片 | `super_clipboard` | 跨平台写入图片；Windows 上如遇兼容问题用 `win32` 写 DIB 兜底 |
-| 分享 | `share_plus` | Android 系统分享面板 |
+| 分享 | `share_plus` | Android 系统分享面板；分享前规格化（动图压进可动规格、大图压缩）与显式 MIME 由应用侧完成（Issue #40 / #41，2026-12-30） |
 | 国际化 | `flutter_localizations` + ARB | 首版简体中文 + 英文，文案全部走资源文件 |
 | 字体加载 | Flutter `FontLoader` + `assets/fonts/` | 启动只加载默认字体 Noto Sans SC；其余字体懒加载；仅支持 TTF/OTF |
 | 字体元数据 | `tief_fonts`（候选）或自研 `name`/`cmap` 解析 | 读取族名、显示名与语言覆盖；解析失败以文件名降级 |
 | 偏好存储 | `shared_preferences` | 快捷键组合、默认排序、动图策略、明暗模式与主题色、语言与字体等轻量配置；与业务数据分离 |
 | 日志 | `logging` + 自建文件 sink | 写入 `<root>/logs/`，按天滚动 |
+| 在线搜索 HTML 解析 | `html: 0.15.8`（精确锁版本，2026-12-31，D-OS-13） | 仅用于斗图啦纯 SSR HTML 结果页 DOM 解析；传输层复用 `dart:io` `HttpClient` |
 
 > 选择原则：优先纯 Dart 或成熟插件，减少自维护的原生代码；平台相关代码只允许出现在 `lib/platform/`。
 
@@ -222,9 +223,9 @@ flowchart LR
 ## 10. 构建与发布
 
 - **应用标识**：`icu.namophice.littlememe`（Android 包名、Windows 应用 ID 统一）；显示名 `Little Meme`（D-033）
-- **版本号**：`MAJOR.MINOR.PATCH+BUILD`，与 Git tag 对齐（当前发布 `v0.1.3` 正式版已于 2026-12-29 发布（2026-12-29 由 `v0.1.2` 调整）；`v0.1.2` 正式版于 2026-12-28 发布；上一发布 `v0.1.2-beta.1` 已于 2026-12-27 发布，2026-12-27 由 `v0.1.2-beta.0` 调整（`v0.1.2-beta.1.md` D-UX47）；`v0.1.2-beta.0` 于 2026-12-26 由 `v0.1.1-beta.2` 调整（`v0.1.2-beta.0.md` D-UX43）；`v0.1.1-beta.2` 于 2026-12-25 由 `v0.1.1-beta.1` 调整（D-055）；`v0.1.1-beta.1` 于 2026-12-24 由 `v0.1.1-beta.0` 调整；原口径见 `import-confirm.md` D-UX12）。
+- **版本号**：`MAJOR.MINOR.PATCH+BUILD`，与 Git tag 对齐（当前发布 `v0.2.0` 正式版已于 2026-12-31 发布；上一发布 `v0.1.4` 正式版于 2026-12-30 发布；上一发布 `v0.1.3` 正式版于 2026-12-29 发布（由 `v0.1.2` 调整）；`v0.1.2` 正式版于 2026-12-28 发布；上一发布 `v0.1.2-beta.1` 已于 2026-12-27 发布，2026-12-27 由 `v0.1.2-beta.0` 调整（`v0.1.2-beta.1.md` D-UX47）；`v0.1.2-beta.0` 于 2026-12-26 由 `v0.1.1-beta.2` 调整（`v0.1.2-beta.0.md` D-UX43）；`v0.1.1-beta.2` 于 2026-12-25 由 `v0.1.1-beta.1` 调整（D-055）；`v0.1.1-beta.1` 于 2026-12-24 由 `v0.1.1-beta.0` 调整；原口径见 `import-confirm.md` D-UX12）。
 - **Windows**：`flutter build windows --release`，产物为目录形态；打包为 zip 绿色版，后续再考虑安装器（Inno Setup / MSIX）。
-- **Android**：`flutter build apk --release --split-per-abi`，首版提供 `arm64-v8a`，必要时补 `armeabi-v7a`；使用自有签名密钥，密钥不入库。**本次发布（v0.1.3）仅构建 release 版 APK，不构建、不发布 debug 版 APK（2026-12-24，D-052；版本号 2026-12-25 由 D-055 调整为 beta.2；2026-12-26 D-UX43 调整为 v0.1.2-beta.0；2026-12-27 D-UX47 调整为 v0.1.2-beta.1；2026-12-29 调整为 v0.1.3）**。
+- **Android**：`flutter build apk --release --split-per-abi`，首版提供 `arm64-v8a`，必要时补 `armeabi-v7a`；使用自有签名密钥，密钥不入库。**本次发布（v0.2.0）仅构建 release 版 APK，不构建、不发布 debug 版 APK（2026-12-24，D-052；版本号 2026-12-25 由 D-055 调整为 beta.2；2026-12-26 D-UX43 调整为 v0.1.2-beta.0；2026-12-27 D-UX47 调整为 v0.1.2-beta.1；2026-12-29 调整为 v0.1.3；2026-12-30 调整为 v0.1.4；2026-12-31 调整为 v0.2.0）**。
 - **签名正式化（2026-12-25，D-053）**：release 优先用自有密钥签名（`android/key.properties` 驱动 `signingConfigs.release`），密钥不入库、经 GitHub 机密变量注入 CI；本地无 `key.properties`（或字段不全）时回退 debug 签名、不阻断本地开发，CI 侧机密变量缺失则「配置签名」步骤显式失败（不回退 debug 签名）。
 - **CI（可选）**：GitHub Actions 在打 tag 时构建双端产物并附加到 Release。
 - **macOS / Linux（实验性，Issue #19 / `macos-linux-packaging.md`）**：`macos/` 平台工程（bundle id `icu.namophice.littlememe`，显示名 `Little Meme`，沙盒关闭、不签名不公证）；产物 Linux x64 `tar.gz` 绿色包、macOS universal `.dmg`（`tool/ci/package_*.sh` + `.github/workflows/build-*.yml`）；验收以 CI 构建 + 自动化测试为准，未经真机验证（D-PKG-07 / D-PKG-08）。
@@ -259,7 +260,7 @@ flowchart LR
 | M2 导入 | 目录（Windows）/ 文件导入、哈希去重、缩略图、进度与报告 | 已实施（2026-12-13，见 `import.md`） |
 | M3 浏览与整理 | 网格墙、标签 CRUD、批量打标签、筛选排序、收藏、删除 | 已实施（2026-12-15，见 `library-organize.md` §11） |
 | M4 取用 | 剪贴板复制、Android 分享、Win 快捷键（快捷面板已于 2026-12-17 移除，改唤起主窗切表情库，见 `ux-fixes.md`） | 已实施（2026-12-15，见 `take-out.md` §11；剪贴板复制已随 click-copy 提前交付） |
-| M5 收尾 | 设置页、简中/英文 i18n、语言与字体选择、日志、打包发布、README/LICENSE | ✅ 已完成（2026-12-25 发布 **v0.1.1-beta.2**；2026-12-25 由 v0.1.1-beta.1 调整，D-055；2026-12-24 由 v0.1.1-beta.0 调整；原口径 2026-12-17 由 v0.1.0 调整，`import-confirm.md` D-UX12）· 已发布 **v0.1.2-beta.1**（2026-12-27，D-UX47；上一口径 v0.1.2-beta.0，2026-12-26，D-UX43）· v0.1.2 正式版（2026-12-28）· 已发布 **v0.1.3** 正式版（2026-12-29） |
+| M5 收尾 | 设置页、简中/英文 i18n、语言与字体选择、日志、打包发布、README/LICENSE | ✅ 已完成（2026-12-25 发布 **v0.1.1-beta.2**；2026-12-25 由 v0.1.1-beta.1 调整，D-055；2026-12-24 由 v0.1.1-beta.0 调整；原口径 2026-12-17 由 v0.1.0 调整，`import-confirm.md` D-UX12）· 已发布 **v0.1.2-beta.1**（2026-12-27，D-UX47；上一口径 v0.1.2-beta.0，2026-12-26，D-UX43）· v0.1.2 正式版（2026-12-28）· 已发布 **v0.1.3** 正式版（2026-12-29）· 已发布 **v0.1.4** 正式版（2026-12-30）· 已发布 **v0.2.0** 正式版（2026-12-31） |
 
 ## 13. 字体与语言迭代（2026-12-12）
 
@@ -419,7 +420,7 @@ lib/app/
 
 ### 15.2 依赖与约束
 
-- 不新增依赖（`visibility_detector`、`super_clipboard` 已在 `pubspec.yaml`）；不改 schema v1、不改偏好键；不改导入流水线与复制内容契约。
+- 不新增依赖（`visibility_detector` 已于 2026-12-30 随 Issue #43 移除，可见性改为网格几何重算；`super_clipboard` 已在 `pubspec.yaml`）；不改 schema v1、不改偏好键；不改导入流水线与复制内容契约。
 - `memeCountProvider` 改为按当前筛选条件（含搜索交集）计数；`importFiltersM3Hint` 提示键删除。
 - 依赖方向保持 `features → core`、`features → platform`；`core` 不依赖 features。
 - 性能：万级库下分页 120 条 / 页；筛选、搜索、计数查询按 `data-model.md` §4.1 / §4.6 的索引与 CTE 形状实现；动图同屏播放并发 ≤ 8 张。
@@ -458,3 +459,12 @@ lib/app/
 - **库页入口（D-UX38 / D-UX39 / D-UX40）**：桌面工具条移除「仅收藏」（侧栏 ★ 收藏保留）；移动筛选胶囊加入「仅收藏」于全部 / 未打标签之间、行 2 开关移除；多选操作条改底部居中悬浮胶囊容器 + Wrap 自动换行 + 保留「已选 N 张」；多选操作条新增「全选」按钮（仅当前已加载项，双端）。
 - **Android 通知与最近任务（D-UX41 / D-UX42）**：常驻通知定时检测（30 秒 + 回前台补检），缺失即按同一通知 ID 重建并确保 `specialUse` 前台服务存活；新增「隐藏程序后台界面」开关（偏好 `settings.hide_from_recents`，默认关），开启前二次确认弹框提醒锁定后台，确认后调用 `setExcludeFromRecents(true)`，关闭直接恢复，失败回退并提示。
 - **版本号（D-UX43）**：当前 / 待发布版本由 `v0.1.1-beta.2` 调整为 `v0.1.2-beta.0`（仅改当前口径，历史记录保留；build / versionCode 递增）。
+
+## 19. 主界面在线搜索与表情包市场接入（2026-12-31）
+
+> 需求、决策与验收见 [online-search.md](./online-search.md)（D-OS-01–19 / FR-OS-01–09 / AC-OS-01–12 / T-OS-01–07）。**状态：已实施并通过测试（2026-12-31，分支 `38-feature`）。**
+
+- **新增模块与依赖方向**：新增 `lib/features/online_search/`，分 `domain/`（`MemeMarket` 契约与错误码）、`data/`（`MarketHttpClient` + `DoutulaMarket` 适配器）、`application/`（`marketRegistryProvider`、`OnlineSearchController`、`SearchImageCache`、`SearchImportService`）、`presentation/`（`SearchResultGrid`、`SearchResultTile`、`SearchStateViews`）；`settings`、`library` 与 `online_search` 均只依赖 `MemeMarket` 抽象与 `marketRegistryProvider`，业务层不耦合斗图啦 URL 与 DOM 选择器。
+- **公共件抽取**：`lib/features/library/presentation/grid_visibility.dart` 抽出几何可见集重算 `GridVisibilityController` 与公共图片框 `GridTileFrame`，供 `MemeGrid` 与 `SearchResultGrid` 共用；`ImportItemResult` 增加可选 `meme` 字段供隐性导入复用。
+- **网络与缓存策略**：传输层沿用 `dart:io` `HttpClient`（不引入 `http`），仅精确锁版本新增 `html: 0.15.8` 用于 HTML DOM 解析；搜索图片缓存落盘 `<root>/tmp/search/`（启动 `paths.clearTmp()` 自动清理，总量上限 256 MB、下载并发 ≤ 2、单图 > 2 MB 展示懒加载、点击导入走既有 100 MB / 32 MP 上限）；进入搜索态时清空本地多选与播放槽，退出时清空播放槽并 bump `memePlaybackResyncProvider`。
+- **接入市场与致谢**：调研确认 `doutuba.com` 源站不可达，经用户确认接入 **斗图啦**（`https://www.doutula.com`，备用主机 `https://www.doutupk.com`）；中英文 README 与设置页「关于」区从 `marketRegistryProvider` 展示名称、链接、致谢与版权提示。

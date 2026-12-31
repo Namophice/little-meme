@@ -137,16 +137,6 @@ class SettingsController extends Notifier<AppSettings> {
     );
   }
 
-  void setSidebarTagsCollapsed(bool collapsed) {
-    if (state.sidebarTagsCollapsed == collapsed) {
-      return;
-    }
-    state = state.copyWith(sidebarTagsCollapsed: collapsed);
-    unawaited(
-      ref.read(settingsRepositoryProvider).saveSidebarTagsCollapsed(collapsed),
-    );
-  }
-
   /// 切换界面语言（立即生效，无需重启）。
   void setLocale(String code) {
     if (code == state.locale) {

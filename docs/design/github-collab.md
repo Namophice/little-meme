@@ -37,7 +37,7 @@
 
 ### 4.1 Issue 表单（bug_report.yml / feature_request.yml）
 
-- `bug_report.yml`：`name`「🐛 Bug 报告 / Bug report」、`title: "[Bug]: "`、`labels: [bug]`；正文字段——平台（dropdown：Windows 10/11 x64 / Android arm64-v8a / 其他）、应用版本（input，指向设置 → 关于）、问题描述（必填）、复现步骤（必填）、期望行为、实际行为、日志与截图（提示 `%APPDATA%\LittleMeme\` 日志路径）、两个必选 checkbox（已搜索重复 issue、已用最新版本）。
+- `bug_report.yml`：`name`「🐛 Bug 报告 / Bug report」、`title: "[Bug]: "`、`labels: [bug]`；正文字段——平台（dropdown，必填：Windows 10/11 (x64) / Android (arm64-v8a) / macOS (arm64 / x64) / Linux (x64) / 其他 / Other —— macOS / Linux 两项为 2026-12-30 追加，见 `bug-report-platform.md` D-BRP-01）、应用版本（input，指向设置 → 关于）、问题描述（必填）、复现步骤（必填）、期望行为、实际行为、日志与截图（提示 `%APPDATA%\LittleMeme\` 日志路径）、两个必选 checkbox（已搜索重复 issue、已用最新版本）。
 - `feature_request.yml`：`name`「✨ 功能请求 / Feature request」、`title: "[Feature]: "`、`labels: [enhancement]`；字段——场景与问题（必填，「什么场景下想做什么」）、期望方案（必填）、替代方案、附加上下文、必选 checkbox（已搜索重复与路线图）。
 - 两个表单均含开头 markdown 引导块：先搜索重复 issue；使用问题走 Discussions；安全问题走 SECURITY.md。
 - `config.yml`：`blank_issues_enabled: false`；contact_links 两条——「💬 使用问题 / Usage questions」→ `https://github.com/namophice/little-meme/discussions`；「🔒 安全漏洞 / Security vulnerability」→ `https://github.com/namophice/little-meme/security/advisories/new`。

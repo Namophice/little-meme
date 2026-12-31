@@ -1,6 +1,6 @@
 # LittleMeme
 
-> 一个本地优先的开源表情包管理器
+> 😗开源、免费、跨平台的表情包管理器✨
 
 <p align="center">
   <a href="./README.md"><img alt="简体中文" src="https://img.shields.io/badge/%E7%AE%80%E4%BD%93%E4%B8%AD%E6%96%87-FF7A45?style=for-the-badge"></a>
@@ -17,7 +17,7 @@
 
 LittleMeme 帮你把散落在硬盘、下载目录和聊天记录里的表情包集中管理起来：一次导入，用标签整理，需要时随手复制或分享。
 
-当前版本为 `v0.1.4`，可从 [GitHub Releases](https://github.com/namophice/little-meme/releases) 下载。需求与设计文档见 [`docs/design/`](./docs/design/)，变更记录见 [`CHANGELOG.md`](./CHANGELOG.md)。
+当前版本为 `v0.2.0`，可从 [GitHub Releases](https://github.com/namophice/little-meme/releases) 下载。需求与设计文档见 [`docs/design/`](./docs/design/)，变更记录见 [`CHANGELOG.md`](./CHANGELOG.md)。
 
 ### 特性
 
@@ -29,7 +29,8 @@ LittleMeme 帮你把散落在硬盘、下载目录和聊天记录里的表情包
   - 点击网格中的图片即复制到剪贴板（Windows / Android / Linux），轻提示确认
   - Windows：全局快捷键（默认 `Ctrl+Shift+M`）唤起主窗并切到表情库页
   - Android：调用系统分享，直接发送到微信/QQ 等应用
-- **收藏**：标记常用表情，可从侧栏 / 筛选胶囊只看收藏
+- **在线搜索**：在主界面搜索框按回车 / 搜索键显式提交关键词，接入在线表情包市场分页搜索；单击结果自动去重隐性导入本地库并执行桌面复制或移动分享
+- **收藏**：标记常用表情，可从筛选按钮只看收藏
 - **深色模式**：浅色 / 深色 / 跟随系统
 - **主题色预设**：8 套预设主题色（默认天青 sky），即点即用并持久化
 - **语言与自定义字体**：首版提供简体中文 / English；可选择开发者内置字体或系统通用字体，默认使用随包 Noto Sans SC
@@ -40,15 +41,15 @@ LittleMeme 帮你把散落在硬盘、下载目录和聊天记录里的表情包
 
 | 平台 | 状态 |
 | ---- | ---- |
-| Windows 10/11 (x64) | 已支持（v0.1.4） |
-| Android | 已支持（v0.1.4） |
+| Windows 10/11 (x64) | 已支持（v0.2.0） |
+| Android | 已支持（v0.2.0） |
 | macOS (x64 / arm64) | 实验性支持（未经真机验证，欢迎反馈） |
 | Linux (x64) | 实验性支持（未经真机验证，欢迎反馈） |
 | iOS | 暂不考虑 |
 
 ### 下载
 
-`v0.1.4` 是当前版本，各平台产物可从 [GitHub Releases](https://github.com/namophice/little-meme/releases) 下载。
+`v0.2.0` 是当前版本，各平台产物可从 [GitHub Releases](https://github.com/namophice/little-meme/releases) 下载。
 
 > 注：Android APK 仅提供 arm64-v8a 一份，使用 release 签名。macOS 与 Linux 产物为实验性支持（未经真机验证），首次打开与运行说明见下。
 
@@ -99,6 +100,12 @@ flutter build macos --release        # macOS（实验性支持）
 ### 贡献
 
 贡献流程暂未正式开放。贡献规范见 [CONTRIBUTING.md](./CONTRIBUTING.md)；使用问题请到 [Discussions](https://github.com/namophice/little-meme/discussions) 提问；安全问题见 [SECURITY.md](./SECURITY.md)；需求与建议欢迎开 [Issue](https://github.com/namophice/little-meme/issues)。
+
+### 致谢
+
+感谢 **[斗图啦（doutula.com）](https://www.doutula.com)** 提供在线表情包搜索来源与接口支持。
+
+> 说明：LittleMeme 仅接入公开搜索能力用于个人本地收藏与取用，所有搜索结果的图片版权均归原作者及原市场所有。如相关权利人认为展示不当，请联系我们处理。
 
 ### 许可证
 

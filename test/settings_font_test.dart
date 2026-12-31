@@ -1,5 +1,7 @@
+import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:prism_ui/prism_ui.dart' show NavigationDock;
+import 'package:little_meme/features/common/widgets/font_picker_panel.dart';
+import 'package:prism_ui/prism_ui.dart' show Card, NavigationDock;
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'support/pump_prism_app.dart';
@@ -43,6 +45,8 @@ void main() {
       );
       await tester.pumpAndSettle();
 
+      await tester.ensureVisible(find.text('应用字体'));
+      await tester.pumpAndSettle();
       await tester.tap(find.text('应用字体'));
       await tester.pumpAndSettle();
 
@@ -127,5 +131,37 @@ void main() {
     expect(find.text('Settings'), findsWidgets);
     expect(find.text('Language & font'), findsOneWidget);
     expect(find.text('Noto Sans SC（Bundled）'), findsOneWidget);
+  });
+
+  testWidgets('设置页字体对话框相邻项间距保持现状为 0（D-V20-04）', (tester) async {
+    await pumpPrismApp(
+      tester,
+      viewSize: const Size(800, 1200),
+      initialValues: {'settings.locale': 'en', 'onboarding.completed': true},
+    );
+
+    await tester.tap(
+      find.descendant(
+        of: find.byType(NavigationDock),
+        matching: find.text('Settings'),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('App font'));
+    await tester.pumpAndSettle();
+
+    final panel = find.byType(FontPickerPanel);
+    expect(panel, findsOneWidget);
+    final cards = find.descendant(of: panel, matching: find.byType(Card));
+    expect(cards, findsNWidgets(5));
+
+    final rects = [
+      for (var index = 0; index < cards.evaluate().length; index++)
+        tester.getRect(cards.at(index)),
+    ];
+    expect(rects[1].top - rects[0].bottom, closeTo(0.0, 0.01));
+    expect(rects[3].top - rects[2].bottom, closeTo(0.0, 0.01));
+    expect(rects[4].top - rects[3].bottom, closeTo(0.0, 0.01));
   });
 }

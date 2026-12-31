@@ -1,8 +1,10 @@
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:little_meme/core/db/app_database.dart';
+import 'package:little_meme/features/library/application/library_filter_controller.dart';
 import 'package:little_meme/platform/platform_services.dart';
 import 'package:prism_ui/prism_ui.dart';
 
@@ -66,11 +68,14 @@ Future<void> _pump(
 }
 
 void main() {
-    testWidgets('Ctrl+F 聚焦搜索框（FR-M3-02）', (tester) async {
+    testWidgets('Ctrl+F 聚焦搜索框且占位为「在线搜索」（FR-M3-02 / AC-TS-08）', (tester) async {
         await _pump(tester);
         final search = tester.widget<SearchField>(
             find.byKey(const ValueKey('library_search_field')),
         );
+        expect(search.hintText, '在线搜索');
+        expect(search.onChanged, isNotNull);
+        expect(search.onSubmitted, isNotNull);
         expect(search.focusNode?.hasFocus, isFalse);
 
         await tester.sendKeyDownEvent(LogicalKeyboardKey.controlLeft);
@@ -80,6 +85,32 @@ void main() {
         await tester.pump();
 
         expect(search.focusNode?.hasFocus, isTrue);
+    });
+
+    testWidgets('搜索框输入任意内容不触发筛选、查询或计数变化（AC-TS-08 / AC-TS-09）', (tester) async {
+        await _pump(tester);
+        final container = ProviderScope.containerOf(
+            tester.element(find.byKey(const ValueKey('library_search_field'))),
+        );
+        final beforeFilter = container.read(libraryFilterControllerProvider);
+        expect(find.text('共 3 张'), findsOneWidget);
+
+        await tester.tap(find.byKey(const ValueKey('library_search_field')));
+        await tester.pump();
+        await tester.enterText(
+            find.byKey(const ValueKey('library_search_field')),
+            '猫',
+        );
+        // 等待超过旧防抖窗口，确认不会触发任何查询或筛选变更。
+        await tester.pump(const Duration(milliseconds: 300));
+        await tester.pumpAndSettle();
+
+        expect(container.read(libraryFilterControllerProvider), beforeFilter);
+        expect(find.text('共 3 张'), findsOneWidget);
+        expect(find.textContaining('筛选出'), findsNothing);
+        expect(_tile(1), findsOneWidget);
+        expect(_tile(2), findsOneWidget);
+        expect(_tile(3), findsOneWidget);
     });
 
     testWidgets('Ctrl+A 全选已加载并进入多选（A-M3-01）', (tester) async {

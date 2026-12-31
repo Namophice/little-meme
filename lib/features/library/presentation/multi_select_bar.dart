@@ -10,7 +10,7 @@ import '../../../core/storage/storage_providers.dart';
 import '../../../platform/platform_services.dart';
 import '../../common/widgets/banner_feedback.dart';
 import '../../common/widgets/delete_confirm_dialog.dart';
-import '../../common/widgets/tag_picker_panel.dart';
+import '../../takeout/application/share_service.dart';
 import '../application/library_grid.dart';
 import '../application/library_selection_controller.dart';
 import '../application/meme_actions.dart';
@@ -55,11 +55,6 @@ class _MultiSelectBarState extends ConsumerState<MultiSelectBar> {
         loadedIds.isEmpty || selection.selectedIds.containsAll(loadedIds);
 
     final actions = <Widget>[
-      _action(
-        context,
-        l10n.multiSelectTag,
-        () => unawaited(showTagPickerPanel(context, ids)),
-      ),
       _action(
         context,
         l10n.memeActionFavorite,
@@ -173,18 +168,22 @@ class _MultiSelectBarState extends ConsumerState<MultiSelectBar> {
     return enabled ? button : Opacity(opacity: 0.38, child: button);
   }
 
-  /// Android 单张系统分享（FR-M4-06）：原图文件，失败分类提示；进行中守卫防重。
+  /// Android 单张系统分享（FR-M4-06 / Issue #40 / #41）：经分享服务准备后调起
+  /// 系统分享面板（动图规格化 / 大图压缩，原图不动），失败分类提示；进行中守卫防重。
   Future<void> _share(Meme meme) async {
     if (_sharing) {
       return;
     }
     _sharing = true;
+    ShareOutcome? outcome;
     try {
-      await showShareFeedback(context, () async {
-        await ref.read(platformServicesProvider).shareImage(
-          ref.read(appPathsProvider).memeFile(meme.fileName).path,
-        );
+      final shared = await showShareFeedback(context, () async {
+        outcome = await ref.read(shareServiceProvider).share(meme);
       });
+      final result = outcome;
+      if (shared && result != null && mounted) {
+        showShareOutcomeFeedback(context, result);
+      }
     } finally {
       _sharing = false;
     }

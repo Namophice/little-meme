@@ -1,6 +1,6 @@
 # LittleMeme
 
-> A local-first, open-source meme manager
+> 😗An open-source, free, cross-platform meme manager✨
 
 <p align="center">
   <a href="./README.md"><img alt="简体中文" src="https://img.shields.io/badge/%E7%AE%80%E4%BD%93%E4%B8%AD%E6%96%87-8B949E?style=for-the-badge"></a>
@@ -15,7 +15,7 @@
 
 LittleMeme keeps your memes in one place: import them once, organize them with tags, and grab them whenever you need them.
 
-The current version is `v0.1.4`, available on [GitHub Releases](https://github.com/namophice/little-meme/releases). See [`docs/design/`](./docs/design/) for requirements and design docs (written in Chinese), and [`CHANGELOG.md`](./CHANGELOG.md) for the change log.
+The current version is `v0.2.0`, available on [GitHub Releases](https://github.com/namophice/little-meme/releases). See [`docs/design/`](./docs/design/) for requirements and design docs (written in Chinese), and [`CHANGELOG.md`](./CHANGELOG.md) for the change log.
 
 ### Features
 
@@ -27,7 +27,8 @@ The current version is `v0.1.4`, available on [GitHub Releases](https://github.c
   - Click a tile to copy the original image to the clipboard (Windows / Android / Linux), with a light toast confirmation
   - Windows: global hotkey (`Ctrl+Shift+M` by default) opens the main window on the memes page
   - Android: share to other apps via the system share sheet
-- **Favorites**: mark frequently used memes and view only favorites from the sidebar / filter chip
+- **Online search**: submit a keyword explicitly from the main search bar to browse paginated results from an online meme market; clicking a result silently imports and deduplicates it into your local library before copying (desktop) or sharing (mobile)
+- **Favorites**: mark frequently used memes and view only favorites from the filter bar
 - **Dark mode**: light / dark / follow system
 - **Accent color presets**: 8 preset colors (sky by default), applied instantly and persisted
 - **Language & custom fonts**: Simplified Chinese / English; choose developer-bundled fonts or generic system families, with bundled Noto Sans SC as the default
@@ -38,15 +39,15 @@ The current version is `v0.1.4`, available on [GitHub Releases](https://github.c
 
 | Platform | Status |
 | ---- | ---- |
-| Windows 10/11 (x64) | Supported (v0.1.4) |
-| Android | Supported (v0.1.4) |
+| Windows 10/11 (x64) | Supported (v0.2.0) |
+| Android | Supported (v0.2.0) |
 | macOS (x64 / arm64) | Experimental (not verified on real hardware, feedback welcome) |
 | Linux (x64) | Experimental (not verified on real hardware, feedback welcome) |
 | iOS | Not planned |
 
 ### Download
 
-`v0.1.4` is the current version. Artifacts for each platform are available on [GitHub Releases](https://github.com/namophice/little-meme/releases).
+`v0.2.0` is the current version. Artifacts for each platform are available on [GitHub Releases](https://github.com/namophice/little-meme/releases).
 
 > Note: the Android APK is arm64-v8a only and release-signed. macOS and Linux artifacts are experimental (not verified on real hardware); see below for first-run and runtime notes.
 
@@ -97,6 +98,12 @@ Imported files are copied into `memes/` under the data directory, so deleting th
 ### Contributing
 
 Little Meme's contribution window is not officially open yet. See [CONTRIBUTING.md](./CONTRIBUTING.md) for the process, ask usage questions in [Discussions](https://github.com/namophice/little-meme/discussions), report security issues via [SECURITY.md](./SECURITY.md), and open an [issue](https://github.com/namophice/little-meme/issues) with ideas or feature requests.
+
+### Acknowledgements
+
+Thanks to **[斗图啦 (doutula.com)](https://www.doutula.com)** for providing the online meme search source.
+
+> Note: LittleMeme uses public search solely for personal local collection and quick access. All image copyrights belong to their respective original authors and the market. If you are a rights holder and believe any content should be adjusted, please contact us.
 
 ### License
 

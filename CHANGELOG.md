@@ -6,6 +6,44 @@ All notable changes to LittleMeme are documented here. Format based on [Keep a C
 
 ---
 
+## [0.2.0] - 2026-12-31 · 已发布
+
+### 新增 · Added
+
+- **主界面在线搜索与表情包市场接入（#22）**：主界面搜索框支持显式提交在线搜索（桌面回车、移动输入法「搜索」键、框内搜索图标按钮，空词不触发），通过抽象市场适配层接入 **斗图啦**（`https://www.doutula.com`，备用主机 `https://www.doutupk.com`），支持搜索态切换（隐藏本地网格、排序 / 随机一张 / 全部 / 仅收藏与本地计数）、滚动分页加载与底部重试、空态 / 错误重试与竞态防护；搜索结果复用本地图片框视觉与动图三策略（8 槽上限、仅视口内懒加载、> 2 MB 标记懒加载），不可多选且无收藏按钮；单击结果自动隐性导入本地库（SHA-256 去重、永久保留）后再执行桌面复制或移动分享；`Esc` / 移动返回键 / 框内清除按钮退出搜索态并恢复本地网格与原筛选（手动删空不退出，切页保留结果）；中英文 README 与设置页「关于」区新增市场名称、链接、致谢与版权声明
+- **Online search & meme market integration (#22)**: added explicit-submit online search from the main search bar (desktop Enter, mobile IME Search action, and inline search button; blank queries are ignored) backed by an abstract `MemeMarket` adapter layer with **斗图啦 (doutula.com)** enabled (`https://www.doutula.com`, mirror `https://www.doutupk.com`); entering search mode hides the local grid, sort/random/filter controls and local count, supports infinite scroll pagination with retry footer, empty/error states, and stale-response protection; search results reuse the local tile frame and 8-slot animation policy (viewport-only lazy loading, >2 MB lazy marker) without multi-select or favorites; tapping a result silently imports and deduplicates it into the local library (SHA-256) before copying (desktop) or sharing (mobile); Esc, mobile back, or the inline clear button exit search mode and restore the local grid and previous filter (manual clearing does not exit; switching pages keeps results); added market credits, link, and copyright notice to both READMEs and Settings → About
+- **WebDAV 备份文件列表添加删除按钮（#45）**：「从备份恢复」列表每项行尾新增常显删除按钮，点击弹出二次确认（明确提示删除远端备份不可恢复、不影响本地表情库），确认后删除 WebDAV 远端备份文件、刷新列表并提示成功；取消不改动，失败保留列表并提示错误
+
+- **Delete button in WebDAV backup file list (#45)**: each backup item in the restore list now shows a trailing delete button; tapping asks for confirmation (explicitly noting permanent remote deletion without affecting the local library), then deletes the remote WebDAV backup, refreshes the list, and shows a notice; cancel leaves everything unchanged, and failures keep the list intact with an error notice
+
+### 变更 · Changed
+
+- **移除本地标签管理入口并收敛表情库筛选（#47）**：移除全部用户可见标签界面入口（移动端底部导航「标签管理」、桌面端侧栏「标签管理」导航与标签分组、多选操作条「标签」按钮与批量标签面板、右键菜单「设标签」、标签管理页及引导页第 4 步），保留底层数据库标签表、存量数据与 WebDAV 备份兼容；移动端底部导航精简为「表情库 / 导入表情 / 设置」3 项（导入居中强调）；桌面与移动端表情库筛选统一收敛为「全部 / 仅收藏」两个互斥按钮（桌面在工具条下方新增独立筛选行，移除原侧栏筛选入口），并将选中状态持久化到本地偏好，重启后自动恢复
+- **主界面搜索框占位改为「在线搜索」并接入在线搜索（#22）**：全平台表情库主界面搜索框占位文案改为「在线搜索」（英文「Search online」），接入斗图啦在线搜索与结果隐性导入 / 复制 / 分享交互（见「新增 · Added」）
+- **品牌标语统一为「开源、免费、跨平台的表情包管理器」**：移除程序本地化文案（`appTagline`）与应用元数据（`pubspec.yaml`、Windows `Runner.rc`、Web `index.html` / `manifest.json`）中的旧「本地优先 / local-first」标语，统一为纯文本「开源、免费、跨平台的表情包管理器」/「An open-source, free, cross-platform meme manager」，并同步优化引导页在窄屏英文长标语下的高度测算与固定头部防遮挡逻辑
+- **引导页字体列表增加 8 dp 垂直间隔（#42）**：首启引导第 1 步「语言与字体」的字体列表相邻项之间增加 8 dp 间隔，提升条目可读性与可点按性
+- **设置页 8 套主题色单行均匀排列（#44）**：设置页外观区 8 套预设主题色改为单行 8 等分铺满容器可用宽度，桌面与移动端统一，窄屏下色块自适应缩放且保持列高 ≥ 44 dp
+- **引导页全部 4 步整体下移并居中（#46）**：引导页全部 4 步统一消费顶部栏内边距，logo 与主体内容移至顶部标题与「跳过」按钮下方，在剩余高度内垂直居中，小屏下可滚动不溢出
+
+- **Removed local tag management UI and simplified library filtering (#47)**: removed all user-facing tag UI entries (mobile bottom navigation tag tab, desktop sidebar tag navigation and tag group, multi-select tag button and tag picker panel, context menu tag action, tag management page, and onboarding step 4) while preserving the underlying database tag tables, existing data, and WebDAV backup compatibility; simplified the mobile dock to 3 items (Library / Import / Settings with Import centered); converged library filtering on both desktop and mobile to mutually exclusive “All / Favorites only” chips in a dedicated filter row below the toolbar, persisting the selected filter across app restarts
+- **Updated main search placeholder to “在线搜索” / “Search online” with online search (#22)**: updated the main library search placeholder across platforms to “在线搜索” (“Search online” in English) and wired online search via doutula.com with silent import, copy and share (see “Added”)
+- **Unified brand tagline to “开源、免费、跨平台的表情包管理器”**: replaced the legacy “local-first” tagline across localized UI strings (`appTagline`) and app metadata (`pubspec.yaml`, Windows `Runner.rc`, Web `index.html` / `manifest.json`) with plain-text “开源、免费、跨平台的表情包管理器” / “An open-source, free, cross-platform meme manager”, and updated onboarding height measurement so the longer English tagline stays clear of the top bar on narrow screens
+- **8 dp vertical spacing between onboarding font items (#42)**: added 8 dp spacing between adjacent font items on step 1 (“Language & font”) of onboarding for better readability and touch comfort
+- **Even single-row layout for the 8 theme colors in Settings (#44)**: the 8 preset accent colors in Settings → Appearance now spread evenly across the container width in a single row on both desktop and mobile, scaling swatches adaptively on narrow screens while keeping column height ≥ 44 dp
+- **Lowered and vertically centered onboarding layout across all 4 steps (#46)**: all 4 onboarding steps now clear the top app bar so the logo and main content sit below the title and Skip button, centered in the remaining height and scrollable without overflow on small screens
+
+### 修复 · Fixed
+
+- **表情库主界面动图偶发不自动播放（#43）**：动图可见集改为按网格几何位置重算，应用回到前台、切页返回、滚动、筛选 / 排序变化与窗口尺寸变化后都会自动恢复播放；同屏播放上限仍为 8 张，槽位顺序改为网格顺序
+- **移动端分享 GIF 到聊天软件变成静图（#40）**：分享前把动图压进聊天软件的可动规格（最长边 ≤1000px、体积 ≤1 MiB、帧数 ≤200、总时长 ≤10 秒），只发送临时副本，库内原图不改动；规格化失败时回退原图并提示
+- **分享图片尺寸偏大（#41）**：静态图超过 1920px 或 3 MiB 时先压缩再发送（带透明保持 PNG，不透明走 JPEG）
+
+- **Animated GIFs on the library screen sometimes did not autoplay (#43)**: the visible set of animated tiles is now recomputed from the grid geometry, so playback recovers automatically after returning to the app, switching pages, scrolling, filter / sort changes and window resizes; the 8 concurrent playback limit is unchanged and slots now follow grid order
+- **Sharing a GIF to chat apps turned it into a still image (#40)**: animated images are compressed into chat-app-friendly GIF specs (longest edge ≤1000px, ≤1 MiB, ≤200 frames, ≤10 s) before sharing; only a temporary copy is sent and the library original is never modified, with a fallback to the original plus a notice when normalization fails
+- **Shared images were too large (#41)**: still images above 1920px or 3 MiB are compressed before sending (PNG for transparent images, JPEG otherwise)
+
+---
+
 ## [0.1.4] - 2026-12-30 · 已发布
 
 ### 变更 · Changed

@@ -1,7 +1,7 @@
 name: little_meme
-description: "A local-first, open-source meme manager."
+description: "An open-source, free, cross-platform meme manager"
 publish_to: 'none'
-version: 0.1.4+9
+version: 0.2.0+10
 
 environment:
   sdk: ^3.14.3
@@ -30,8 +30,8 @@ dependencies:
   flutter_secure_storage: ^11.2.0
   xml: ^7.2.0
 
-  # 动图可见性控制
-  visibility_detector: ^0.4.0+2
+  # 在线搜索：斗图啦 HTML 结果页解析（D-OS-13，精确锁版本）
+  html: 0.15.8
 
   # 桌面端系统集成
   hotkey_manager: 0.4.1

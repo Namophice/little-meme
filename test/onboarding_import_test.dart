@@ -36,6 +36,7 @@ void main() {
 
     expect(find.text('选择文件导入'), findsOneWidget);
     expect(find.text('从目录导入'), findsOneWidget);
+    expect(find.text('开始使用'), findsOneWidget, reason: '引导 4 步变 3 步后导入步即末步');
 
     // 点击主按钮直连系统多选文件选择器，不出现来源弹层。
     await tester.tap(find.text('选择文件导入'));

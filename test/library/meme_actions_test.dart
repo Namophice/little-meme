@@ -115,7 +115,7 @@ void main() {
         );
     });
 
-    test('删除：事务删记录 + 清理空标签 + 尽力删文件 + 联动筛选（D-M3-12）', () async {
+    test('删除：事务删记录 + 清理空标签 + 尽力删文件（D-M3-12）', () async {
         final (container, database, _) = await _makeApp();
         final keepId = await _insertMeme(database, 'keep');
         final goneId = await _insertMeme(database, 'gone');
@@ -137,8 +137,6 @@ void main() {
         final keepFile = await _writeMemeFile('keep');
         expect(goneFile.existsSync(), isTrue);
 
-        // 被删标签正被筛选选中：删除后应从筛选中移除（A-M3-07）。
-        container.read(libraryFilterControllerProvider.notifier).toggleTag(tagId);
         container
             .read(librarySelectionControllerProvider.notifier)
             ..toggle(goneId)
@@ -152,9 +150,7 @@ void main() {
         expect(goneThumb.existsSync(), isFalse, reason: '缩略图被删除');
         expect(keepFile.existsSync(), isTrue);
         final tagIds = (await database.tagDao.allTagIds()).toSet();
-        expect(tagIds, {keepTagId}, reason: '空标签被清理');
-        final filters = container.read(libraryFilterControllerProvider);
-        expect(filters.selectedTagIds, isNot(contains(tagId)));
+        expect(tagIds, {keepTagId}, reason: '空标签被清理（存量数据一致性）');
         expect(
             container.read(librarySelectionControllerProvider).selectedIds,
             {keepId},
@@ -162,71 +158,30 @@ void main() {
         );
     });
 
-    test('批量标签：单事务先追加后移除并清理空标签（D-M3-13）', () async {
-        final (container, database, _) = await _makeApp();
-        final meme1 = await _insertMeme(database, 't1');
-        final meme2 = await _insertMeme(database, 't2');
-        final addId = await database.tagDao.createTag(name: '追加');
-        final removeId = await database.tagDao.createTag(name: '移除');
-        await database.tagDao.attachToMemes(
-            memeIds: [meme1, meme2],
-            tagId: removeId,
-        );
-
-        await container.read(memeActionsProvider).applyTagChanges(
-            memeIds: [meme1],
-            addTagIds: [addId],
-            removeTagIds: [removeId],
-        );
-
-        final counts = await database.tagDao.tagCountsForMemes([meme1, meme2]);
-        expect(counts[addId], 1);
-        expect(counts[removeId], 1, reason: '只移除 meme1 的关联');
-        expect(
-            (await database.tagDao.allTagIds()).toSet(),
-            {addId, removeId},
-        );
-
-        // 移除最后一笔关联后空标签被清理，并联动筛选悬空 id。
-        container.read(libraryFilterControllerProvider.notifier).toggleTag(removeId);
-        await container.read(memeActionsProvider).applyTagChanges(
-            memeIds: [meme2],
-            addTagIds: const [],
-            removeTagIds: [removeId],
-        );
-        expect((await database.tagDao.allTagIds()).toSet(), {addId});
-        expect(
-            container
-                .read(libraryFilterControllerProvider)
-                .selectedTagIds
-                .contains(removeId),
-            isFalse,
-        );
-    });
-
     test('随机抽一张：当前筛选全量中取 1 张复制，无结果返回 false（D-M3-03）', () async {
         final (container, database, fake) = await _makeApp();
-        final tagId = await database.tagDao.createTag(name: '池');
-        final inPool = await _insertMeme(database, 'pool');
+        final firstId = await _insertMeme(database, 'pool');
         await _insertMeme(database, 'outside');
-        await database.tagDao.attachToMemes(memeIds: [inPool], tagId: tagId);
         await _writeMemeFile('pool');
         await _writeMemeFile('outside');
 
-        container.read(libraryFilterControllerProvider.notifier).toggleTag(tagId);
         final actions = container.read(memeActionsProvider);
         for (var i = 0; i < 5; i++) {
             final copied = await actions.copyRandom();
             expect(copied, isTrue);
-            expect(fake.copied.last, contains('pool.png'));
-            expect(fake.copied.last, isNot(contains('outside.png')));
+            expect(fake.copied.last, anyOf(contains('pool.png'), contains('outside.png')));
         }
 
-        // 筛选无结果：不触发复制。
-        container
-            .read(libraryFilterControllerProvider.notifier)
-            .setQuery('不存在');
+        // 「仅收藏」下无收藏项：不触发复制，返回 false。
+        container.read(libraryFilterControllerProvider.notifier).selectFavorites();
         expect(await actions.copyRandom(), isFalse);
         expect(fake.copied, hasLength(5));
+
+        // 收藏其中一张后，「仅收藏」下随机只会复制到已收藏项。
+        await actions.favorite([firstId]);
+        for (var i = 0; i < 3; i++) {
+            expect(await actions.copyRandom(), isTrue);
+            expect(fake.copied.last, contains('pool.png'));
+        }
     });
 }
