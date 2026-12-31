@@ -5,21 +5,23 @@ import 'package:little_meme/features/library/application/library_filter_controll
 import 'package:little_meme/features/settings/application/settings_controller.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-Future<ProviderContainer> _makeContainer() async {
-    SharedPreferences.setMockInitialValues({'settings.locale': 'zh'});
+Future<(ProviderContainer, SharedPreferences)> _makeContainer({
+    Map<String, Object> initialValues = const {'settings.locale': 'zh'},
+}) async {
+    SharedPreferences.setMockInitialValues(initialValues);
     final preferences = await SharedPreferences.getInstance();
     final container = ProviderContainer(
         overrides: [sharedPreferencesProvider.overrideWithValue(preferences)],
     );
     addTearDown(container.dispose);
-    return container;
+    return (container, preferences);
 }
 
 void main() {
     TestWidgetsFlutterBinding.ensureInitialized();
 
-    test('筛选 / 搜索 / 排序变化重抽随机种子，重复设置排序也重抽（A-M3-10）', () async {
-        final container = await _makeContainer();
+    test('筛选 / 排序变化重抽随机种子，重复设置排序也重抽（A-M3-10）', () async {
+        final (container, _) = await _makeContainer();
         final controller =
             container.read(libraryFilterControllerProvider.notifier);
         final initial = container.read(libraryFilterControllerProvider);
@@ -37,91 +39,92 @@ void main() {
             isNot(afterSort.randomSeed),
         );
 
-        controller.setQuery('猫');
-        final afterQuery = container.read(libraryFilterControllerProvider);
-        expect(afterQuery.randomSeed, isNot(afterReselect.randomSeed));
-        expect(afterQuery.toMemeFilter().trimmedQuery, '猫');
+        controller.selectFavorites();
+        final afterFilter = container.read(libraryFilterControllerProvider);
+        expect(afterFilter.randomSeed, isNot(afterReselect.randomSeed));
+        expect(afterFilter.toMemeFilter().onlyFavorites, isTrue);
+        expect(afterFilter.toMemeFilter().tagIds, isEmpty);
+        expect(afterFilter.toMemeFilter().onlyUntagged, isFalse);
+        expect(afterFilter.toMemeFilter().query, isEmpty);
     });
 
-    test('removeTag / replaceTag / retainTags 联动筛选选中集（A-M3-07）', () async {
-        final container = await _makeContainer();
+    test('全部 / 仅收藏互斥切换，支持清除筛选与值相等比较（D-TS-04）', () async {
+        final (container, preferences) = await _makeContainer();
         final controller =
             container.read(libraryFilterControllerProvider.notifier);
-        controller
-            ..toggleTag(1)
-            ..toggleTag(2);
 
-        // removeTag：已选移除、未选无操作。
-        controller.removeTag(1);
-        expect(
-            container.read(libraryFilterControllerProvider).selectedTagIds,
-            {2},
-        );
-        final beforeNoop = container.read(libraryFilterControllerProvider);
-        controller.removeTag(9);
-        expect(
-            identical(container.read(libraryFilterControllerProvider), beforeNoop),
-            isTrue,
-            reason: '未选中的标签不应改状态（避免重置分页）',
-        );
-
-        // replaceTag：源在选中集时替换为目标并去重。
-        controller
-            ..toggleTag(1)
-            ..replaceTag(1, 2);
-        expect(
-            container.read(libraryFilterControllerProvider).selectedTagIds,
-            {2},
-        );
-
-        // retainTags：丢弃悬空 id；无悬空时不改状态。
-        controller.toggleTag(5);
-        controller.retainTags({2, 3});
-        expect(
-            container.read(libraryFilterControllerProvider).selectedTagIds,
-            {2},
-        );
-        final beforeRetain = container.read(libraryFilterControllerProvider);
-        controller.retainTags({2, 3});
-        expect(
-            identical(
-                container.read(libraryFilterControllerProvider),
-                beforeRetain,
-            ),
-            isTrue,
-        );
-    });
-
-    test('快捷入口互斥，值相等按无序集合比较', () async {
-        final container = await _makeContainer();
-        final controller =
-            container.read(libraryFilterControllerProvider.notifier);
-        controller
-            ..toggleTag(3)
-            ..selectFavorites();
-        final favorites = container.read(libraryFilterControllerProvider);
-        expect(favorites.onlyFavorites, isTrue);
-        expect(favorites.selectedTagIds, isEmpty);
-
-        controller.selectUntagged();
-        final untagged = container.read(libraryFilterControllerProvider);
-        expect(untagged.onlyUntagged, isTrue);
-        expect(untagged.onlyFavorites, isFalse);
-
-        controller.selectAll();
         expect(
             container.read(libraryFilterControllerProvider).isAllSelected,
             isTrue,
         );
+        expect(
+            container.read(libraryFilterControllerProvider).hasActiveFilters,
+            isFalse,
+        );
 
-        // 集合比较与顺序无关。
-        final a = const LibraryFilterState().copyWith(
-            selectedTagIds: {1, 2},
-        );
-        final b = const LibraryFilterState().copyWith(
-            selectedTagIds: {2, 1},
-        );
+        controller.selectFavorites();
+        final favorites = container.read(libraryFilterControllerProvider);
+        expect(favorites.onlyFavorites, isTrue);
+        expect(favorites.isAllSelected, isFalse);
+        expect(favorites.hasActiveFilters, isTrue);
+        expect(favorites.toMemeFilter().onlyFavorites, isTrue);
+        expect(preferences.getString('settings.library_filter'), 'favorites');
+
+        controller.clearFilters();
+        final cleared = container.read(libraryFilterControllerProvider);
+        expect(cleared.onlyFavorites, isFalse);
+        expect(cleared.isAllSelected, isTrue);
+        expect(cleared.hasActiveFilters, isFalse);
+        expect(preferences.getString('settings.library_filter'), 'all');
+
+        final a = const LibraryFilterState(onlyFavorites: true, sort: MemeSort.oldest, randomSeed: 5);
+        final b = const LibraryFilterState(onlyFavorites: true, sort: MemeSort.oldest, randomSeed: 5);
         expect(a, b);
         expect(a.hashCode, b.hashCode);
+    });
+
+    test('启动恢复上次筛选偏好，缺键或非法值回退「全部」（AC-TS-05）', () async {
+        final (favContainer, _) = await _makeContainer(
+            initialValues: {
+                'settings.locale': 'zh',
+                'settings.library_filter': 'favorites',
+            },
+        );
+        final restored = favContainer.read(libraryFilterControllerProvider);
+        expect(restored.onlyFavorites, isTrue);
+        expect(restored.isAllSelected, isFalse);
+        expect(restored.hasActiveFilters, isTrue);
+
+        // 非法值回退「全部」。
+        final (invalidContainer, _) = await _makeContainer(
+            initialValues: {
+                'settings.locale': 'zh',
+                'settings.library_filter': 'unknown',
+            },
+        );
+        expect(
+            invalidContainer.read(libraryFilterControllerProvider).onlyFavorites,
+            isFalse,
+        );
+    });
+
+    test('默认排序变更联动生效且保持当前筛选选中态（D-TS-04）', () async {
+        final (container, _) = await _makeContainer();
+        final controller =
+            container.read(libraryFilterControllerProvider.notifier);
+
+        controller.selectFavorites();
+        expect(container.read(libraryFilterControllerProvider).onlyFavorites, isTrue);
+
+        container
+            .read(settingsControllerProvider.notifier)
+            .setDefaultSort(MemeSort.oldest);
+
+        final updated = container.read(libraryFilterControllerProvider);
+        expect(updated.onlyFavorites, isTrue, reason: '默认排序变化后仍保留「仅收藏」');
+        expect(updated.sort, MemeSort.oldest);
+
+        controller.selectAll();
+        expect(container.read(libraryFilterControllerProvider).onlyFavorites, isFalse);
     });
 }

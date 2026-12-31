@@ -113,12 +113,6 @@ abstract class AppLocalizations {
   /// **'表情库'**
   String get navLibrary;
 
-  /// No description provided for @navTags.
-  ///
-  /// In zh, this message translates to:
-  /// **'标签管理'**
-  String get navTags;
-
   /// No description provided for @navSettings.
   ///
   /// In zh, this message translates to:
@@ -131,28 +125,10 @@ abstract class AppLocalizations {
   /// **'全部'**
   String get libraryAll;
 
-  /// No description provided for @libraryFavorites.
-  ///
-  /// In zh, this message translates to:
-  /// **'收藏'**
-  String get libraryFavorites;
-
-  /// No description provided for @libraryUntagged.
-  ///
-  /// In zh, this message translates to:
-  /// **'未打标签'**
-  String get libraryUntagged;
-
-  /// No description provided for @libraryTagGroup.
-  ///
-  /// In zh, this message translates to:
-  /// **'标签'**
-  String get libraryTagGroup;
-
   /// No description provided for @librarySearchHint.
   ///
   /// In zh, this message translates to:
-  /// **'搜索标签'**
+  /// **'在线搜索'**
   String get librarySearchHint;
 
   /// No description provided for @librarySortLabel.
@@ -224,7 +200,7 @@ abstract class AppLocalizations {
   /// No description provided for @libraryNoResultBody.
   ///
   /// In zh, this message translates to:
-  /// **'试试清除筛选或换一组标签。'**
+  /// **'试试清除筛选或切换到「全部」。'**
   String get libraryNoResultBody;
 
   /// No description provided for @libraryClearFilters.
@@ -232,12 +208,6 @@ abstract class AppLocalizations {
   /// In zh, this message translates to:
   /// **'清除筛选'**
   String get libraryClearFilters;
-
-  /// No description provided for @librarySelectedTags.
-  ///
-  /// In zh, this message translates to:
-  /// **'已选 {count} 个标签（交集优先展示）'**
-  String librarySelectedTags(int count);
 
   /// No description provided for @importTitle.
   ///
@@ -460,60 +430,6 @@ abstract class AppLocalizations {
   /// In zh, this message translates to:
   /// **'未知错误'**
   String get importErrorUnknown;
-
-  /// No description provided for @tagsTitle.
-  ///
-  /// In zh, this message translates to:
-  /// **'标签管理'**
-  String get tagsTitle;
-
-  /// No description provided for @tagsMerge.
-  ///
-  /// In zh, this message translates to:
-  /// **'合并标签'**
-  String get tagsMerge;
-
-  /// No description provided for @tagsCreate.
-  ///
-  /// In zh, this message translates to:
-  /// **'新建标签'**
-  String get tagsCreate;
-
-  /// No description provided for @tagsActionsTooltip.
-  ///
-  /// In zh, this message translates to:
-  /// **'标签操作'**
-  String get tagsActionsTooltip;
-
-  /// No description provided for @tagsEmptyTitle.
-  ///
-  /// In zh, this message translates to:
-  /// **'还没有标签'**
-  String get tagsEmptyTitle;
-
-  /// No description provided for @tagsEmptyBody.
-  ///
-  /// In zh, this message translates to:
-  /// **'选中表情后批量打标签，标签会显示在这里。'**
-  String get tagsEmptyBody;
-
-  /// No description provided for @tagsCount.
-  ///
-  /// In zh, this message translates to:
-  /// **'{count} 张'**
-  String tagsCount(int count);
-
-  /// No description provided for @tagsRename.
-  ///
-  /// In zh, this message translates to:
-  /// **'重命名'**
-  String get tagsRename;
-
-  /// No description provided for @tagsDelete.
-  ///
-  /// In zh, this message translates to:
-  /// **'删除'**
-  String get tagsDelete;
 
   /// No description provided for @settingsTitle.
   ///
@@ -1193,18 +1109,6 @@ abstract class AppLocalizations {
   /// **'从目录或文件导入，按内容哈希跳过重复图片，原文件删除不影响库内表情。'**
   String get onboardingBody2;
 
-  /// No description provided for @onboardingTitle3.
-  ///
-  /// In zh, this message translates to:
-  /// **'用标签快速找图'**
-  String get onboardingTitle3;
-
-  /// No description provided for @onboardingBody3.
-  ///
-  /// In zh, this message translates to:
-  /// **'选中表情批量打标签；多选标签时交集优先展示，常用表情可以收藏置顶。'**
-  String get onboardingBody3;
-
   /// No description provided for @commonCancel.
   ///
   /// In zh, this message translates to:
@@ -1415,12 +1319,6 @@ abstract class AppLocalizations {
   /// **'已选 {count} 张'**
   String multiSelectCount(int count);
 
-  /// No description provided for @multiSelectTag.
-  ///
-  /// In zh, this message translates to:
-  /// **'标签'**
-  String get multiSelectTag;
-
   /// No description provided for @multiSelectSelectAll.
   ///
   /// In zh, this message translates to:
@@ -1444,12 +1342,6 @@ abstract class AppLocalizations {
   /// In zh, this message translates to:
   /// **'取消收藏'**
   String get memeActionUnfavorite;
-
-  /// No description provided for @memeActionTag.
-  ///
-  /// In zh, this message translates to:
-  /// **'设标签'**
-  String get memeActionTag;
 
   /// No description provided for @memeActionDelete.
   ///
@@ -1492,138 +1384,6 @@ abstract class AppLocalizations {
   /// In zh, this message translates to:
   /// **'删除'**
   String get deleteConfirmAction;
-
-  /// No description provided for @tagPanelTitle.
-  ///
-  /// In zh, this message translates to:
-  /// **'为 {count} 张表情添加标签'**
-  String tagPanelTitle(int count);
-
-  /// No description provided for @tagPanelSearchHint.
-  ///
-  /// In zh, this message translates to:
-  /// **'搜索或输入新标签名'**
-  String get tagPanelSearchHint;
-
-  /// No description provided for @tagPanelCreateItem.
-  ///
-  /// In zh, this message translates to:
-  /// **'创建标签「{name}」'**
-  String tagPanelCreateItem(String name);
-
-  /// No description provided for @tagPanelCreateConfirm.
-  ///
-  /// In zh, this message translates to:
-  /// **'创建标签「{name}」？'**
-  String tagPanelCreateConfirm(String name);
-
-  /// No description provided for @tagPanelStateNone.
-  ///
-  /// In zh, this message translates to:
-  /// **'未包含'**
-  String get tagPanelStateNone;
-
-  /// No description provided for @tagPanelStatePartial.
-  ///
-  /// In zh, this message translates to:
-  /// **'部分已含'**
-  String get tagPanelStatePartial;
-
-  /// No description provided for @tagPanelStateIncluded.
-  ///
-  /// In zh, this message translates to:
-  /// **'已含'**
-  String get tagPanelStateIncluded;
-
-  /// No description provided for @tagPanelPendingAdd.
-  ///
-  /// In zh, this message translates to:
-  /// **'待追加'**
-  String get tagPanelPendingAdd;
-
-  /// No description provided for @tagPanelPendingRemove.
-  ///
-  /// In zh, this message translates to:
-  /// **'待移除'**
-  String get tagPanelPendingRemove;
-
-  /// No description provided for @tagPanelRemoveMode.
-  ///
-  /// In zh, this message translates to:
-  /// **'移除选中标签'**
-  String get tagPanelRemoveMode;
-
-  /// No description provided for @tagPanelSuccess.
-  ///
-  /// In zh, this message translates to:
-  /// **'已更新标签'**
-  String get tagPanelSuccess;
-
-  /// No description provided for @tagPanelNoTags.
-  ///
-  /// In zh, this message translates to:
-  /// **'还没有标签'**
-  String get tagPanelNoTags;
-
-  /// No description provided for @tagsNameHint.
-  ///
-  /// In zh, this message translates to:
-  /// **'标签名称'**
-  String get tagsNameHint;
-
-  /// No description provided for @tagsNameEmpty.
-  ///
-  /// In zh, this message translates to:
-  /// **'名称不能为空'**
-  String get tagsNameEmpty;
-
-  /// No description provided for @tagsNameTooLong.
-  ///
-  /// In zh, this message translates to:
-  /// **'名称不能超过 64 个字符'**
-  String get tagsNameTooLong;
-
-  /// No description provided for @tagsNameDuplicate.
-  ///
-  /// In zh, this message translates to:
-  /// **'已存在同名标签'**
-  String get tagsNameDuplicate;
-
-  /// No description provided for @tagsDeleteConfirmTitle.
-  ///
-  /// In zh, this message translates to:
-  /// **'删除标签「{name}」？'**
-  String tagsDeleteConfirmTitle(String name);
-
-  /// No description provided for @tagsDeleteConfirmBody.
-  ///
-  /// In zh, this message translates to:
-  /// **'仅移除标签，表情不会被删除。'**
-  String get tagsDeleteConfirmBody;
-
-  /// No description provided for @tagsRenameMergeConfirm.
-  ///
-  /// In zh, this message translates to:
-  /// **'将合并到「{target}」，源标签会被删除'**
-  String tagsRenameMergeConfirm(String target);
-
-  /// No description provided for @tagsMergeSourceLabel.
-  ///
-  /// In zh, this message translates to:
-  /// **'源标签'**
-  String get tagsMergeSourceLabel;
-
-  /// No description provided for @tagsMergeTargetLabel.
-  ///
-  /// In zh, this message translates to:
-  /// **'目标标签'**
-  String get tagsMergeTargetLabel;
-
-  /// No description provided for @tagsMergeConfirm.
-  ///
-  /// In zh, this message translates to:
-  /// **'将把 {count} 张表情合并到「{target}」，源标签会被删除'**
-  String tagsMergeConfirm(int count, String target);
 
   /// No description provided for @libraryRandomMeme.
   ///

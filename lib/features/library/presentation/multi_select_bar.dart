@@ -10,7 +10,6 @@ import '../../../core/storage/storage_providers.dart';
 import '../../../platform/platform_services.dart';
 import '../../common/widgets/banner_feedback.dart';
 import '../../common/widgets/delete_confirm_dialog.dart';
-import '../../common/widgets/tag_picker_panel.dart';
 import '../../takeout/application/share_service.dart';
 import '../application/library_grid.dart';
 import '../application/library_selection_controller.dart';
@@ -56,11 +55,6 @@ class _MultiSelectBarState extends ConsumerState<MultiSelectBar> {
         loadedIds.isEmpty || selection.selectedIds.containsAll(loadedIds);
 
     final actions = <Widget>[
-      _action(
-        context,
-        l10n.multiSelectTag,
-        () => unawaited(showTagPickerPanel(context, ids)),
-      ),
       _action(
         context,
         l10n.memeActionFavorite,

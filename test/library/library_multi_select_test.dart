@@ -3,7 +3,6 @@ import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
-import 'package:little_meme/app/shell/grouped_sidebar.dart';
 import 'package:little_meme/core/db/app_database.dart';
 import 'package:little_meme/core/db/database_providers.dart';
 import 'package:little_meme/features/library/presentation/library_page.dart';
@@ -46,9 +45,9 @@ Meme _meme(int id) => Meme(
 
 Finder _tile(int id) => find.byKey(ValueKey('meme_tile_$id'));
 
-/// 分组侧栏的筛选行（避免与操作条按钮文案歧义）。
-Finder _sidebarRow(String label) => find.descendant(
-    of: find.byType(GroupedSidebar),
+/// 库页筛选行的胶囊按钮（避免与操作条按钮文案歧义）。
+Finder _filterChip(String label) => find.descendant(
+    of: find.byKey(const ValueKey('library_filter_row')),
     matching: find.text(label),
 );
 
@@ -123,9 +122,10 @@ void main() {
         await tester.pumpAndSettle();
 
         expect(find.text('已选 1 张'), findsOneWidget);
-        for (final label in ['标签', '收藏', '取消收藏', '复制', '删除', '取消']) {
+        for (final label in ['收藏', '取消收藏', '复制', '删除', '取消']) {
             expect(find.widgetWithText(TextButton, label), findsOneWidget);
         }
+        expect(find.widgetWithText(TextButton, '标签'), findsNothing);
         final singleCopy = tester.widget<TextButton>(
             find.widgetWithText(TextButton, '复制'),
         );
@@ -157,11 +157,12 @@ void main() {
       findsNothing,
     );
 
-    // 动作按钮齐全（含全选），保留「已选 N 张」计数。
-    const labels = ['标签', '收藏', '取消收藏', '复制', '删除', '全选', '取消'];
+    // 动作按钮齐全（含全选，无「标签」），保留「已选 N 张」计数。
+    const labels = ['收藏', '取消收藏', '复制', '删除', '全选', '取消'];
     for (final label in labels) {
       expect(find.byKey(ValueKey('multi_select_action_$label')), findsOneWidget);
     }
+    expect(find.byKey(const ValueKey('multi_select_action_标签')), findsNothing);
     expect(find.text('已选 1 张'), findsOneWidget);
   });
 
@@ -180,12 +181,13 @@ void main() {
       find.byKey(const ValueKey('multi_select_actions_scroll')),
       findsNothing,
     );
-    const labels = ['标签', '收藏', '取消收藏', '分享', '复制', '删除', '全选', '取消'];
+    const labels = ['收藏', '取消收藏', '分享', '复制', '删除', '全选', '取消'];
     for (final label in labels) {
       final action = find.byKey(ValueKey('multi_select_action_$label'));
       expect(action, findsOneWidget);
       expect(tester.getSize(action).width, greaterThanOrEqualTo(44));
     }
+    expect(find.byKey(const ValueKey('multi_select_action_标签')), findsNothing);
 
     final delete = find.byKey(const ValueKey('multi_select_action_删除'));
     await tester.tap(delete);
@@ -225,8 +227,8 @@ void main() {
         await tester.pumpAndSettle();
         expect(find.text('已选 1 张'), findsOneWidget);
 
-        // 宽屏分组侧栏的「收藏」筛选行：切换筛选清空选中并退出多选。
-        await tester.tap(_sidebarRow('收藏'));
+        // 库页筛选行的「仅收藏」：切换筛选清空选中并退出多选。
+        await tester.tap(_filterChip('仅收藏'));
         await tester.pumpAndSettle();
         expect(find.textContaining('已选'), findsNothing);
     });
@@ -253,7 +255,7 @@ void main() {
       extraOverrides: [appDatabaseProvider.overrideWithValue(database)],
         );
 
-        await tester.tap(_sidebarRow('收藏'));
+        await tester.tap(_filterChip('仅收藏'));
         await tester.pumpAndSettle();
         await tester.longPress(_tile(1));
         await tester.pumpAndSettle();

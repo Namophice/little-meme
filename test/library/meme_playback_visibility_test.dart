@@ -171,7 +171,7 @@ void main() {
     expect(_visibleIds(tester), [1, 2]);
   });
 
-  testWidgets('切到标签页再切回表情库后可见集自动恢复（#43 回归）', (tester) async {
+  testWidgets('切到设置页再切回表情库后可见集自动恢复（#43 回归）', (tester) async {
     await _pumpGrid(tester, [_animated(1), _animated(2)]);
     await tester.pumpAndSettle();
     expect(_visibleIds(tester), [1, 2]);
@@ -179,7 +179,7 @@ void main() {
     await tester.tap(
       find.descendant(
         of: find.byType(GroupedSidebar),
-        matching: find.text('标签管理'),
+        matching: find.text('设置'),
       ),
     );
     await tester.pumpAndSettle();

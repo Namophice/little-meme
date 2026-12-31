@@ -12,7 +12,6 @@ import '../features/library/application/library_selection_controller.dart';
 import '../features/library/application/meme_playback_controller.dart';
 import '../features/library/presentation/library_page.dart';
 import '../features/settings/presentation/settings_page.dart';
-import '../features/tags/presentation/tags_page.dart';
 import 'l10n/generated/app_localizations.dart';
 import 'shell/app_dock.dart';
 import 'shell/empty_scaffold_bar.dart';
@@ -84,10 +83,6 @@ class _AppShellState extends ConsumerState<AppShell> {
         TickerMode(
           enabled: section == AppSection.library,
           child: const LibraryPage(),
-        ),
-        TickerMode(
-          enabled: section == AppSection.tags,
-          child: const TagsPage(),
         ),
         TickerMode(
           enabled: section == AppSection.settings,
@@ -179,7 +174,7 @@ class _AppShellState extends ConsumerState<AppShell> {
     }
     final current = ref.read(navigationControllerProvider);
     if (section != current) {
-      // 离开库页退出多选（A-M3-03）；筛选 / 搜索 / 滚动位置保持。
+      // 离开库页退出多选（A-M3-03）；筛选与滚动位置保持。
       ref.read(librarySelectionControllerProvider.notifier).clear();
       ref.read(navigationControllerProvider.notifier).select(section);
       if (section == AppSection.library) {

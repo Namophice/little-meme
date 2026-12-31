@@ -2,17 +2,15 @@ import 'package:prism_ui/icons/icons.dart';
 
 import '../l10n/generated/app_localizations.dart';
 
-enum AppSection { library, tags, settings }
+enum AppSection { library, settings }
 
 enum AppNavigationItem {
     library,
     importAction,
-    tags,
     settings;
 
     AppSection? get section => switch (this) {
         AppNavigationItem.library => AppSection.library,
-        AppNavigationItem.tags => AppSection.tags,
         AppNavigationItem.settings => AppSection.settings,
         AppNavigationItem.importAction => null,
     };
@@ -20,28 +18,26 @@ enum AppNavigationItem {
     Glyph get glyph => switch (this) {
         AppNavigationItem.library => _libraryGlyph,
         AppNavigationItem.importAction => _importGlyph,
-        AppNavigationItem.tags => _tagGlyph,
         AppNavigationItem.settings => _settingsGlyph,
     };
 
     String label(AppLocalizations l10n) => switch (this) {
         AppNavigationItem.library => l10n.navLibrary,
         AppNavigationItem.importAction => l10n.importTitle,
-        AppNavigationItem.tags => l10n.navTags,
         AppNavigationItem.settings => l10n.navSettings,
     };
 }
 
+// 移除标签入口后桌面主导航保留 表情库 / 导入表情 / 设置（D-TS-01）。
 const desktopNavigationItems = <AppNavigationItem>[
     AppNavigationItem.library,
     AppNavigationItem.importAction,
-    AppNavigationItem.tags,
     AppNavigationItem.settings,
 ];
 
+// 移动底部 dock 精简为 3 项：库 / 导入 / 设置，导入自然居中（D-TS-05）。
 const dockNavigationItems = <AppNavigationItem>[
     AppNavigationItem.library,
-    AppNavigationItem.tags,
     AppNavigationItem.importAction,
     AppNavigationItem.settings,
 ];
@@ -62,17 +58,6 @@ const _importGlyph = Glyph([
         GlyphVertex(4, 12),
         GlyphVertex(20, 12),
     ], role: GlyphRole.line),
-]);
-
-const _tagGlyph = Glyph([
-    GlyphPolyline([
-        GlyphVertex(3.5, 4),
-        GlyphVertex(11.5, 4, 1.2),
-        GlyphVertex(20.5, 13),
-        GlyphVertex(13, 20.5, 1.2),
-        GlyphVertex(3.5, 11.5),
-    ], closed: true),
-    GlyphCircle(8, 8.5, 1.5, role: GlyphRole.detail),
 ]);
 
 const _settingsGlyph = Glyph([

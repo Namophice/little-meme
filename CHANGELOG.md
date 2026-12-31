@@ -16,11 +16,15 @@ All notable changes to LittleMeme are documented here. Format based on [Keep a C
 
 ### 变更 · Changed
 
+- **移除本地标签管理入口并收敛表情库筛选（#47）**：移除全部用户可见标签界面入口（移动端底部导航「标签管理」、桌面端侧栏「标签管理」导航与标签分组、多选操作条「标签」按钮与批量标签面板、右键菜单「设标签」、标签管理页及引导页第 4 步），保留底层数据库标签表、存量数据与 WebDAV 备份兼容；移动端底部导航精简为「表情库 / 导入表情 / 设置」3 项（导入居中强调）；桌面与移动端表情库筛选统一收敛为「全部 / 仅收藏」两个互斥按钮（桌面在工具条下方新增独立筛选行，移除原侧栏筛选入口），并将选中状态持久化到本地偏好，重启后自动恢复
+- **主界面搜索框占位改为「在线搜索」并移除本地搜索逻辑（#22）**：全平台表情库主界面搜索框占位文案改为「在线搜索」（英文「Search online」），移除本地标签模糊搜索与防抖逻辑，保留可聚焦可输入且 `Ctrl+F` 仅聚焦不筛选，在线搜索逻辑待后续接入
 - **品牌标语统一为「开源、免费、跨平台的表情包管理器」**：移除程序本地化文案（`appTagline`）与应用元数据（`pubspec.yaml`、Windows `Runner.rc`、Web `index.html` / `manifest.json`）中的旧「本地优先 / local-first」标语，统一为纯文本「开源、免费、跨平台的表情包管理器」/「An open-source, free, cross-platform meme manager」，并同步优化引导页在窄屏英文长标语下的高度测算与固定头部防遮挡逻辑
 - **引导页字体列表增加 8 dp 垂直间隔（#42）**：首启引导第 1 步「语言与字体」的字体列表相邻项之间增加 8 dp 间隔，提升条目可读性与可点按性
 - **设置页 8 套主题色单行均匀排列（#44）**：设置页外观区 8 套预设主题色改为单行 8 等分铺满容器可用宽度，桌面与移动端统一，窄屏下色块自适应缩放且保持列高 ≥ 44 dp
 - **引导页全部 4 步整体下移并居中（#46）**：引导页全部 4 步统一消费顶部栏内边距，logo 与主体内容移至顶部标题与「跳过」按钮下方，在剩余高度内垂直居中，小屏下可滚动不溢出
 
+- **Removed local tag management UI and simplified library filtering (#47)**: removed all user-facing tag UI entries (mobile bottom navigation tag tab, desktop sidebar tag navigation and tag group, multi-select tag button and tag picker panel, context menu tag action, tag management page, and onboarding step 4) while preserving the underlying database tag tables, existing data, and WebDAV backup compatibility; simplified the mobile dock to 3 items (Library / Import / Settings with Import centered); converged library filtering on both desktop and mobile to mutually exclusive “All / Favorites only” chips in a dedicated filter row below the toolbar, persisting the selected filter across app restarts
+- **Updated main search placeholder to “在线搜索” / “Search online” and removed local search logic (#22)**: updated the main library search placeholder across platforms to “在线搜索” (“Search online” in English), removed local tag search and debounce logic, and kept the input focusable and typable (`Ctrl+F` focuses only without filtering) until online search is implemented
 - **Unified brand tagline to “开源、免费、跨平台的表情包管理器”**: replaced the legacy “local-first” tagline across localized UI strings (`appTagline`) and app metadata (`pubspec.yaml`, Windows `Runner.rc`, Web `index.html` / `manifest.json`) with plain-text “开源、免费、跨平台的表情包管理器” / “An open-source, free, cross-platform meme manager”, and updated onboarding height measurement so the longer English tagline stays clear of the top bar on narrow screens
 - **8 dp vertical spacing between onboarding font items (#42)**: added 8 dp spacing between adjacent font items on step 1 (“Language & font”) of onboarding for better readability and touch comfort
 - **Even single-row layout for the 8 theme colors in Settings (#44)**: the 8 preset accent colors in Settings → Appearance now spread evenly across the container width in a single row on both desktop and mobile, scaling swatches adaptively on narrow screens while keeping column height ≥ 44 dp

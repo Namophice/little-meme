@@ -3,13 +3,9 @@
   "appName": "Little Meme",
   "appTagline": "开源、免费、跨平台的表情包管理器",
   "navLibrary": "表情库",
-  "navTags": "标签管理",
   "navSettings": "设置",
   "libraryAll": "全部",
-  "libraryFavorites": "收藏",
-  "libraryUntagged": "未打标签",
-  "libraryTagGroup": "标签",
-  "librarySearchHint": "搜索标签",
+  "librarySearchHint": "在线搜索",
   "librarySortLabel": "排序",
   "sortNewest": "最新导入",
   "sortOldest": "最早导入",
@@ -35,16 +31,8 @@
   "libraryEmptyBody": "导入第一批表情，开始建立你自己的表情库。",
   "libraryEmptyAction": "导入表情",
   "libraryNoResultTitle": "没有符合条件的结果",
-  "libraryNoResultBody": "试试清除筛选或换一组标签。",
+  "libraryNoResultBody": "试试清除筛选或切换到「全部」。",
   "libraryClearFilters": "清除筛选",
-  "librarySelectedTags": "已选 {count} 个标签（交集优先展示）",
-  "@librarySelectedTags": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
   "importTitle": "导入表情",
   "importFromFolder": "从目录导入",
   "importFromFolderHint": "默认包含子目录，可批量导入整个收藏夹",
@@ -173,22 +161,6 @@
   "importErrorDiskFull": "磁盘空间不足",
   "importErrorDbError": "写入数据库失败",
   "importErrorUnknown": "未知错误",
-  "tagsTitle": "标签管理",
-  "tagsMerge": "合并标签",
-  "tagsCreate": "新建标签",
-  "tagsActionsTooltip": "标签操作",
-  "tagsEmptyTitle": "还没有标签",
-  "tagsEmptyBody": "选中表情后批量打标签，标签会显示在这里。",
-  "tagsCount": "{count} 张",
-  "@tagsCount": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "tagsRename": "重命名",
-  "tagsDelete": "删除",
   "settingsTitle": "设置",
   "settingsAppearance": "外观",
   "settingsTheme": "主题",
@@ -319,8 +291,6 @@
   "onboardingBody1": "Little Meme 本地优先，不联网也能用；导入的图片统一保存在应用数据目录。",
   "onboardingTitle2": "一次导入，自动去重",
   "onboardingBody2": "从目录或文件导入，按内容哈希跳过重复图片，原文件删除不影响库内表情。",
-  "onboardingTitle3": "用标签快速找图",
-  "onboardingBody3": "选中表情批量打标签；多选标签时交集优先展示，常用表情可以收藏置顶。",
   "commonCancel": "取消",
   "commonConfirm": "确定",
   "commonClose": "关闭",
@@ -363,12 +333,10 @@
       }
     }
   },
-  "multiSelectTag": "标签",
   "multiSelectSelectAll": "全选",
   "memeActionCopy": "复制",
   "memeActionFavorite": "收藏",
   "memeActionUnfavorite": "取消收藏",
-  "memeActionTag": "设标签",
   "memeActionDelete": "删除",
   "memeSelectedSemantics": "已选中",
   "memeBadgeAnimated": "动图",
@@ -383,73 +351,6 @@
   },
   "deleteConfirmBody": "将同时删除本地文件，不可恢复。",
   "deleteConfirmAction": "删除",
-  "tagPanelTitle": "为 {count} 张表情添加标签",
-  "@tagPanelTitle": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "tagPanelSearchHint": "搜索或输入新标签名",
-  "tagPanelCreateItem": "创建标签「{name}」",
-  "@tagPanelCreateItem": {
-    "placeholders": {
-      "name": {
-        "type": "String"
-      }
-    }
-  },
-  "tagPanelCreateConfirm": "创建标签「{name}」？",
-  "@tagPanelCreateConfirm": {
-    "placeholders": {
-      "name": {
-        "type": "String"
-      }
-    }
-  },
-  "tagPanelStateNone": "未包含",
-  "tagPanelStatePartial": "部分已含",
-  "tagPanelStateIncluded": "已含",
-  "tagPanelPendingAdd": "待追加",
-  "tagPanelPendingRemove": "待移除",
-  "tagPanelRemoveMode": "移除选中标签",
-  "tagPanelSuccess": "已更新标签",
-  "tagPanelNoTags": "还没有标签",
-  "tagsNameHint": "标签名称",
-  "tagsNameEmpty": "名称不能为空",
-  "tagsNameTooLong": "名称不能超过 64 个字符",
-  "tagsNameDuplicate": "已存在同名标签",
-  "tagsDeleteConfirmTitle": "删除标签「{name}」？",
-  "@tagsDeleteConfirmTitle": {
-    "placeholders": {
-      "name": {
-        "type": "String"
-      }
-    }
-  },
-  "tagsDeleteConfirmBody": "仅移除标签，表情不会被删除。",
-  "tagsRenameMergeConfirm": "将合并到「{target}」，源标签会被删除",
-  "@tagsRenameMergeConfirm": {
-    "placeholders": {
-      "target": {
-        "type": "String"
-      }
-    }
-  },
-  "tagsMergeSourceLabel": "源标签",
-  "tagsMergeTargetLabel": "目标标签",
-  "tagsMergeConfirm": "将把 {count} 张表情合并到「{target}」，源标签会被删除",
-  "@tagsMergeConfirm": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      },
-      "target": {
-        "type": "String"
-      }
-    }
-  },
   "libraryRandomMeme": "随机一张",
   "trayMenuOpenMain": "打开主窗口",
   "trayMenuExit": "退出",

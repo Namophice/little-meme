@@ -9,6 +9,10 @@ enum AppThemeMode { system, light, dark }
 
 enum AnimationPolicy { autoplay, hover, staticOnly }
 
+/// 表情库主界面筛选偏好（D-TS-04）：仅持久化「全部 / 仅收藏」选中状态；
+/// 不放进 [AppSettings]，避免任意设置变更导致筛选控制器重建并重置排序与随机种子。
+enum LibraryFilterPreference { all, favorites }
+
 /// 预览图片框尺寸档位（FR-UX19 / D-UX18）：五档单选，只改瓦片边长，
 /// 圆角 / 描边 / 棋盘格 / 斜线框 / cover 均不随档位变化。
 enum PreviewTileSize {
@@ -80,7 +84,6 @@ class AppSettings {
     this.defaultSort = MemeSort.newest,
     this.animationPolicy = AnimationPolicy.autoplay,
     this.onboardingCompleted = false,
-    this.sidebarTagsCollapsed = false,
     this.locale = 'zh',
     this.fontSource,
     this.fontFamily,
@@ -104,7 +107,6 @@ class AppSettings {
   final MemeSort defaultSort;
   final AnimationPolicy animationPolicy;
   final bool onboardingCompleted;
-  final bool sidebarTagsCollapsed;
 
   /// 已解析的界面语言代码（'zh' / 'en'）。
   final String locale;
@@ -160,7 +162,6 @@ class AppSettings {
     MemeSort? defaultSort,
     AnimationPolicy? animationPolicy,
     bool? onboardingCompleted,
-    bool? sidebarTagsCollapsed,
     String? locale,
     Object? fontSource = _unset,
     Object? fontFamily = _unset,
@@ -180,8 +181,6 @@ class AppSettings {
       defaultSort: defaultSort ?? this.defaultSort,
       animationPolicy: animationPolicy ?? this.animationPolicy,
       onboardingCompleted: onboardingCompleted ?? this.onboardingCompleted,
-      sidebarTagsCollapsed:
-          sidebarTagsCollapsed ?? this.sidebarTagsCollapsed,
       locale: locale ?? this.locale,
       fontSource: identical(fontSource, _unset)
           ? this.fontSource

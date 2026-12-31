@@ -11,7 +11,8 @@ import 'package:prism_ui/prism_ui.dart' show NavigationDock, NavigationSidebar;
 
 import '../support/pump_prism_app.dart';
 
-/// 外壳导航测试（T-V03）：三档断点、状态保持、导入动作与侧栏折叠持久化。
+/// 外壳导航测试（T-V03 / FR-TS-01 / FR-TS-03 / AC-TS-01 / AC-TS-03）：
+/// 三档断点、3 项导航、状态保持与导入动作。
 void main() {
   const wide = Size(1400, 900);
   const medium = Size(960, 900);
@@ -22,13 +23,7 @@ void main() {
     matching: find.text(label),
   );
 
-  /// 侧栏“标签”分组头（CollapsibleHeader 用富文本渲染为“标签 (N)”）。
-  Finder tagGroupHeader() => find.descendant(
-    of: find.byType(GroupedSidebar),
-    matching: find.textContaining(RegExp(r'^标签 \(')),
-  );
-
-  testWidgets('wide screens show the grouped sidebar and switch sections', (
+  testWidgets('wide screens show the grouped sidebar without tags and switch sections', (
     tester,
   ) async {
     await pumpPrismApp(tester, viewSize: wide);
@@ -36,41 +31,76 @@ void main() {
     expect(find.byType(GroupedSidebar), findsOneWidget);
     expect(find.byType(NavigationDock), findsNothing);
 
-    // 切到标签管理页。
-    await tester.tap(
+    // 侧栏仅保留 表情库 / 导入表情 / 设置，无「标签管理」与标签分组（AC-TS-03）。
+    final sidebar = find.byType(GroupedSidebar);
+    expect(find.descendant(of: sidebar, matching: find.text('表情库')), findsOneWidget);
+    expect(find.descendant(of: sidebar, matching: find.text('导入表情')), findsOneWidget);
+    expect(find.descendant(of: sidebar, matching: find.text('设置')), findsOneWidget);
+    expect(find.descendant(of: sidebar, matching: find.text('标签管理')), findsNothing);
+    expect(find.descendant(of: sidebar, matching: find.text('收藏')), findsNothing);
+    expect(
       find.descendant(
-        of: find.byType(GroupedSidebar),
-        matching: find.text('标签管理'),
+        of: sidebar,
+        matching: find.textContaining(RegExp(r'^标签')),
       ),
+      findsNothing,
     );
-    await tester.pumpAndSettle();
-    expect(find.text('还没有标签'), findsOneWidget);
 
-    // 切到设置页。
+    // 切到设置页再切回表情库。
     await tester.tap(
       find.descendant(
-        of: find.byType(GroupedSidebar),
+        of: sidebar,
         matching: find.text('设置'),
       ),
     );
     await tester.pumpAndSettle();
     expect(find.text('主题色'), findsOneWidget);
+
+    await tester.tap(
+      find.descendant(
+        of: sidebar,
+        matching: find.text('表情库'),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('还没有表情'), findsOneWidget);
   });
 
-  testWidgets('medium screens show the icon rail', (tester) async {
+  testWidgets('medium screens show the 3-item icon rail without tags', (tester) async {
     await pumpPrismApp(tester, viewSize: medium);
 
     expect(find.byType(NavigationSidebar), findsOneWidget);
     expect(find.byType(GroupedSidebar), findsNothing);
     expect(find.byType(NavigationDock), findsNothing);
+
+    final rail = find.byType(NavigationSidebar);
+    expect(find.descendant(of: rail, matching: find.text('表情库')), findsOneWidget);
+    expect(find.descendant(of: rail, matching: find.text('导入表情')), findsOneWidget);
+    expect(find.descendant(of: rail, matching: find.text('设置')), findsOneWidget);
+    expect(find.descendant(of: rail, matching: find.text('标签管理')), findsNothing);
   });
 
-  testWidgets('narrow screens show the dock', (tester) async {
+  testWidgets('narrow screens show the 3-item dock with import centered (AC-TS-01)', (
+    tester,
+  ) async {
     await pumpPrismApp(tester, viewSize: narrow);
 
     expect(find.byType(AppDock), findsOneWidget);
     expect(find.byType(GroupedSidebar), findsNothing);
     expect(find.byType(NavigationSidebar), findsNothing);
+
+    // 移动 dock 仅留 表情库 / 导入表情 / 设置 3 项，无「标签管理」且导入居中（D-TS-05）。
+    final dock = find.byType(NavigationDock);
+    expect(find.descendant(of: dock, matching: find.text('表情库')), findsOneWidget);
+    expect(find.descendant(of: dock, matching: find.text('导入表情')), findsOneWidget);
+    expect(find.descendant(of: dock, matching: find.text('设置')), findsOneWidget);
+    expect(find.descendant(of: dock, matching: find.text('标签管理')), findsNothing);
+
+    final libraryRect = tester.getRect(dockItem('表情库'));
+    final importRect = tester.getRect(dockItem('导入表情'));
+    final settingsRect = tester.getRect(dockItem('设置'));
+    expect(libraryRect.right, lessThanOrEqualTo(importRect.left));
+    expect(importRect.right, lessThanOrEqualTo(settingsRect.left));
   });
 
   testWidgets('switching sections keeps page scroll state', (tester) async {
@@ -135,46 +165,6 @@ void main() {
     // 库页段不变（空态仍在）；桌面空态另有「从目录导入」次按钮。
     expect(find.text('还没有表情'), findsOneWidget);
     expect(find.text('从目录导入'), findsOneWidget);
-  });
-
-  testWidgets('sidebar tag group collapse persists across restarts', (
-    tester,
-  ) async {
-    final preferences = await pumpPrismApp(tester, viewSize: wide);
-
-    // 展开态：筛选行可见。
-    expect(find.text('全部'), findsOneWidget);
-    expect(find.text('收藏'), findsOneWidget);
-
-    await tester.tap(tagGroupHeader());
-    await tester.pumpAndSettle();
-
-    // 折叠后筛选行消失，布尔键持久化（D-V09）。
-    expect(find.text('全部'), findsNothing);
-    expect(find.text('收藏'), findsNothing);
-    expect(preferences.getBool('settings.sidebar_tags_collapsed'), isTrue);
-  });
-
-  testWidgets('sidebar tag group stays collapsed after a restart', (
-    tester,
-  ) async {
-    await pumpPrismApp(
-      tester,
-      initialValues: {
-        'settings.locale': 'zh',
-        'onboarding.completed': true,
-        'settings.sidebar_tags_collapsed': true,
-      },
-      viewSize: wide,
-    );
-
-    expect(find.text('全部'), findsNothing);
-    expect(find.text('收藏'), findsNothing);
-
-    // 重新展开恢复筛选行。
-    await tester.tap(tagGroupHeader());
-    await tester.pumpAndSettle();
-    expect(find.text('全部'), findsOneWidget);
   });
 }
 

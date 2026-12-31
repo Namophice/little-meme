@@ -109,7 +109,8 @@ void main() {
 
     expect(find.text('还没有表情'), findsOneWidget);
     expect(find.text('导入表情'), findsWidgets);
-    expect(find.text('标签管理'), findsOneWidget);
+    expect(find.text('在线搜索'), findsOneWidget);
+    expect(find.text('标签管理'), findsNothing);
     expect(find.text('设置'), findsOneWidget);
   });
 }

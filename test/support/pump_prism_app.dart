@@ -7,7 +7,6 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:little_meme/app/app.dart';
 import 'package:little_meme/app/startup_tasks.dart';
 import 'package:little_meme/core/db/app_database.dart' show Meme;
-import 'package:little_meme/core/db/daos/tag_dao.dart';
 import 'package:little_meme/core/db/database_providers.dart';
 import 'package:little_meme/features/backup/backup_providers.dart'
     show secureCredentialStoreProvider;
@@ -53,7 +52,6 @@ List<Override> standardAppOverrides(
   SharedPreferences preferences, {
   int memeCount = 0,
   List<Meme> gridMemes = const [],
-  List<TagWithCount> tagSummaries = const [],
   bool useRealGrid = false,
   FakeHotkeyService? hotkey,
   FakeTrayService? tray,
@@ -66,9 +64,6 @@ List<Override> standardAppOverrides(
     MemorySecureCredentialStore(),
   ),
   memeCountProvider.overrideWithValue(AsyncData<int>(memeCount)),
-  tagSummariesProvider.overrideWithValue(
-    AsyncData<List<TagWithCount>>(tagSummaries),
-  ),
   // 网格与启动任务在 widget 测试中不走真实 DB / 文件 I/O；网格数据固定为
   // 注入列表，但 filter 跟随真实筛选状态，避免旧数据被误判过期。
   // [useRealGrid] 时保留真实分页 provider（配合内存数据库注入）。
@@ -114,7 +109,6 @@ Future<SharedPreferences> pumpPrismApp(
   List<Override> extraOverrides = const [],
   int memeCount = 0,
   List<Meme> gridMemes = const [],
-  List<TagWithCount> tagSummaries = const [],
   bool useRealGrid = false,
   FakeHotkeyService? hotkey,
   FakeTrayService? tray,
@@ -138,7 +132,6 @@ Future<SharedPreferences> pumpPrismApp(
           preferences,
           memeCount: memeCount,
           gridMemes: gridMemes,
-          tagSummaries: tagSummaries,
           useRealGrid: useRealGrid,
           hotkey: hotkey,
           tray: tray,

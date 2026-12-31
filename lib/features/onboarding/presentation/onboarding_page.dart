@@ -9,7 +9,6 @@ import 'package:prism_ui/prism_ui.dart';
 
 import '../../../app/fonts/font_app_providers.dart';
 import '../../../app/l10n/generated/app_localizations.dart';
-import '../../../app/shell/navigation_destinations.dart';
 import '../../../app/widgets/brand_mark.dart';
 import '../../../core/fonts/font_family_info.dart';
 import '../../../core/fonts/font_preference.dart';
@@ -177,11 +176,6 @@ class _OnboardingPageState extends ConsumerState<OnboardingPage> {
         title: l10n.onboardingTitle2,
         body: l10n.onboardingBody2,
         actions: _buildImportActions(context, l10n),
-      ),
-      _OnboardingStep(
-        icon: AppNavigationItem.tags.glyph,
-        title: l10n.onboardingTitle3,
-        body: l10n.onboardingBody3,
       ),
     ];
     final isLast = _index == steps.length - 1;

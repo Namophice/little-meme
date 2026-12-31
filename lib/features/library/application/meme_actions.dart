@@ -9,7 +9,7 @@ import '../../../platform/platform_services.dart';
 import 'library_filter_controller.dart';
 import 'library_selection_controller.dart';
 
-/// 库页批量动作（T-M3-02 / T-M3-06）：收藏、删除、批量标签、随机抽取。
+/// 库页批量动作（T-M3-02 / T-M3-06）：收藏、删除、随机抽取。
 ///
 /// 通过 Provider 暴露接口，widget 测试可注入 fake。
 abstract interface class MemeActions {
@@ -21,13 +21,6 @@ abstract interface class MemeActions {
 
     /// 删除表情：数据库事务（含空标签清理）→ 尽力删文件（D-M3-12）。
     Future<void> deleteMemes(Iterable<int> ids);
-
-    /// 批量标签：单事务先追加后移除，末尾清理空标签（D-M3-13）。
-    Future<void> applyTagChanges({
-        required Iterable<int> memeIds,
-        required Iterable<int> addTagIds,
-        required Iterable<int> removeTagIds,
-    });
 
     /// 随机抽一张：从当前筛选全量结果随机取 1 张复制原图（D-M3-03）。
     ///
@@ -111,46 +104,9 @@ class DbMemeActions implements MemeActions {
                 await _storage.deleteQuietly(paths.thumbFile(thumbName));
             }
         }
-        await _pruneDanglingFilterTags();
         _ref
             .read(librarySelectionControllerProvider.notifier)
             .removeIds(idList);
-    }
-
-    @override
-    Future<void> applyTagChanges({
-        required Iterable<int> memeIds,
-        required Iterable<int> addTagIds,
-        required Iterable<int> removeTagIds,
-    }) async {
-        final memeList = memeIds.toList(growable: false);
-        final addList = addTagIds.toList(growable: false);
-        final removeList = removeTagIds.toList(growable: false);
-        if (memeList.isEmpty || (addList.isEmpty && removeList.isEmpty)) {
-            return;
-        }
-        try {
-            await _db.transaction(() async {
-                // 先追加后移除（D-M3-13），末尾清理空标签。
-                for (final tagId in addList) {
-                    await _db.tagDao.attachToMemes(
-                        memeIds: memeList,
-                        tagId: tagId,
-                    );
-                }
-                for (final tagId in removeList) {
-                    await _db.tagDao.detachFromMemes(
-                        memeIds: memeList,
-                        tagId: tagId,
-                    );
-                }
-                await _db.tagDao.purgeEmptyTags();
-            });
-        } catch (error, stackTrace) {
-            AppLogger.error('批量标签提交失败', error, stackTrace);
-            rethrow;
-        }
-        await _pruneDanglingFilterTags();
     }
 
     @override
@@ -172,13 +128,5 @@ class DbMemeActions implements MemeActions {
             AppLogger.error('随机复制失败', error, stackTrace);
             rethrow;
         }
-    }
-
-    /// 空标签清理后丢弃筛选选中集里的悬空标签 id（A-M3-07）。
-    Future<void> _pruneDanglingFilterTags() async {
-        final existingIds = (await _db.tagDao.allTagIds()).toSet();
-        _ref
-            .read(libraryFilterControllerProvider.notifier)
-            .retainTags(existingIds);
     }
 }

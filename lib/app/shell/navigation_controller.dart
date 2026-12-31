@@ -2,7 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'navigation_destinations.dart';
 
-/// 主界面当前分区（库 / 标签 / 设置）的全局状态。
+/// 主界面当前分区（库 / 设置）的全局状态。
 ///
 /// 由 [AppShell] 与全局快捷键唤起编排共享（FR-UX04：快捷键按下切到表情库页）。
 /// 原先 `AppShell` 的局部 `_section` 提升到这里，使平台层编排可以切页。

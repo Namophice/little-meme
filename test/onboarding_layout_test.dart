@@ -5,7 +5,7 @@ import 'package:prism_ui/prism_ui.dart' show AppBar;
 
 import 'support/pump_prism_app.dart';
 
-/// 引导页全部 4 步纵向布局测试（Issue #46 / FR-V20-04 / AC-V20-05 / AC-V20-06）。
+/// 引导页全部 3 步纵向布局测试（Issue #46 / FR-V20-04 / FR-TS-06 / AC-V20-05 / AC-V20-06 / AC-TS-07）。
 void main() {
   void expectLogoBelowHeader(WidgetTester tester) {
     final brandRect = tester.getRect(find.byType(BrandMark));
@@ -102,7 +102,7 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('全部 4 步引导中 logo 均位于顶部 header 下方（AC-V20-05 / AC-V20-06）', (tester) async {
+  testWidgets('全部 3 步引导中 logo 均位于顶部 header 下方，末步为导入步（AC-V20-05 / AC-V20-06 / AC-TS-07）', (tester) async {
     const viewport = Size(1400, 900);
     await pumpPrismApp(
       tester,
@@ -121,24 +121,18 @@ void main() {
     expectLogoBelowHeader(tester);
     expectVerticallyCenteredInRemainingHeight(tester, viewport);
 
-    // 下一步 → 第 3 步：导入。
+    // 下一步 → 第 3 步（末步）：导入，无标签步骤，主按钮为「开始使用」。
     await tester.tap(find.text('下一步'));
     await tester.pumpAndSettle();
     expect(find.text('一次导入，自动去重'), findsOneWidget);
-    expectLogoBelowHeader(tester);
-    expectVerticallyCenteredInRemainingHeight(tester, viewport);
-
-    // 下一步 → 第 4 步：标签。
-    await tester.tap(find.text('下一步'));
-    await tester.pumpAndSettle();
-    expect(find.text('用标签快速找图'), findsOneWidget);
+    expect(find.text('用标签快速找图'), findsNothing);
     expectLogoBelowHeader(tester);
     expectVerticallyCenteredInRemainingHeight(tester, viewport);
     expect(find.text('开始使用'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('窄屏英文（360×640）引导页全部 4 步无溢出且 logo 位于 header 下方', (tester) async {
+  testWidgets('窄屏英文（360×640）引导页全部 3 步无溢出且 logo 位于 header 下方', (tester) async {
     const viewport = Size(360, 640);
     await pumpPrismApp(
       tester,
@@ -155,20 +149,21 @@ void main() {
     expectLogoBelowHeader(tester);
     expect(tester.takeException(), isNull);
 
-    // 第 2 步 → 第 3 步。
+    // 第 2 步 → 第 3 步（末步为导入步，主按钮变为 Get started）。
     await tester.ensureVisible(find.text('Next'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Next'));
     await tester.pumpAndSettle();
+    expect(find.text('Get started'), findsOneWidget);
     expectLogoBelowHeader(tester);
     expect(tester.takeException(), isNull);
 
-    // 第 3 步 → 第 4 步。
-    await tester.ensureVisible(find.text('Next'));
+    // 点击 Get started 完成引导进入主界面。
+    await tester.ensureVisible(find.text('Get started'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Next'));
+    await tester.tap(find.text('Get started'));
     await tester.pumpAndSettle();
-    expectLogoBelowHeader(tester);
+    expect(find.text('No memes yet'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 }

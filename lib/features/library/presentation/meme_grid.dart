@@ -19,7 +19,6 @@ import '../../common/widgets/checkerboard.dart';
 import '../../common/widgets/delete_confirm_dialog.dart';
 import '../../common/widgets/diagonal_stripes.dart';
 import '../../common/widgets/outlined_shape.dart';
-import '../../common/widgets/tag_picker_panel.dart';
 import '../../settings/application/settings_controller.dart';
 import '../../settings/domain/app_settings.dart' show AnimationPolicy;
 import '../../takeout/application/share_service.dart';
@@ -575,7 +574,7 @@ class _MemeTileState extends ConsumerState<_MemeTile> {
     );
   }
 
-  /// 桌面右键菜单（§2.10）：复制 / 收藏切换 / 设标签 / 删除。
+  /// 桌面右键菜单（§2.10）：复制 / 收藏切换 / 删除（D-TS-01 移除「设标签」）。
   List<PopupMenuItem> _buildMenuItems(
     BuildContext context,
     AppLocalizations l10n,
@@ -593,11 +592,6 @@ class _MemeTileState extends ConsumerState<_MemeTile> {
             : l10n.memeActionFavorite,
         glyph: appStarGlyph,
         onPressed: () => unawaited(_toggleFavorite()),
-      ),
-      PopupMenuItem(
-        label: l10n.memeActionTag,
-        glyph: appTagGlyph,
-        onPressed: () => unawaited(showTagPickerPanel(context, [meme.id])),
       ),
       PopupMenuItem(
         label: l10n.memeActionDelete,

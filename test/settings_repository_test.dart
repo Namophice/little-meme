@@ -90,35 +90,36 @@ void main() {
     });
   });
 
-  group('SettingsRepository 侧栏折叠持久化', () {
-    test('默认展开，保存后重启保持折叠', () async {
+  group('SettingsRepository 表情库筛选偏好持久化（D-TS-04）', () {
+    test('缺键回退「全部」，保存与读取回环', () async {
       SharedPreferences.setMockInitialValues({});
       final preferences = await SharedPreferences.getInstance();
       final repository = SettingsRepository(preferences);
 
-      expect(
-        repository.load(systemLanguageCode: 'zh').sidebarTagsCollapsed,
-        isFalse,
-      );
-      await repository.saveSidebarTagsCollapsed(true);
-      expect(
-        repository.load(systemLanguageCode: 'zh').sidebarTagsCollapsed,
-        isTrue,
-      );
-      expect(preferences.getBool('settings.sidebar_tags_collapsed'), isTrue);
+      expect(repository.readLibraryFilter(), LibraryFilterPreference.all);
+
+      await repository.saveLibraryFilter(LibraryFilterPreference.favorites);
+      expect(repository.readLibraryFilter(), LibraryFilterPreference.favorites);
+      expect(preferences.getString('settings.library_filter'), 'favorites');
+
+      await repository.saveLibraryFilter(LibraryFilterPreference.all);
+      expect(repository.readLibraryFilter(), LibraryFilterPreference.all);
+      expect(preferences.getString('settings.library_filter'), 'all');
     });
 
-    test('损坏的布尔值回退为展开', () async {
+    test('重启从本地偏好恢复，非法值回退「全部」', () async {
       SharedPreferences.setMockInitialValues({
-        'settings.sidebar_tags_collapsed': 'broken',
+        'settings.library_filter': 'favorites',
       });
       final preferences = await SharedPreferences.getInstance();
       final repository = SettingsRepository(preferences);
+      expect(repository.readLibraryFilter(), LibraryFilterPreference.favorites);
 
-      expect(
-        repository.load(systemLanguageCode: 'zh').sidebarTagsCollapsed,
-        isFalse,
-      );
+      await preferences.setString('settings.library_filter', 'broken');
+      expect(repository.readLibraryFilter(), LibraryFilterPreference.all);
+
+      await preferences.setInt('settings.library_filter', 123);
+      expect(repository.readLibraryFilter(), LibraryFilterPreference.all);
     });
   });
 

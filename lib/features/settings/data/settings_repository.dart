@@ -21,7 +21,7 @@ class SettingsRepository {
   static const _defaultSortKey = 'settings.default_sort';
   static const _animationPolicyKey = 'settings.animation_policy';
   static const _onboardingCompletedKey = 'onboarding.completed';
-  static const _sidebarTagsCollapsedKey = 'settings.sidebar_tags_collapsed';
+  static const _libraryFilterKey = 'settings.library_filter';
   static const _localeKey = 'settings.locale';
   static const _fontSourceKey = 'settings.font_source';
   static const _fontFamilyKey = 'settings.font_family';
@@ -56,7 +56,6 @@ class SettingsRepository {
       ),
       onboardingCompleted:
           _preferences.getBool(_onboardingCompletedKey) ?? false,
-      sidebarTagsCollapsed: _readSidebarTagsCollapsed(),
       locale: resolveLocaleCode(
         saved: _preferences.getString(_localeKey),
         systemLanguageCode: system,
@@ -102,8 +101,26 @@ class SettingsRepository {
     await _preferences.setBool(_onboardingCompletedKey, value);
   }
 
-  Future<void> saveSidebarTagsCollapsed(bool value) async {
-    await _preferences.setBool(_sidebarTagsCollapsedKey, value);
+  /// 读取表情库筛选偏好（D-TS-04）；缺键或非法值回退「全部」。
+  LibraryFilterPreference readLibraryFilter() {
+    final raw = _preferences.get(_libraryFilterKey);
+    if (raw == null) {
+      return LibraryFilterPreference.all;
+    }
+    if (raw is String) {
+      for (final value in LibraryFilterPreference.values) {
+        if (value.name == raw) {
+          return value;
+        }
+      }
+    }
+    AppLogger.warning('筛选偏好 $raw 不受支持，回退到「全部」。');
+    return LibraryFilterPreference.all;
+  }
+
+  /// 持久化表情库筛选偏好（D-TS-04）。
+  Future<void> saveLibraryFilter(LibraryFilterPreference value) async {
+    await _preferences.setString(_libraryFilterKey, value.name);
   }
 
   Future<void> saveLocale(String value) async {
@@ -219,18 +236,6 @@ class SettingsRepository {
     }
     AppLogger.warning('主题色预设 $raw 不受支持，回退到默认天青。');
     return AppSettings.defaultThemeColorId;
-  }
-
-  bool _readSidebarTagsCollapsed() {
-    final raw = _preferences.get(_sidebarTagsCollapsedKey);
-    if (raw == null) {
-      return false;
-    }
-    if (raw is bool) {
-      return raw;
-    }
-    AppLogger.warning('侧栏折叠偏好类型损坏，回退为展开状态。');
-    return false;
   }
 
   /// 读取表情包文件目录；缺键 / 空串 = 默认（null）。

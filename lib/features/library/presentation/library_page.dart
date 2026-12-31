@@ -13,8 +13,6 @@ import '../../../app/shell/empty_scaffold_bar.dart';
 import '../../../app/shell/navigation_destinations.dart';
 import '../../../app/theme/app_tokens.dart';
 import '../../../app/widgets/app_glyphs.dart';
-import '../../../core/db/daos/tag_dao.dart';
-import '../../../core/db/database_providers.dart';
 import '../../../core/db/sort.dart';
 import '../../../core/storage/storage_providers.dart';
 import '../../../platform/platform_services.dart';
@@ -47,9 +45,6 @@ class _LibraryPageState extends ConsumerState<LibraryPage> {
   final FocusNode _searchFocus = FocusNode();
   final ScrollController _scrollController = ScrollController();
 
-  /// 搜索防抖（§2.1）：输入 200 ms 后查询，清空立即生效。
-  Timer? _searchDebounce;
-
   @override
   void initState() {
     super.initState();
@@ -58,7 +53,6 @@ class _LibraryPageState extends ConsumerState<LibraryPage> {
 
   @override
   void dispose() {
-    _searchDebounce?.cancel();
     _scrollController
       ..removeListener(_onScroll)
       ..dispose();
@@ -68,10 +62,8 @@ class _LibraryPageState extends ConsumerState<LibraryPage> {
   }
 
   LibraryFilterState get _filters => ref.read(libraryFilterControllerProvider);
-  Set<int> get _selectedTagIds => _filters.selectedTagIds;
   MemeSort get _sort => _filters.sort;
   bool get _onlyFavorites => _filters.onlyFavorites;
-  bool get _onlyUntagged => _filters.onlyUntagged;
   bool get _isAllSelected => _filters.isAllSelected;
   bool get _hasActiveFilters => _filters.hasActiveFilters;
 
@@ -83,33 +75,8 @@ class _LibraryPageState extends ConsumerState<LibraryPage> {
     ref.read(libraryFilterControllerProvider.notifier).selectFavorites();
   }
 
-  void _selectUntagged() {
-    ref.read(libraryFilterControllerProvider.notifier).selectUntagged();
-  }
-
-  void _toggleTag(int tagId) {
-    ref.read(libraryFilterControllerProvider.notifier).toggleTag(tagId);
-  }
-
   void _clearFilters() {
-    _searchDebounce?.cancel();
-    _searchController.clear();
     ref.read(libraryFilterControllerProvider.notifier).clearFilters();
-  }
-
-  /// 搜索输入：200 ms 防抖后查询，清空立即生效（§2.1）。
-  void _handleSearchChanged(String text) {
-    _searchDebounce?.cancel();
-    if (text.trim().isEmpty) {
-      ref.read(libraryFilterControllerProvider.notifier).setQuery('');
-      return;
-    }
-    _searchDebounce = Timer(const Duration(milliseconds: 200), () {
-      if (!mounted) {
-        return;
-      }
-      ref.read(libraryFilterControllerProvider.notifier).setQuery(text);
-    });
   }
 
   Future<void> _handleImport() async {
@@ -283,7 +250,7 @@ class _LibraryPageState extends ConsumerState<LibraryPage> {
 
   @override
   Widget build(BuildContext context) {
-    // 筛选 / 搜索 / 排序变化：清空选中集并回到网格顶部（§2.2 / A-M3-03）。
+    // 筛选 / 排序变化：清空选中集并回到网格顶部（§2.2 / A-M3-03）。
     ref.listen(libraryFilterControllerProvider, (previous, next) {
       ref.read(librarySelectionControllerProvider.notifier).clear();
       if (_scrollController.hasClients) {
@@ -291,10 +258,8 @@ class _LibraryPageState extends ConsumerState<LibraryPage> {
       }
     });
     final l10n = AppLocalizations.of(context);
-    final tags = ref.watch(tagSummariesProvider);
     final count = ref.watch(libraryResultCountProvider);
     final selection = ref.watch(librarySelectionControllerProvider);
-    final isDesktop = MediaQuery.sizeOf(context).width >= 1080;
     // 840 以下底部 dock 与安全区已由 AppShell 在页面外预留，页面内不再叠加。
     final isMobile = ViewScope.isMobileOf(context);
 
@@ -313,17 +278,7 @@ class _LibraryPageState extends ConsumerState<LibraryPage> {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               _buildHeader(context, l10n),
-              if (!isDesktop) _buildMobileFilterBar(context, l10n, tags),
-              if (_selectedTagIds.isNotEmpty)
-                Padding(
-                  padding: const EdgeInsets.fromLTRB(24, 0, 24, 8),
-                  child: Text(
-                    l10n.librarySelectedTags(_selectedTagIds.length),
-                    style: AppTextStyle.footnote
-                        .of(context)
-                        .copyWith(color: Theme.of(context).colorScheme.primary),
-                  ),
-                ),
+              _buildFilterRow(context, l10n),
               Expanded(
                 child: Stack(
                   children: [
@@ -445,13 +400,13 @@ class _LibraryPageState extends ConsumerState<LibraryPage> {
 
   Widget _buildSearchField(AppLocalizations l10n) {
     // SearchField 本体不可配形状，用叠加描边补上控件圆角（D-L04）。
+    // 本轮改占位为「在线搜索」并移除本地搜索回调，保留可聚焦可输入（D-TS-02）。
     return _ToolbarOutline(
       shape: AppShape.all(12),
       child: SearchField(
         key: const ValueKey('library_search_field'),
         controller: _searchController,
         focusNode: _searchFocus,
-        onChanged: _handleSearchChanged,
         hintText: l10n.librarySearchHint,
       ),
     );
@@ -548,15 +503,11 @@ class _LibraryPageState extends ConsumerState<LibraryPage> {
     );
   }
 
-  Widget _buildMobileFilterBar(
-    BuildContext context,
-    AppLocalizations l10n,
-    AsyncValue<List<TagWithCount>> tags,
-  ) {
-    final tagItems = _tagItems(tags);
-
+  /// 全宽度筛选行（D-TS-03 / FR-TS-02 / FR-TS-04）：位于工具条下方，仅保留
+  /// 「全部」「仅收藏」两个互斥选项，桌面与移动共用同一筛选状态与布局。
+  Widget _buildFilterRow(BuildContext context, AppLocalizations l10n) {
     return SizedBox(
-      key: const ValueKey('library_mobile_filter_bar'),
+      key: const ValueKey('library_filter_row'),
       height: 52,
       child: ListView(
         scrollDirection: Axis.horizontal,
@@ -568,26 +519,12 @@ class _LibraryPageState extends ConsumerState<LibraryPage> {
             label: l10n.libraryAll,
           ),
           const SizedBox(width: 8),
-          // 仅收藏（D-UX38）：位于「全部」与「未打标签」之间；与 onlyFavorites 同源。
+          // 仅收藏（D-TS-03 / D-TS-04）：与 onlyFavorites 同源，再点回到「全部」。
           _outlinedChip(
             selected: _onlyFavorites,
             onPressed: _onlyFavorites ? _selectAll : _selectFavorites,
             label: l10n.libraryOnlyFavorites,
           ),
-          const SizedBox(width: 8),
-          _outlinedChip(
-            selected: _onlyUntagged,
-            onPressed: _onlyUntagged ? _selectAll : _selectUntagged,
-            label: l10n.libraryUntagged,
-          ),
-          for (final item in tagItems) ...[
-            const SizedBox(width: 8),
-            _outlinedChip(
-              selected: _selectedTagIds.contains(item.tag.id),
-              onPressed: () => _toggleTag(item.tag.id),
-              label: item.tag.name,
-            ),
-          ],
         ],
       ),
     );
@@ -680,13 +617,6 @@ class _LibraryPageState extends ConsumerState<LibraryPage> {
   void _retryGrid() {
     ref.invalidate(libraryGridProvider);
     ref.invalidate(libraryResultCountProvider);
-  }
-
-  List<TagWithCount> _tagItems(AsyncValue<List<TagWithCount>> asyncTags) {
-    return switch (asyncTags) {
-      AsyncData(:final value) => value,
-      _ => const <TagWithCount>[],
-    };
   }
 
   String _sortLabel(AppLocalizations l10n, MemeSort sort) {

@@ -19,25 +19,13 @@ class AppLocalizationsZh extends AppLocalizations {
   String get navLibrary => '表情库';
 
   @override
-  String get navTags => '标签管理';
-
-  @override
   String get navSettings => '设置';
 
   @override
   String get libraryAll => '全部';
 
   @override
-  String get libraryFavorites => '收藏';
-
-  @override
-  String get libraryUntagged => '未打标签';
-
-  @override
-  String get libraryTagGroup => '标签';
-
-  @override
-  String get librarySearchHint => '搜索标签';
+  String get librarySearchHint => '在线搜索';
 
   @override
   String get librarySortLabel => '排序';
@@ -77,15 +65,10 @@ class AppLocalizationsZh extends AppLocalizations {
   String get libraryNoResultTitle => '没有符合条件的结果';
 
   @override
-  String get libraryNoResultBody => '试试清除筛选或换一组标签。';
+  String get libraryNoResultBody => '试试清除筛选或切换到「全部」。';
 
   @override
   String get libraryClearFilters => '清除筛选';
-
-  @override
-  String librarySelectedTags(int count) {
-    return '已选 $count 个标签（交集优先展示）';
-  }
 
   @override
   String get importTitle => '导入表情';
@@ -217,35 +200,6 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get importErrorUnknown => '未知错误';
-
-  @override
-  String get tagsTitle => '标签管理';
-
-  @override
-  String get tagsMerge => '合并标签';
-
-  @override
-  String get tagsCreate => '新建标签';
-
-  @override
-  String get tagsActionsTooltip => '标签操作';
-
-  @override
-  String get tagsEmptyTitle => '还没有标签';
-
-  @override
-  String get tagsEmptyBody => '选中表情后批量打标签，标签会显示在这里。';
-
-  @override
-  String tagsCount(int count) {
-    return '$count 张';
-  }
-
-  @override
-  String get tagsRename => '重命名';
-
-  @override
-  String get tagsDelete => '删除';
 
   @override
   String get settingsTitle => '设置';
@@ -593,12 +547,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get onboardingBody2 => '从目录或文件导入，按内容哈希跳过重复图片，原文件删除不影响库内表情。';
 
   @override
-  String get onboardingTitle3 => '用标签快速找图';
-
-  @override
-  String get onboardingBody3 => '选中表情批量打标签；多选标签时交集优先展示，常用表情可以收藏置顶。';
-
-  @override
   String get commonCancel => '取消';
 
   @override
@@ -706,9 +654,6 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String get multiSelectTag => '标签';
-
-  @override
   String get multiSelectSelectAll => '全选';
 
   @override
@@ -719,9 +664,6 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get memeActionUnfavorite => '取消收藏';
-
-  @override
-  String get memeActionTag => '设标签';
 
   @override
   String get memeActionDelete => '删除';
@@ -745,84 +687,6 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get deleteConfirmAction => '删除';
-
-  @override
-  String tagPanelTitle(int count) {
-    return '为 $count 张表情添加标签';
-  }
-
-  @override
-  String get tagPanelSearchHint => '搜索或输入新标签名';
-
-  @override
-  String tagPanelCreateItem(String name) {
-    return '创建标签「$name」';
-  }
-
-  @override
-  String tagPanelCreateConfirm(String name) {
-    return '创建标签「$name」？';
-  }
-
-  @override
-  String get tagPanelStateNone => '未包含';
-
-  @override
-  String get tagPanelStatePartial => '部分已含';
-
-  @override
-  String get tagPanelStateIncluded => '已含';
-
-  @override
-  String get tagPanelPendingAdd => '待追加';
-
-  @override
-  String get tagPanelPendingRemove => '待移除';
-
-  @override
-  String get tagPanelRemoveMode => '移除选中标签';
-
-  @override
-  String get tagPanelSuccess => '已更新标签';
-
-  @override
-  String get tagPanelNoTags => '还没有标签';
-
-  @override
-  String get tagsNameHint => '标签名称';
-
-  @override
-  String get tagsNameEmpty => '名称不能为空';
-
-  @override
-  String get tagsNameTooLong => '名称不能超过 64 个字符';
-
-  @override
-  String get tagsNameDuplicate => '已存在同名标签';
-
-  @override
-  String tagsDeleteConfirmTitle(String name) {
-    return '删除标签「$name」？';
-  }
-
-  @override
-  String get tagsDeleteConfirmBody => '仅移除标签，表情不会被删除。';
-
-  @override
-  String tagsRenameMergeConfirm(String target) {
-    return '将合并到「$target」，源标签会被删除';
-  }
-
-  @override
-  String get tagsMergeSourceLabel => '源标签';
-
-  @override
-  String get tagsMergeTargetLabel => '目标标签';
-
-  @override
-  String tagsMergeConfirm(int count, String target) {
-    return '将把 $count 张表情合并到「$target」，源标签会被删除';
-  }
 
   @override
   String get libraryRandomMeme => '随机一张';
