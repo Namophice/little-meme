@@ -6,7 +6,7 @@ All notable changes to LittleMeme are documented here. Format based on [Keep a C
 
 ---
 
-## [Unreleased] · 0.2.0 开发中
+## [0.2.0] - 2026-12-31 · 已发布
 
 ### 新增 · Added
 

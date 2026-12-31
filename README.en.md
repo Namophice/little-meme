@@ -15,7 +15,7 @@
 
 LittleMeme keeps your memes in one place: import them once, organize them with tags, and grab them whenever you need them.
 
-The current version is `v0.1.4`, available on [GitHub Releases](https://github.com/namophice/little-meme/releases). See [`docs/design/`](./docs/design/) for requirements and design docs (written in Chinese), and [`CHANGELOG.md`](./CHANGELOG.md) for the change log.
+The current version is `v0.2.0`, available on [GitHub Releases](https://github.com/namophice/little-meme/releases). See [`docs/design/`](./docs/design/) for requirements and design docs (written in Chinese), and [`CHANGELOG.md`](./CHANGELOG.md) for the change log.
 
 ### Features
 
@@ -39,15 +39,15 @@ The current version is `v0.1.4`, available on [GitHub Releases](https://github.c
 
 | Platform | Status |
 | ---- | ---- |
-| Windows 10/11 (x64) | Supported (v0.1.4) |
-| Android | Supported (v0.1.4) |
+| Windows 10/11 (x64) | Supported (v0.2.0) |
+| Android | Supported (v0.2.0) |
 | macOS (x64 / arm64) | Experimental (not verified on real hardware, feedback welcome) |
 | Linux (x64) | Experimental (not verified on real hardware, feedback welcome) |
 | iOS | Not planned |
 
 ### Download
 
-`v0.1.4` is the current version. Artifacts for each platform are available on [GitHub Releases](https://github.com/namophice/little-meme/releases).
+`v0.2.0` is the current version. Artifacts for each platform are available on [GitHub Releases](https://github.com/namophice/little-meme/releases).
 
 > Note: the Android APK is arm64-v8a only and release-signed. macOS and Linux artifacts are experimental (not verified on real hardware); see below for first-run and runtime notes.
 
