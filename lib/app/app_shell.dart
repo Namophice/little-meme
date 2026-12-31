@@ -11,6 +11,8 @@ import '../features/import/presentation/import_wizard.dart';
 import '../features/library/application/library_selection_controller.dart';
 import '../features/library/application/meme_playback_controller.dart';
 import '../features/library/presentation/library_page.dart';
+import '../features/online_search/application/online_search_controller.dart';
+import '../features/online_search/application/search_image_cache.dart';
 import '../features/settings/presentation/settings_page.dart';
 import 'l10n/generated/app_localizations.dart';
 import 'shell/app_dock.dart';
@@ -96,17 +98,24 @@ class _AppShellState extends ConsumerState<AppShell> {
     final multiSelectActive = ref.watch(
       librarySelectionControllerProvider.select((state) => state.isActive),
     );
+    final searchActive = ref.watch(
+      onlineSearchControllerProvider.select((state) => state.isActive),
+    );
 
     return PopScope(
       canPop: !isMobile ||
-          (section == AppSection.library && !multiSelectActive),
+          (section == AppSection.library && !multiSelectActive && !searchActive),
       onPopInvokedWithResult: (didPop, result) {
         if (didPop || !isMobile) {
           return;
         }
-        // 返回键顺序（§2.11）：先退出多选，再回「库」，最后才退出应用。
+        // 返回键顺序（§2.11 / D-OS-04）：退出多选 → 退出搜索态 → 回到「库」→ 退出应用。
         if (multiSelectActive) {
           ref.read(librarySelectionControllerProvider.notifier).clear();
+          return;
+        }
+        if (searchActive) {
+          _exitSearch();
           return;
         }
         if (section != AppSection.library) {
@@ -164,6 +173,11 @@ class _AppShellState extends ConsumerState<AppShell> {
             : null,
       ),
     );
+  }
+
+  void _exitSearch() {
+    ref.read(searchImageCacheProvider).cancelDisplayDownloads();
+    ref.read(onlineSearchControllerProvider.notifier).exit();
   }
 
   void _handleDestination(AppNavigationItem item) {

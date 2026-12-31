@@ -131,6 +131,126 @@ abstract class AppLocalizations {
   /// **'在线搜索'**
   String get librarySearchHint;
 
+  /// No description provided for @onlineSearchSubmit.
+  ///
+  /// In zh, this message translates to:
+  /// **'搜索'**
+  String get onlineSearchSubmit;
+
+  /// No description provided for @onlineSearchLoading.
+  ///
+  /// In zh, this message translates to:
+  /// **'正在在线搜索…'**
+  String get onlineSearchLoading;
+
+  /// No description provided for @onlineSearchEmptyTitle.
+  ///
+  /// In zh, this message translates to:
+  /// **'未找到相关表情'**
+  String get onlineSearchEmptyTitle;
+
+  /// No description provided for @onlineSearchEmptyBody.
+  ///
+  /// In zh, this message translates to:
+  /// **'没有找到与「{query}」相关的表情，换个关键词试试。'**
+  String onlineSearchEmptyBody(String query);
+
+  /// No description provided for @onlineSearchExit.
+  ///
+  /// In zh, this message translates to:
+  /// **'返回表情库'**
+  String get onlineSearchExit;
+
+  /// No description provided for @onlineSearchErrorTitle.
+  ///
+  /// In zh, this message translates to:
+  /// **'在线搜索失败'**
+  String get onlineSearchErrorTitle;
+
+  /// No description provided for @onlineSearchErrorNetwork.
+  ///
+  /// In zh, this message translates to:
+  /// **'网络连接失败，请检查网络后重试。'**
+  String get onlineSearchErrorNetwork;
+
+  /// No description provided for @onlineSearchErrorTimeout.
+  ///
+  /// In zh, this message translates to:
+  /// **'请求超时，请稍后重试。'**
+  String get onlineSearchErrorTimeout;
+
+  /// No description provided for @onlineSearchErrorParseFailed.
+  ///
+  /// In zh, this message translates to:
+  /// **'市场页面解析失败，请稍后重试。'**
+  String get onlineSearchErrorParseFailed;
+
+  /// No description provided for @onlineSearchErrorNotFound.
+  ///
+  /// In zh, this message translates to:
+  /// **'未找到市场服务页面，请稍后重试。'**
+  String get onlineSearchErrorNotFound;
+
+  /// No description provided for @onlineSearchErrorUnknown.
+  ///
+  /// In zh, this message translates to:
+  /// **'发生未知错误，请重试。'**
+  String get onlineSearchErrorUnknown;
+
+  /// No description provided for @onlineSearchLoadMoreFailed.
+  ///
+  /// In zh, this message translates to:
+  /// **'加载更多失败'**
+  String get onlineSearchLoadMoreFailed;
+
+  /// No description provided for @onlineSearchImportFailed.
+  ///
+  /// In zh, this message translates to:
+  /// **'导入表情失败：{reason}'**
+  String onlineSearchImportFailed(String reason);
+
+  /// No description provided for @onlineSearchDownloadFailed.
+  ///
+  /// In zh, this message translates to:
+  /// **'下载图片失败，请重试'**
+  String get onlineSearchDownloadFailed;
+
+  /// No description provided for @onlineSearchImageLazyHint.
+  ///
+  /// In zh, this message translates to:
+  /// **'点击下载'**
+  String get onlineSearchImageLazyHint;
+
+  /// No description provided for @onlineSearchImageLoadFailed.
+  ///
+  /// In zh, this message translates to:
+  /// **'加载预览失败，点按重试'**
+  String get onlineSearchImageLoadFailed;
+
+  /// No description provided for @onlineSearchMarketAttributionTitle.
+  ///
+  /// In zh, this message translates to:
+  /// **'表情包市场致谢'**
+  String get onlineSearchMarketAttributionTitle;
+
+  /// No description provided for @onlineSearchMarketAttributionRow.
+  ///
+  /// In zh, this message translates to:
+  /// **'在线表情包市场'**
+  String get onlineSearchMarketAttributionRow;
+
+  /// No description provided for @onlineSearchMarketAttributionSubtitle.
+  ///
+  /// In zh, this message translates to:
+  /// **'感谢 {name}（{url}）提供在线搜索；图片版权归原作者与市场所有'**
+  String onlineSearchMarketAttributionSubtitle(String name, String url);
+
+  /// No description provided for @onlineSearchOpenMarketFailed.
+  ///
+  /// In zh, this message translates to:
+  /// **'无法打开市场主页'**
+  String get onlineSearchOpenMarketFailed;
+
   /// No description provided for @librarySortLabel.
   ///
   /// In zh, this message translates to:

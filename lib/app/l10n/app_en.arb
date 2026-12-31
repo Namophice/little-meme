@@ -6,6 +6,50 @@
   "navSettings": "Settings",
   "libraryAll": "All",
   "librarySearchHint": "Search online",
+  "onlineSearchSubmit": "Search",
+  "onlineSearchLoading": "Searching online…",
+  "onlineSearchEmptyTitle": "No online memes found",
+  "onlineSearchEmptyBody": "No memes matched “{query}”. Try another keyword.",
+  "@onlineSearchEmptyBody": {
+    "placeholders": {
+      "query": {
+        "type": "String"
+      }
+    }
+  },
+  "onlineSearchExit": "Back to library",
+  "onlineSearchErrorTitle": "Online search failed",
+  "onlineSearchErrorNetwork": "Network connection failed. Check your network and try again.",
+  "onlineSearchErrorTimeout": "Request timed out. Please try again.",
+  "onlineSearchErrorParseFailed": "Failed to parse the market page. Please try again later.",
+  "onlineSearchErrorNotFound": "Market page not found. Please try again later.",
+  "onlineSearchErrorUnknown": "An unexpected error occurred. Please try again.",
+  "onlineSearchLoadMoreFailed": "Failed to load more",
+  "onlineSearchImportFailed": "Failed to import meme: {reason}",
+  "@onlineSearchImportFailed": {
+    "placeholders": {
+      "reason": {
+        "type": "String"
+      }
+    }
+  },
+  "onlineSearchDownloadFailed": "Failed to download image. Please try again",
+  "onlineSearchImageLazyHint": "Tap to download",
+  "onlineSearchImageLoadFailed": "Preview failed to load. Tap to retry",
+  "onlineSearchMarketAttributionTitle": "Meme market credits",
+  "onlineSearchMarketAttributionRow": "Online meme market",
+  "onlineSearchMarketAttributionSubtitle": "Thanks to {name} ({url}) for online search; image copyrights belong to original authors and the market",
+  "@onlineSearchMarketAttributionSubtitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "url": {
+        "type": "String"
+      }
+    }
+  },
+  "onlineSearchOpenMarketFailed": "Couldn't open the market website",
   "librarySortLabel": "Sort",
   "sortNewest": "Newest first",
   "sortOldest": "Oldest first",

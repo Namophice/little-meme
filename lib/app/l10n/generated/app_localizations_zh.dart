@@ -28,6 +28,72 @@ class AppLocalizationsZh extends AppLocalizations {
   String get librarySearchHint => '在线搜索';
 
   @override
+  String get onlineSearchSubmit => '搜索';
+
+  @override
+  String get onlineSearchLoading => '正在在线搜索…';
+
+  @override
+  String get onlineSearchEmptyTitle => '未找到相关表情';
+
+  @override
+  String onlineSearchEmptyBody(String query) {
+    return '没有找到与「$query」相关的表情，换个关键词试试。';
+  }
+
+  @override
+  String get onlineSearchExit => '返回表情库';
+
+  @override
+  String get onlineSearchErrorTitle => '在线搜索失败';
+
+  @override
+  String get onlineSearchErrorNetwork => '网络连接失败，请检查网络后重试。';
+
+  @override
+  String get onlineSearchErrorTimeout => '请求超时，请稍后重试。';
+
+  @override
+  String get onlineSearchErrorParseFailed => '市场页面解析失败，请稍后重试。';
+
+  @override
+  String get onlineSearchErrorNotFound => '未找到市场服务页面，请稍后重试。';
+
+  @override
+  String get onlineSearchErrorUnknown => '发生未知错误，请重试。';
+
+  @override
+  String get onlineSearchLoadMoreFailed => '加载更多失败';
+
+  @override
+  String onlineSearchImportFailed(String reason) {
+    return '导入表情失败：$reason';
+  }
+
+  @override
+  String get onlineSearchDownloadFailed => '下载图片失败，请重试';
+
+  @override
+  String get onlineSearchImageLazyHint => '点击下载';
+
+  @override
+  String get onlineSearchImageLoadFailed => '加载预览失败，点按重试';
+
+  @override
+  String get onlineSearchMarketAttributionTitle => '表情包市场致谢';
+
+  @override
+  String get onlineSearchMarketAttributionRow => '在线表情包市场';
+
+  @override
+  String onlineSearchMarketAttributionSubtitle(String name, String url) {
+    return '感谢 $name（$url）提供在线搜索；图片版权归原作者与市场所有';
+  }
+
+  @override
+  String get onlineSearchOpenMarketFailed => '无法打开市场主页';
+
+  @override
   String get librarySortLabel => '排序';
 
   @override

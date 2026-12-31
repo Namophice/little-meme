@@ -28,6 +28,79 @@ class AppLocalizationsEn extends AppLocalizations {
   String get librarySearchHint => 'Search online';
 
   @override
+  String get onlineSearchSubmit => 'Search';
+
+  @override
+  String get onlineSearchLoading => 'Searching online…';
+
+  @override
+  String get onlineSearchEmptyTitle => 'No online memes found';
+
+  @override
+  String onlineSearchEmptyBody(String query) {
+    return 'No memes matched “$query”. Try another keyword.';
+  }
+
+  @override
+  String get onlineSearchExit => 'Back to library';
+
+  @override
+  String get onlineSearchErrorTitle => 'Online search failed';
+
+  @override
+  String get onlineSearchErrorNetwork =>
+      'Network connection failed. Check your network and try again.';
+
+  @override
+  String get onlineSearchErrorTimeout => 'Request timed out. Please try again.';
+
+  @override
+  String get onlineSearchErrorParseFailed =>
+      'Failed to parse the market page. Please try again later.';
+
+  @override
+  String get onlineSearchErrorNotFound =>
+      'Market page not found. Please try again later.';
+
+  @override
+  String get onlineSearchErrorUnknown =>
+      'An unexpected error occurred. Please try again.';
+
+  @override
+  String get onlineSearchLoadMoreFailed => 'Failed to load more';
+
+  @override
+  String onlineSearchImportFailed(String reason) {
+    return 'Failed to import meme: $reason';
+  }
+
+  @override
+  String get onlineSearchDownloadFailed =>
+      'Failed to download image. Please try again';
+
+  @override
+  String get onlineSearchImageLazyHint => 'Tap to download';
+
+  @override
+  String get onlineSearchImageLoadFailed =>
+      'Preview failed to load. Tap to retry';
+
+  @override
+  String get onlineSearchMarketAttributionTitle => 'Meme market credits';
+
+  @override
+  String get onlineSearchMarketAttributionRow => 'Online meme market';
+
+  @override
+  String onlineSearchMarketAttributionSubtitle(String name, String url) {
+    return 'Thanks to $name ($url) for online search; image copyrights belong to original authors and the market';
+  }
+
+  @override
+  String get onlineSearchOpenMarketFailed =>
+      'Couldn\'t open the market website';
+
+  @override
   String get librarySortLabel => 'Sort';
 
   @override

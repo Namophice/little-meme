@@ -6,6 +6,50 @@
   "navSettings": "设置",
   "libraryAll": "全部",
   "librarySearchHint": "在线搜索",
+  "onlineSearchSubmit": "搜索",
+  "onlineSearchLoading": "正在在线搜索…",
+  "onlineSearchEmptyTitle": "未找到相关表情",
+  "onlineSearchEmptyBody": "没有找到与「{query}」相关的表情，换个关键词试试。",
+  "@onlineSearchEmptyBody": {
+    "placeholders": {
+      "query": {
+        "type": "String"
+      }
+    }
+  },
+  "onlineSearchExit": "返回表情库",
+  "onlineSearchErrorTitle": "在线搜索失败",
+  "onlineSearchErrorNetwork": "网络连接失败，请检查网络后重试。",
+  "onlineSearchErrorTimeout": "请求超时，请稍后重试。",
+  "onlineSearchErrorParseFailed": "市场页面解析失败，请稍后重试。",
+  "onlineSearchErrorNotFound": "未找到市场服务页面，请稍后重试。",
+  "onlineSearchErrorUnknown": "发生未知错误，请重试。",
+  "onlineSearchLoadMoreFailed": "加载更多失败",
+  "onlineSearchImportFailed": "导入表情失败：{reason}",
+  "@onlineSearchImportFailed": {
+    "placeholders": {
+      "reason": {
+        "type": "String"
+      }
+    }
+  },
+  "onlineSearchDownloadFailed": "下载图片失败，请重试",
+  "onlineSearchImageLazyHint": "点击下载",
+  "onlineSearchImageLoadFailed": "加载预览失败，点按重试",
+  "onlineSearchMarketAttributionTitle": "表情包市场致谢",
+  "onlineSearchMarketAttributionRow": "在线表情包市场",
+  "onlineSearchMarketAttributionSubtitle": "感谢 {name}（{url}）提供在线搜索；图片版权归原作者与市场所有",
+  "@onlineSearchMarketAttributionSubtitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "url": {
+        "type": "String"
+      }
+    }
+  },
+  "onlineSearchOpenMarketFailed": "无法打开市场主页",
   "librarySortLabel": "排序",
   "sortNewest": "最新导入",
   "sortOldest": "最早导入",

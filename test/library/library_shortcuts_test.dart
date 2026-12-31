@@ -74,7 +74,8 @@ void main() {
             find.byKey(const ValueKey('library_search_field')),
         );
         expect(search.hintText, '在线搜索');
-        expect(search.onChanged, isNull);
+        expect(search.onChanged, isNotNull);
+        expect(search.onSubmitted, isNotNull);
         expect(search.focusNode?.hasFocus, isFalse);
 
         await tester.sendKeyDownEvent(LogicalKeyboardKey.controlLeft);

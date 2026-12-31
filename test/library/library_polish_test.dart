@@ -186,7 +186,8 @@ void main() {
         find.byKey(const ValueKey('library_search_field')),
       );
       expect(searchField.hintText, '在线搜索');
-      expect(searchField.onChanged, isNull);
+      expect(searchField.onChanged, isNotNull);
+      expect(searchField.onSubmitted, isNotNull);
 
       final searchRect = tester.getRect(
         find.byKey(const ValueKey('library_search_field')),

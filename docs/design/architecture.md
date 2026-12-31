@@ -1,7 +1,7 @@
 # LittleMeme 技术架构设计
 
-> 状态：初稿 · 含字体/语言迭代 · 含视觉/主题重构（§14）
-> 最后更新：2026-12-27
+> 状态：初稿 · 含字体/语言迭代 · 含视觉/主题重构（§14）· 含在线搜索与表情包市场接入（§19）
+> 最后更新：2026-12-31
 
 ## 1. 架构目标
 
@@ -33,6 +33,7 @@
 | 字体元数据 | `tief_fonts`（候选）或自研 `name`/`cmap` 解析 | 读取族名、显示名与语言覆盖；解析失败以文件名降级 |
 | 偏好存储 | `shared_preferences` | 快捷键组合、默认排序、动图策略、明暗模式与主题色、语言与字体等轻量配置；与业务数据分离 |
 | 日志 | `logging` + 自建文件 sink | 写入 `<root>/logs/`，按天滚动 |
+| 在线搜索 HTML 解析 | `html: 0.15.8`（精确锁版本，2026-12-31，D-OS-13） | 仅用于斗图啦纯 SSR HTML 结果页 DOM 解析；传输层复用 `dart:io` `HttpClient` |
 
 > 选择原则：优先纯 Dart 或成熟插件，减少自维护的原生代码；平台相关代码只允许出现在 `lib/platform/`。
 
@@ -458,3 +459,12 @@ lib/app/
 - **库页入口（D-UX38 / D-UX39 / D-UX40）**：桌面工具条移除「仅收藏」（侧栏 ★ 收藏保留）；移动筛选胶囊加入「仅收藏」于全部 / 未打标签之间、行 2 开关移除；多选操作条改底部居中悬浮胶囊容器 + Wrap 自动换行 + 保留「已选 N 张」；多选操作条新增「全选」按钮（仅当前已加载项，双端）。
 - **Android 通知与最近任务（D-UX41 / D-UX42）**：常驻通知定时检测（30 秒 + 回前台补检），缺失即按同一通知 ID 重建并确保 `specialUse` 前台服务存活；新增「隐藏程序后台界面」开关（偏好 `settings.hide_from_recents`，默认关），开启前二次确认弹框提醒锁定后台，确认后调用 `setExcludeFromRecents(true)`，关闭直接恢复，失败回退并提示。
 - **版本号（D-UX43）**：当前 / 待发布版本由 `v0.1.1-beta.2` 调整为 `v0.1.2-beta.0`（仅改当前口径，历史记录保留；build / versionCode 递增）。
+
+## 19. 主界面在线搜索与表情包市场接入（2026-12-31）
+
+> 需求、决策与验收见 [online-search.md](./online-search.md)（D-OS-01–19 / FR-OS-01–09 / AC-OS-01–12 / T-OS-01–07）。**状态：已实施并通过测试（2026-12-31，分支 `38-feature`）。**
+
+- **新增模块与依赖方向**：新增 `lib/features/online_search/`，分 `domain/`（`MemeMarket` 契约与错误码）、`data/`（`MarketHttpClient` + `DoutulaMarket` 适配器）、`application/`（`marketRegistryProvider`、`OnlineSearchController`、`SearchImageCache`、`SearchImportService`）、`presentation/`（`SearchResultGrid`、`SearchResultTile`、`SearchStateViews`）；`settings`、`library` 与 `online_search` 均只依赖 `MemeMarket` 抽象与 `marketRegistryProvider`，业务层不耦合斗图啦 URL 与 DOM 选择器。
+- **公共件抽取**：`lib/features/library/presentation/grid_visibility.dart` 抽出几何可见集重算 `GridVisibilityController` 与公共图片框 `GridTileFrame`，供 `MemeGrid` 与 `SearchResultGrid` 共用；`ImportItemResult` 增加可选 `meme` 字段供隐性导入复用。
+- **网络与缓存策略**：传输层沿用 `dart:io` `HttpClient`（不引入 `http`），仅精确锁版本新增 `html: 0.15.8` 用于 HTML DOM 解析；搜索图片缓存落盘 `<root>/tmp/search/`（启动 `paths.clearTmp()` 自动清理，总量上限 256 MB、下载并发 ≤ 2、单图 > 2 MB 展示懒加载、点击导入走既有 100 MB / 32 MP 上限）；进入搜索态时清空本地多选与播放槽，退出时清空播放槽并 bump `memePlaybackResyncProvider`。
+- **接入市场与致谢**：调研确认 `doutuba.com` 源站不可达，经用户确认接入 **斗图啦**（`https://www.doutula.com`，备用主机 `https://www.doutupk.com`）；中英文 README 与设置页「关于」区从 `marketRegistryProvider` 展示名称、链接、致谢与版权提示。

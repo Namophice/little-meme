@@ -27,7 +27,8 @@ The current version is `v0.1.4`, available on [GitHub Releases](https://github.c
   - Click a tile to copy the original image to the clipboard (Windows / Android / Linux), with a light toast confirmation
   - Windows: global hotkey (`Ctrl+Shift+M` by default) opens the main window on the memes page
   - Android: share to other apps via the system share sheet
-- **Favorites**: mark frequently used memes and view only favorites from the sidebar / filter chip
+- **Online search**: submit a keyword explicitly from the main search bar to browse paginated results from an online meme market; clicking a result silently imports and deduplicates it into your local library before copying (desktop) or sharing (mobile)
+- **Favorites**: mark frequently used memes and view only favorites from the filter bar
 - **Dark mode**: light / dark / follow system
 - **Accent color presets**: 8 preset colors (sky by default), applied instantly and persisted
 - **Language & custom fonts**: Simplified Chinese / English; choose developer-bundled fonts or generic system families, with bundled Noto Sans SC as the default
@@ -97,6 +98,12 @@ Imported files are copied into `memes/` under the data directory, so deleting th
 ### Contributing
 
 Little Meme's contribution window is not officially open yet. See [CONTRIBUTING.md](./CONTRIBUTING.md) for the process, ask usage questions in [Discussions](https://github.com/namophice/little-meme/discussions), report security issues via [SECURITY.md](./SECURITY.md), and open an [issue](https://github.com/namophice/little-meme/issues) with ideas or feature requests.
+
+### Acknowledgements
+
+Thanks to **[斗图啦 (doutula.com)](https://www.doutula.com)** for providing the online meme search source.
+
+> Note: LittleMeme uses public search solely for personal local collection and quick access. All image copyrights belong to their respective original authors and the market. If you are a rights holder and believe any content should be adjusted, please contact us.
 
 ### License
 

@@ -23,6 +23,7 @@ import '../../library/application/library_grid.dart';
 import '../../common/widgets/font_picker_dialog.dart';
 import '../../common/widgets/font_ui_helpers.dart';
 import '../../common/widgets/progress_dialog_guard.dart';
+import '../../online_search/application/market_registry.dart';
 import '../../takeout/application/hotkey_controller.dart';
 import '../../backup/presentation/backup_section.dart';
 import '../application/settings_controller.dart';
@@ -243,6 +244,19 @@ class SettingsPage extends ConsumerWidget {
                 title: l10n.settingsVersion(AppInfo.version),
                 subtitle: AppInfo.sourceUrl,
               ),
+              for (final market in ref.watch(marketRegistryProvider))
+                _SettingsRow(
+                  key: ValueKey('settings_online_market_${market.id}'),
+                  title: l10n.onlineSearchMarketAttributionRow,
+                  subtitle: l10n.onlineSearchMarketAttributionSubtitle(
+                    market.displayName,
+                    market.homeUrl,
+                  ),
+                  trailing: const GlyphIcon(Glyphs.chevronForward),
+                  onTap: () => unawaited(
+                    _openMarketHome(context, ref, market.homeUrl),
+                  ),
+                ),
               _SettingsRow(
                 title: l10n.settingsCheckForUpdates,
                 onTap: () => unawaited(_openReleasesPage(context, ref)),
@@ -444,6 +458,29 @@ class SettingsPage extends ConsumerWidget {
     }
   }
 
+  /// 打开接入的表情包市场主页（FR-OS-03 / D-OS-07 / AC-OS-03）。
+  Future<void> _openMarketHome(
+    BuildContext context,
+    WidgetRef ref,
+    String homeUrl,
+  ) async {
+    final uri = Uri.tryParse(homeUrl);
+    if (uri == null) {
+      return;
+    }
+    final opened = await ref
+        .read(urlLauncherServiceProvider)
+        .openExternal(uri);
+    if (!context.mounted || opened) {
+      return;
+    }
+    _showBanner(
+      context,
+      AppLocalizations.of(context).onlineSearchOpenMarketFailed,
+      level: BannerLevel.error,
+    );
+  }
+
   /// 检查新版本（T-CL04）：打开 GitHub Releases 页；打不开时轻提示，
   /// 不联网查询版本号、不做应用内更新。
   Future<void> _openReleasesPage(BuildContext context, WidgetRef ref) async {
@@ -619,6 +656,7 @@ class _SettingsSection extends StatelessWidget {
 
 class _SettingsRow extends StatelessWidget {
   const _SettingsRow({
+    super.key,
     required this.title,
     this.subtitle,
     this.trailing,

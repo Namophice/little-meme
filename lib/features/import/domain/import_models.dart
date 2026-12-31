@@ -1,3 +1,5 @@
+import '../../../core/db/app_database.dart' show Meme;
+
 /// 导入任务的状态机阶段。
 enum ImportPhase {
   idle,
@@ -94,19 +96,23 @@ class ImportFailure {
 enum ImportItemStatus { succeeded, skipped, failed }
 
 class ImportItemResult {
-  const ImportItemResult.succeeded()
+  const ImportItemResult.succeeded({this.meme})
     : status = ImportItemStatus.succeeded,
       failureCode = null;
 
-  const ImportItemResult.skipped()
+  const ImportItemResult.skipped({this.meme})
     : status = ImportItemStatus.skipped,
       failureCode = null;
 
   const ImportItemResult.failed(this.failureCode)
-    : status = ImportItemStatus.failed;
+    : status = ImportItemStatus.failed,
+      meme = null;
 
   final ImportItemStatus status;
   final ImportFailureCode? failureCode;
+
+  /// 入库后或哈希查重命中的本地表情记录（D-OS-14）；失败时恒为 null。
+  final Meme? meme;
 }
 
 /// 导入进度（设计 §6.3；≤ 10 次/秒节流由任务层负责）。
