@@ -2,6 +2,8 @@
 
 > 状态：初稿 · 含字体/语言迭代 · 视觉与品牌迭代（[visual-refresh.md](./visual-refresh.md)） · 2026-12-14 主页视觉微调（[library-polish.md](./library-polish.md)） · M3 浏览与整理（[library-organize.md](./library-organize.md)） · 2026-12-26 v0.1.2-beta.0 需求批次（[v0.1.2-beta.0.md](./v0.1.2-beta.0.md)） · 2026-12-27 v0.1.2-beta.1 需求批次（[v0.1.2-beta.1.md](./v0.1.2-beta.1.md)）
 > 最后更新：2026-12-30
+>
+> **2027-01-01 修订（见 [issue-49.md](./issue-49.md)，已实施）**：§5 结果计数由透明文字改为**胶囊形态 + 不透明底色**（详见 [library-polish.md](./library-polish.md) 2027-01-01 修订）；§4 / §6 瓦片右下角收藏按钮尺寸随预览框五档收敛（详见 [settings-options.md](./settings-options.md) 2027-01-01 修订）；多选操作条执行型动作成功后自动退出多选（详见 [library-organize.md](./library-organize.md) 2027-01-01 修订）。
 
 ## 1. 设计原则
 

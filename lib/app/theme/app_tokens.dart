@@ -105,6 +105,33 @@ abstract final class AppTokens {
 
   static Color countForeground(ColorScheme scheme) => of(scheme).countForeground;
 
+  /// 结果计数胶囊底色（F4 / FR-I49-06 / D-I49-07）：
+  ///
+  /// 不透明，与多选操作条同一表面层级，保证在花哨图片背景上仍可读。
+  static Color countPillSurface(ColorScheme scheme) =>
+      scheme.surfaceContainerHigh;
+
+  /// 结果计数在胶囊底色上的前景（F4 / FR-I49-06）：
+  ///
+  /// 与 [countPillSurface] 对比 ≥ [countMinContrast]（WCAG AA 正文硬底线）；
+  /// 极端色板下向与胶囊底色对比最强的纯黑 / 纯白混合兜底，与既有计数前景同法。
+  ///
+  /// 与 [countForeground]（对画布）分开派生：胶囊有自己的底色，旧令牌的
+  /// 对比基准（画布）不再适用。
+  static Color countPillForeground(ColorScheme scheme) {
+    final surface = countPillSurface(scheme);
+    var foreground = scheme.onSurface;
+    if (contrastRatio(foreground, surface) < countMinContrast) {
+      foreground = _blendUntilPass(
+        foreground,
+        _extremeAgainst(surface),
+        [surface],
+        countMinContrast,
+      );
+    }
+    return foreground;
+  }
+
   static Color toolbarOutline(ColorScheme scheme) => of(scheme).toolbarOutline;
 
   static Color tileOutline(ColorScheme scheme) => of(scheme).tileOutline;

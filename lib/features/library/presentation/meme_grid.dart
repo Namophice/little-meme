@@ -16,7 +16,8 @@ import '../../../platform/platform_services.dart';
 import '../../common/widgets/banner_feedback.dart';
 import '../../common/widgets/delete_confirm_dialog.dart';
 import '../../settings/application/settings_controller.dart';
-import '../../settings/domain/app_settings.dart' show AnimationPolicy;
+import '../../settings/domain/app_settings.dart'
+    show AnimationPolicy, PreviewTileSize;
 import '../../takeout/application/share_service.dart';
 import '../application/library_grid.dart';
 import '../application/library_selection_controller.dart';
@@ -38,8 +39,11 @@ class MemeGrid extends ConsumerStatefulWidget {
 
   static const double spacing = 12;
 
-  /// 底部 48 = 计数行高 20 + 右下计数偏移 12–16 + 12 间距，保证计数不压瓦片。
-  static const EdgeInsets padding = EdgeInsets.fromLTRB(24, 8, 24, 48);
+  /// 底部 56 = 计数胶囊高度 32（文字行高约 20 + 上下内边距 12）+ 右下偏移 12–16
+  /// + 余量，保证胶囊不压瓦片（F4 / FR-I49-06 改为胶囊后比原纯文字高 12）。
+  ///
+  /// 预留值需留余量：应用支持自定义字体，实际行高可能高于默认字体。
+  static const EdgeInsets padding = EdgeInsets.fromLTRB(24, 8, 24, 56);
 
   final List<Meme> memes;
 
@@ -115,12 +119,18 @@ class _MemeGridState extends ConsumerState<MemeGrid>
     ref.read(memePlaybackControllerProvider.notifier).setVisible(visibleIds);
   }
 
-  Widget _tileWithKey(Meme meme, {required Color outlineColor, required double tileExtent}) {
+  Widget _tileWithKey(
+    Meme meme, {
+    required Color outlineColor,
+    required double tileExtent,
+    required PreviewTileSize tileSize,
+  }) {
     final tile = _MemeTile(
       key: ValueKey('meme_tile_${meme.id}'),
       meme: meme,
       outlineColor: outlineColor,
       tileExtent: tileExtent,
+      tileSize: tileSize,
     );
     if (!meme.isAnimated) {
       // 静态图不占播放槽，无需定位，直接渲染。
@@ -137,10 +147,12 @@ class _MemeGridState extends ConsumerState<MemeGrid>
     ref.listen(memePlaybackResyncProvider, (_, _) => _scheduleResync());
     // 描边令牌逐网格计算一次，避免逐瓦片重复派生（D-L05）。
     final outlineColor = AppTokens.tileOutline(Theme.of(context).colorScheme);
-    // 预览图片框尺寸档位（FR-UX19 / D-UX19）：瓦片边长按档位取值。
-    final tileExtent = ref.watch(
-      settingsControllerProvider.select((settings) => settings.previewTileSize.extent),
+    // 预览图片框尺寸档位（FR-UX19 / D-UX19）：瓦片边长按档位取值；
+    // 瓦片内控件（含收藏按钮）尺寸也按同一档位派生（B2 / FR-I49-02）。
+    final tileSize = ref.watch(
+      settingsControllerProvider.select((settings) => settings.previewTileSize),
     );
+    final tileExtent = tileSize.extent;
     // 表情包文件目录切换（FR-UX34）：memeDir 变化时重建网格，重新按新根目录
     // 解析原图 / 缩略图路径。
     ref.watch(settingsControllerProvider.select((settings) => settings.memeDir));
@@ -170,6 +182,7 @@ class _MemeGridState extends ConsumerState<MemeGrid>
                     meme,
                     outlineColor: outlineColor,
                     tileExtent: tileExtent,
+                    tileSize: tileSize,
                   );
                 },
                 childCount: widget.memes.length,
@@ -189,6 +202,7 @@ class _MemeTile extends ConsumerStatefulWidget {
     required this.meme,
     required this.outlineColor,
     required this.tileExtent,
+    required this.tileSize,
   });
 
   final Meme meme;
@@ -198,6 +212,9 @@ class _MemeTile extends ConsumerStatefulWidget {
 
   /// 当前档位瓦片边长（逻辑 px），供动图原图解码上限计算（FR-UX19）。
   final double tileExtent;
+
+  /// 当前预览框档位：瓦片内收藏按钮尺寸由该档位派生（B2 / FR-I49-02）。
+  final PreviewTileSize tileSize;
 
   @override
   ConsumerState<_MemeTile> createState() => _MemeTileState();
@@ -262,10 +279,11 @@ class _MemeTileState extends ConsumerState<_MemeTile> {
           showAnimatedBadge: meme.isAnimated,
           animatedBadgeSemanticsLabel: l10n.memeBadgeAnimated,
           overlays: [
-            // 右下角五角星收藏按钮（D-UX16）：回显收藏态，独立热区不冒泡。
+            // 右下角五角星收藏按钮（D-UX16）：回显收藏态，独立热区不冒泡；
+            // 尺寸随预览框档位收敛（B2 / FR-I49-02）。
             Positioned(
-              right: 4,
-              bottom: 4,
+              right: widget.tileSize.favoriteInset,
+              bottom: widget.tileSize.favoriteInset,
               child: _buildFavoriteButton(context, l10n),
             ),
             if (multiSelectActive || (_hovered && _isDesktopInput))
@@ -366,10 +384,12 @@ class _MemeTileState extends ConsumerState<_MemeTile> {
   }
 
   /// 右下角五角星收藏按钮（D-UX16）：回显收藏态（实心 + 主题色 / 空心描边），
-  /// 独立热区（≥ 28 dp）吸收点击不触发瓦片复制 / 分享。
+  /// 独立热区吸收点击不触发瓦片复制 / 分享。热区与图标尺寸随预览框档位收敛
+  /// （B2 / FR-I49-02 / D-I49-06）：最小档 20 dp，标准及以上保持 28 dp。
   Widget _buildFavoriteButton(BuildContext context, AppLocalizations l10n) {
     final scheme = Theme.of(context).colorScheme;
     final favorited = meme.favoritedAt != null;
+    final size = widget.tileSize;
     return Semantics(
       button: true,
       selected: favorited,
@@ -378,8 +398,8 @@ class _MemeTileState extends ConsumerState<_MemeTile> {
         behavior: HitTestBehavior.opaque,
         onTap: () => unawaited(_toggleFavorite()),
         child: Container(
-          width: 28,
-          height: 28,
+          width: size.favoriteButtonSize,
+          height: size.favoriteButtonSize,
           decoration: const BoxDecoration(
             color: Color(0x8C000000),
             shape: BoxShape.circle,
@@ -387,7 +407,7 @@ class _MemeTileState extends ConsumerState<_MemeTile> {
           child: Center(
             child: GlyphIcon(
               appStarGlyph,
-              size: 16,
+              size: size.favoriteIconSize,
               fill: favorited ? 1 : 0,
               color: favorited ? scheme.primary : const Color(0xFFFFFFFF),
             ),

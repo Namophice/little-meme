@@ -131,6 +131,50 @@ class $MemesTable extends Memes with TableInfo<$MemesTable, Meme> {
     type: DriftSqlType.int,
     requiredDuringInsert: false,
   );
+  static const VerificationMeta _recordSourceMeta = const VerificationMeta(
+    'recordSource',
+  );
+  @override
+  late final GeneratedColumn<String> recordSource = GeneratedColumn<String>(
+    'record_source',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _sourceMarketMeta = const VerificationMeta(
+    'sourceMarket',
+  );
+  @override
+  late final GeneratedColumn<String> sourceMarket = GeneratedColumn<String>(
+    'source_market',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _sourceUrlMeta = const VerificationMeta(
+    'sourceUrl',
+  );
+  @override
+  late final GeneratedColumn<String> sourceUrl = GeneratedColumn<String>(
+    'source_url',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _cacheLastUsedAtMeta = const VerificationMeta(
+    'cacheLastUsedAt',
+  );
+  @override
+  late final GeneratedColumn<int> cacheLastUsedAt = GeneratedColumn<int>(
+    'cache_last_used_at',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
   @override
   List<GeneratedColumn> get $columns => [
     id,
@@ -144,6 +188,10 @@ class $MemesTable extends Memes with TableInfo<$MemesTable, Meme> {
     byteSize,
     importedAt,
     favoritedAt,
+    recordSource,
+    sourceMarket,
+    sourceUrl,
+    cacheLastUsedAt,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -240,6 +288,39 @@ class $MemesTable extends Memes with TableInfo<$MemesTable, Meme> {
         ),
       );
     }
+    if (data.containsKey('record_source')) {
+      context.handle(
+        _recordSourceMeta,
+        recordSource.isAcceptableOrUnknown(
+          data['record_source']!,
+          _recordSourceMeta,
+        ),
+      );
+    }
+    if (data.containsKey('source_market')) {
+      context.handle(
+        _sourceMarketMeta,
+        sourceMarket.isAcceptableOrUnknown(
+          data['source_market']!,
+          _sourceMarketMeta,
+        ),
+      );
+    }
+    if (data.containsKey('source_url')) {
+      context.handle(
+        _sourceUrlMeta,
+        sourceUrl.isAcceptableOrUnknown(data['source_url']!, _sourceUrlMeta),
+      );
+    }
+    if (data.containsKey('cache_last_used_at')) {
+      context.handle(
+        _cacheLastUsedAtMeta,
+        cacheLastUsedAt.isAcceptableOrUnknown(
+          data['cache_last_used_at']!,
+          _cacheLastUsedAtMeta,
+        ),
+      );
+    }
     return context;
   }
 
@@ -293,6 +374,22 @@ class $MemesTable extends Memes with TableInfo<$MemesTable, Meme> {
         DriftSqlType.int,
         data['${effectivePrefix}favorited_at'],
       ),
+      recordSource: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}record_source'],
+      ),
+      sourceMarket: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}source_market'],
+      ),
+      sourceUrl: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}source_url'],
+      ),
+      cacheLastUsedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}cache_last_used_at'],
+      ),
     );
   }
 
@@ -326,6 +423,22 @@ class Meme extends DataClass implements Insertable<Meme> {
 
   /// NULL = 未收藏；非 NULL = 收藏时间（UTC epoch millis）。
   final int? favoritedAt;
+
+  /// 记录来源标记（I49 / DM-I49-01）：NULL = 用户导入、对本地图库可见；
+  /// 非 NULL（`search_cache`）= 在线市场搜索缓存，不进网格 / 筛选 / 计数 /
+  /// 随机一张 / 备份包。存量行 NULL 即用户记录，无需回填。
+  final String? recordSource;
+
+  /// 缓存来源市场标识（I49 / DM-I49-02，如 `doutula`）；仅缓存行非空。
+  /// 与 [sourceUrl] 共同构成缓存键。
+  final String? sourceMarket;
+
+  /// 缓存图片的原图地址（I49 / DM-I49-02）；仅缓存行非空。
+  final String? sourceUrl;
+
+  /// 缓存最近使用时间（I49 / DM-I49-03，UTC epoch millis）；仅缓存行非空，
+  /// 供超容量淘汰时按升序取最旧。
+  final int? cacheLastUsedAt;
   const Meme({
     required this.id,
     required this.fileName,
@@ -338,6 +451,10 @@ class Meme extends DataClass implements Insertable<Meme> {
     required this.byteSize,
     required this.importedAt,
     this.favoritedAt,
+    this.recordSource,
+    this.sourceMarket,
+    this.sourceUrl,
+    this.cacheLastUsedAt,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -356,6 +473,18 @@ class Meme extends DataClass implements Insertable<Meme> {
     map['imported_at'] = Variable<int>(importedAt);
     if (!nullToAbsent || favoritedAt != null) {
       map['favorited_at'] = Variable<int>(favoritedAt);
+    }
+    if (!nullToAbsent || recordSource != null) {
+      map['record_source'] = Variable<String>(recordSource);
+    }
+    if (!nullToAbsent || sourceMarket != null) {
+      map['source_market'] = Variable<String>(sourceMarket);
+    }
+    if (!nullToAbsent || sourceUrl != null) {
+      map['source_url'] = Variable<String>(sourceUrl);
+    }
+    if (!nullToAbsent || cacheLastUsedAt != null) {
+      map['cache_last_used_at'] = Variable<int>(cacheLastUsedAt);
     }
     return map;
   }
@@ -377,6 +506,18 @@ class Meme extends DataClass implements Insertable<Meme> {
       favoritedAt: favoritedAt == null && nullToAbsent
           ? const Value.absent()
           : Value(favoritedAt),
+      recordSource: recordSource == null && nullToAbsent
+          ? const Value.absent()
+          : Value(recordSource),
+      sourceMarket: sourceMarket == null && nullToAbsent
+          ? const Value.absent()
+          : Value(sourceMarket),
+      sourceUrl: sourceUrl == null && nullToAbsent
+          ? const Value.absent()
+          : Value(sourceUrl),
+      cacheLastUsedAt: cacheLastUsedAt == null && nullToAbsent
+          ? const Value.absent()
+          : Value(cacheLastUsedAt),
     );
   }
 
@@ -397,6 +538,10 @@ class Meme extends DataClass implements Insertable<Meme> {
       byteSize: serializer.fromJson<int>(json['byteSize']),
       importedAt: serializer.fromJson<int>(json['importedAt']),
       favoritedAt: serializer.fromJson<int?>(json['favoritedAt']),
+      recordSource: serializer.fromJson<String?>(json['recordSource']),
+      sourceMarket: serializer.fromJson<String?>(json['sourceMarket']),
+      sourceUrl: serializer.fromJson<String?>(json['sourceUrl']),
+      cacheLastUsedAt: serializer.fromJson<int?>(json['cacheLastUsedAt']),
     );
   }
   @override
@@ -414,6 +559,10 @@ class Meme extends DataClass implements Insertable<Meme> {
       'byteSize': serializer.toJson<int>(byteSize),
       'importedAt': serializer.toJson<int>(importedAt),
       'favoritedAt': serializer.toJson<int?>(favoritedAt),
+      'recordSource': serializer.toJson<String?>(recordSource),
+      'sourceMarket': serializer.toJson<String?>(sourceMarket),
+      'sourceUrl': serializer.toJson<String?>(sourceUrl),
+      'cacheLastUsedAt': serializer.toJson<int?>(cacheLastUsedAt),
     };
   }
 
@@ -429,6 +578,10 @@ class Meme extends DataClass implements Insertable<Meme> {
     int? byteSize,
     int? importedAt,
     Value<int?> favoritedAt = const Value.absent(),
+    Value<String?> recordSource = const Value.absent(),
+    Value<String?> sourceMarket = const Value.absent(),
+    Value<String?> sourceUrl = const Value.absent(),
+    Value<int?> cacheLastUsedAt = const Value.absent(),
   }) => Meme(
     id: id ?? this.id,
     fileName: fileName ?? this.fileName,
@@ -441,6 +594,12 @@ class Meme extends DataClass implements Insertable<Meme> {
     byteSize: byteSize ?? this.byteSize,
     importedAt: importedAt ?? this.importedAt,
     favoritedAt: favoritedAt.present ? favoritedAt.value : this.favoritedAt,
+    recordSource: recordSource.present ? recordSource.value : this.recordSource,
+    sourceMarket: sourceMarket.present ? sourceMarket.value : this.sourceMarket,
+    sourceUrl: sourceUrl.present ? sourceUrl.value : this.sourceUrl,
+    cacheLastUsedAt: cacheLastUsedAt.present
+        ? cacheLastUsedAt.value
+        : this.cacheLastUsedAt,
   );
   Meme copyWithCompanion(MemesCompanion data) {
     return Meme(
@@ -463,6 +622,16 @@ class Meme extends DataClass implements Insertable<Meme> {
       favoritedAt: data.favoritedAt.present
           ? data.favoritedAt.value
           : this.favoritedAt,
+      recordSource: data.recordSource.present
+          ? data.recordSource.value
+          : this.recordSource,
+      sourceMarket: data.sourceMarket.present
+          ? data.sourceMarket.value
+          : this.sourceMarket,
+      sourceUrl: data.sourceUrl.present ? data.sourceUrl.value : this.sourceUrl,
+      cacheLastUsedAt: data.cacheLastUsedAt.present
+          ? data.cacheLastUsedAt.value
+          : this.cacheLastUsedAt,
     );
   }
 
@@ -479,7 +648,11 @@ class Meme extends DataClass implements Insertable<Meme> {
           ..write('height: $height, ')
           ..write('byteSize: $byteSize, ')
           ..write('importedAt: $importedAt, ')
-          ..write('favoritedAt: $favoritedAt')
+          ..write('favoritedAt: $favoritedAt, ')
+          ..write('recordSource: $recordSource, ')
+          ..write('sourceMarket: $sourceMarket, ')
+          ..write('sourceUrl: $sourceUrl, ')
+          ..write('cacheLastUsedAt: $cacheLastUsedAt')
           ..write(')'))
         .toString();
   }
@@ -497,6 +670,10 @@ class Meme extends DataClass implements Insertable<Meme> {
     byteSize,
     importedAt,
     favoritedAt,
+    recordSource,
+    sourceMarket,
+    sourceUrl,
+    cacheLastUsedAt,
   );
   @override
   bool operator ==(Object other) =>
@@ -512,7 +689,11 @@ class Meme extends DataClass implements Insertable<Meme> {
           other.height == this.height &&
           other.byteSize == this.byteSize &&
           other.importedAt == this.importedAt &&
-          other.favoritedAt == this.favoritedAt);
+          other.favoritedAt == this.favoritedAt &&
+          other.recordSource == this.recordSource &&
+          other.sourceMarket == this.sourceMarket &&
+          other.sourceUrl == this.sourceUrl &&
+          other.cacheLastUsedAt == this.cacheLastUsedAt);
 }
 
 class MemesCompanion extends UpdateCompanion<Meme> {
@@ -527,6 +708,10 @@ class MemesCompanion extends UpdateCompanion<Meme> {
   final Value<int> byteSize;
   final Value<int> importedAt;
   final Value<int?> favoritedAt;
+  final Value<String?> recordSource;
+  final Value<String?> sourceMarket;
+  final Value<String?> sourceUrl;
+  final Value<int?> cacheLastUsedAt;
   const MemesCompanion({
     this.id = const Value.absent(),
     this.fileName = const Value.absent(),
@@ -539,6 +724,10 @@ class MemesCompanion extends UpdateCompanion<Meme> {
     this.byteSize = const Value.absent(),
     this.importedAt = const Value.absent(),
     this.favoritedAt = const Value.absent(),
+    this.recordSource = const Value.absent(),
+    this.sourceMarket = const Value.absent(),
+    this.sourceUrl = const Value.absent(),
+    this.cacheLastUsedAt = const Value.absent(),
   });
   MemesCompanion.insert({
     this.id = const Value.absent(),
@@ -552,6 +741,10 @@ class MemesCompanion extends UpdateCompanion<Meme> {
     required int byteSize,
     required int importedAt,
     this.favoritedAt = const Value.absent(),
+    this.recordSource = const Value.absent(),
+    this.sourceMarket = const Value.absent(),
+    this.sourceUrl = const Value.absent(),
+    this.cacheLastUsedAt = const Value.absent(),
   }) : fileName = Value(fileName),
        contentHash = Value(contentHash),
        format = Value(format),
@@ -571,6 +764,10 @@ class MemesCompanion extends UpdateCompanion<Meme> {
     Expression<int>? byteSize,
     Expression<int>? importedAt,
     Expression<int>? favoritedAt,
+    Expression<String>? recordSource,
+    Expression<String>? sourceMarket,
+    Expression<String>? sourceUrl,
+    Expression<int>? cacheLastUsedAt,
   }) {
     return RawValuesInsertable({
       if (id != null) 'id': id,
@@ -584,6 +781,10 @@ class MemesCompanion extends UpdateCompanion<Meme> {
       if (byteSize != null) 'byte_size': byteSize,
       if (importedAt != null) 'imported_at': importedAt,
       if (favoritedAt != null) 'favorited_at': favoritedAt,
+      if (recordSource != null) 'record_source': recordSource,
+      if (sourceMarket != null) 'source_market': sourceMarket,
+      if (sourceUrl != null) 'source_url': sourceUrl,
+      if (cacheLastUsedAt != null) 'cache_last_used_at': cacheLastUsedAt,
     });
   }
 
@@ -599,6 +800,10 @@ class MemesCompanion extends UpdateCompanion<Meme> {
     Value<int>? byteSize,
     Value<int>? importedAt,
     Value<int?>? favoritedAt,
+    Value<String?>? recordSource,
+    Value<String?>? sourceMarket,
+    Value<String?>? sourceUrl,
+    Value<int?>? cacheLastUsedAt,
   }) {
     return MemesCompanion(
       id: id ?? this.id,
@@ -612,6 +817,10 @@ class MemesCompanion extends UpdateCompanion<Meme> {
       byteSize: byteSize ?? this.byteSize,
       importedAt: importedAt ?? this.importedAt,
       favoritedAt: favoritedAt ?? this.favoritedAt,
+      recordSource: recordSource ?? this.recordSource,
+      sourceMarket: sourceMarket ?? this.sourceMarket,
+      sourceUrl: sourceUrl ?? this.sourceUrl,
+      cacheLastUsedAt: cacheLastUsedAt ?? this.cacheLastUsedAt,
     );
   }
 
@@ -651,6 +860,18 @@ class MemesCompanion extends UpdateCompanion<Meme> {
     if (favoritedAt.present) {
       map['favorited_at'] = Variable<int>(favoritedAt.value);
     }
+    if (recordSource.present) {
+      map['record_source'] = Variable<String>(recordSource.value);
+    }
+    if (sourceMarket.present) {
+      map['source_market'] = Variable<String>(sourceMarket.value);
+    }
+    if (sourceUrl.present) {
+      map['source_url'] = Variable<String>(sourceUrl.value);
+    }
+    if (cacheLastUsedAt.present) {
+      map['cache_last_used_at'] = Variable<int>(cacheLastUsedAt.value);
+    }
     return map;
   }
 
@@ -667,7 +888,11 @@ class MemesCompanion extends UpdateCompanion<Meme> {
           ..write('height: $height, ')
           ..write('byteSize: $byteSize, ')
           ..write('importedAt: $importedAt, ')
-          ..write('favoritedAt: $favoritedAt')
+          ..write('favoritedAt: $favoritedAt, ')
+          ..write('recordSource: $recordSource, ')
+          ..write('sourceMarket: $sourceMarket, ')
+          ..write('sourceUrl: $sourceUrl, ')
+          ..write('cacheLastUsedAt: $cacheLastUsedAt')
           ..write(')'))
         .toString();
   }
@@ -1404,6 +1629,10 @@ abstract class _$AppDatabase extends GeneratedDatabase {
   late final $TagsTable tags = $TagsTable(this);
   late final $MemeTagsTable memeTags = $MemeTagsTable(this);
   late final $AppMetaEntriesTable appMetaEntries = $AppMetaEntriesTable(this);
+  late final Index idxMemesCacheKey = Index(
+    'idx_memes_cache_key',
+    'CREATE INDEX idx_memes_cache_key ON memes (source_market, source_url)',
+  );
   late final MemeDao memeDao = MemeDao(this as AppDatabase);
   late final TagDao tagDao = TagDao(this as AppDatabase);
   @override
@@ -1415,6 +1644,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     tags,
     memeTags,
     appMetaEntries,
+    idxMemesCacheKey,
   ];
   @override
   StreamQueryUpdateRules get streamUpdateRules => const StreamQueryUpdateRules([
@@ -1447,6 +1677,10 @@ typedef $$MemesTableCreateCompanionBuilder = MemesCompanion Function({
   required int byteSize,
   required int importedAt,
   Value<int?> favoritedAt,
+  Value<String?> recordSource,
+  Value<String?> sourceMarket,
+  Value<String?> sourceUrl,
+  Value<int?> cacheLastUsedAt,
 });
 typedef $$MemesTableUpdateCompanionBuilder = MemesCompanion Function({
   Value<int> id,
@@ -1460,6 +1694,10 @@ typedef $$MemesTableUpdateCompanionBuilder = MemesCompanion Function({
   Value<int> byteSize,
   Value<int> importedAt,
   Value<int?> favoritedAt,
+  Value<String?> recordSource,
+  Value<String?> sourceMarket,
+  Value<String?> sourceUrl,
+  Value<int?> cacheLastUsedAt,
 });
 
 final class $$MemesTableReferences
@@ -1546,6 +1784,26 @@ class $$MemesTableFilterComposer extends Composer<_$AppDatabase, $MemesTable> {
 
   ColumnFilters<int> get favoritedAt => $composableBuilder(
     column: $table.favoritedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get recordSource => $composableBuilder(
+    column: $table.recordSource,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get sourceMarket => $composableBuilder(
+    column: $table.sourceMarket,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get sourceUrl => $composableBuilder(
+    column: $table.sourceUrl,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get cacheLastUsedAt => $composableBuilder(
+    column: $table.cacheLastUsedAt,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -1638,6 +1896,26 @@ class $$MemesTableOrderingComposer
     column: $table.favoritedAt,
     builder: (column) => ColumnOrderings(column),
   );
+
+  ColumnOrderings<String> get recordSource => $composableBuilder(
+    column: $table.recordSource,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get sourceMarket => $composableBuilder(
+    column: $table.sourceMarket,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get sourceUrl => $composableBuilder(
+    column: $table.sourceUrl,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get cacheLastUsedAt => $composableBuilder(
+    column: $table.cacheLastUsedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
 }
 
 class $$MemesTableAnnotationComposer
@@ -1687,6 +1965,24 @@ class $$MemesTableAnnotationComposer
 
   GeneratedColumn<int> get favoritedAt => $composableBuilder(
     column: $table.favoritedAt,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get recordSource => $composableBuilder(
+    column: $table.recordSource,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get sourceMarket => $composableBuilder(
+    column: $table.sourceMarket,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get sourceUrl =>
+      $composableBuilder(column: $table.sourceUrl, builder: (column) => column);
+
+  GeneratedColumn<int> get cacheLastUsedAt => $composableBuilder(
+    column: $table.cacheLastUsedAt,
     builder: (column) => column,
   );
 
@@ -1755,6 +2051,10 @@ class $$MemesTableTableManager
                 Value<int> byteSize = const Value.absent(),
                 Value<int> importedAt = const Value.absent(),
                 Value<int?> favoritedAt = const Value.absent(),
+                Value<String?> recordSource = const Value.absent(),
+                Value<String?> sourceMarket = const Value.absent(),
+                Value<String?> sourceUrl = const Value.absent(),
+                Value<int?> cacheLastUsedAt = const Value.absent(),
               }) => MemesCompanion(
                 id: id,
                 fileName: fileName,
@@ -1767,6 +2067,10 @@ class $$MemesTableTableManager
                 byteSize: byteSize,
                 importedAt: importedAt,
                 favoritedAt: favoritedAt,
+                recordSource: recordSource,
+                sourceMarket: sourceMarket,
+                sourceUrl: sourceUrl,
+                cacheLastUsedAt: cacheLastUsedAt,
               ),
           createCompanionCallback:
               ({
@@ -1781,6 +2085,10 @@ class $$MemesTableTableManager
                 required int byteSize,
                 required int importedAt,
                 Value<int?> favoritedAt = const Value.absent(),
+                Value<String?> recordSource = const Value.absent(),
+                Value<String?> sourceMarket = const Value.absent(),
+                Value<String?> sourceUrl = const Value.absent(),
+                Value<int?> cacheLastUsedAt = const Value.absent(),
               }) => MemesCompanion.insert(
                 id: id,
                 fileName: fileName,
@@ -1793,6 +2101,10 @@ class $$MemesTableTableManager
                 byteSize: byteSize,
                 importedAt: importedAt,
                 favoritedAt: favoritedAt,
+                recordSource: recordSource,
+                sourceMarket: sourceMarket,
+                sourceUrl: sourceUrl,
+                cacheLastUsedAt: cacheLastUsedAt,
               ),
           withReferenceMapper: (p0) => p0
               .map(

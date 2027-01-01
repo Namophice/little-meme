@@ -858,6 +858,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get backupNow => 'Back up now';
 
   @override
+  String get backupScopeHint =>
+      'Only favorited images are included in a backup';
+
+  @override
   String get backupRestore => 'Restore from backup';
 
   @override
@@ -917,10 +921,10 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get backupRestoreConfirmBody =>
-      'Your local meme library will be completely replaced by the selected backup, and the current library will be backed up first. This cannot be undone.';
+      'Your local favorited images will be replaced by the selected backup (local favorites not present in the backup will be deleted), and the current favorites will be backed up first. Unfavorited images and the online search cache are kept untouched. This cannot be undone.';
 
   @override
-  String get backupRestoreConfirmAction => 'Restore & replace local';
+  String get backupRestoreConfirmAction => 'Restore & replace favorites';
 
   @override
   String get backupRestoreDownloading => 'Downloading backup…';
@@ -929,26 +933,26 @@ class AppLocalizationsEn extends AppLocalizations {
   String get backupRestoreValidating => 'Verifying backup…';
 
   @override
-  String get backupRestoreBackingUp => 'Backing up current library…';
+  String get backupRestoreBackingUp => 'Backing up current favorites…';
 
   @override
   String get backupRestoreRestoring => 'Restoring…';
 
   @override
   String get backupRestoreSuccess =>
-      'Restored. Thumbnails will rebuild in the background';
+      'Restored. Only favorites were replaced; unfavorited images and the search cache were kept. Thumbnails will rebuild in the background';
 
   @override
   String get backupRestoreSuccessSkipped =>
-      'Restored (auto-backup skipped). Thumbnails will rebuild in the background';
+      'Restored (auto-backup skipped). Only favorites were replaced; unfavorited images and the search cache were kept. Thumbnails will rebuild in the background';
 
   @override
   String get backupRestoreCorruptedTitle =>
-      'Cannot back up the current library';
+      'Cannot back up the current favorites';
 
   @override
   String get backupRestoreCorruptedBody =>
-      'The current library contains corrupted images and cannot be backed up. Continuing will skip the automatic backup and completely replace the local library. This cannot be undone.';
+      'Some favorited images are corrupted and cannot be backed up. Continuing will skip the automatic backup and replace the local favorites (unfavorited images and the search cache are kept). This cannot be undone.';
 
   @override
   String get backupRestoreCorruptedAction => 'Skip backup and restore';

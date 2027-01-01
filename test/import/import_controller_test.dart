@@ -75,6 +75,7 @@ class _NoopProcessor implements ImportProcessor {
     ImportCandidate candidate, {
     required CancelToken cancel,
     Future<void> Function(Meme meme)? onImported,
+    ImportCacheMark? cacheMark,
   }) {
     throw UnimplementedError();
   }

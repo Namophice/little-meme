@@ -70,20 +70,32 @@ class _BackupSectionState extends ConsumerState<BackupSection> {
         ],
         Padding(
           padding: const EdgeInsets.all(16),
-          child: Row(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              Expanded(
-                child: TextButton(
-                  onPressed: enabled ? () => unawaited(_startBackup()) : null,
-                  child: Text(l10n.backupNow),
-                ),
+              // I49 / D-I49-03：明示备份范围已收窄为「仅收藏」。
+              Text(
+                l10n.backupScopeHint,
+                key: const ValueKey('backup_scope_hint'),
+                style: AppTextStyle.caption2.of(context),
               ),
-              const SizedBox(width: 8),
-              Expanded(
-                child: TextButton(
-                  onPressed: enabled ? () => unawaited(_startRestore()) : null,
-                  child: Text(l10n.backupRestore),
-                ),
+              const SizedBox(height: 8),
+              Row(
+                children: [
+                  Expanded(
+                    child: TextButton(
+                      onPressed: enabled ? () => unawaited(_startBackup()) : null,
+                      child: Text(l10n.backupNow),
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: TextButton(
+                      onPressed: enabled ? () => unawaited(_startRestore()) : null,
+                      child: Text(l10n.backupRestore),
+                    ),
+                  ),
+                ],
               ),
             ],
           ),

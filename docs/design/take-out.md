@@ -7,6 +7,8 @@
 >
 > **2026-12-26 注记（见 [v0.1.2-beta.0.md](./v0.1.2-beta.0.md) D-UX37）**：**移动端移除快捷键设置入口与相关唤起逻辑**（Android 设置页不显示快捷键分组、启动不注册全局快捷键 / 不执行快捷键唤起逻辑）；桌面端快捷键三件套（FR-M4-01 / FR-M4-02）与唤起主窗切表情库口径（`ux-fixes.md` FR-UX04）不变。
 >
+> **2027-01-01 修订（Issue #40 根因修复，见 [issue-49.md](./issue-49.md) §12.5，已实施）**：§12 分享前规格化的动图分支存在缺陷——`image` 包 4.13.1 的 `GifDecoder._decodeImage` 在**帧子矩形超出逻辑屏幕**（`x + w > 逻辑宽 || y + h > 逻辑高`）时返回 `null`，`_decode` 随即 `break` 只保留已解出的帧，导致 `img.decodeGif(source)` 对真正的多帧 GIF 只返回 1 帧；旧代码据此走「标为动图但实际单帧」的静态分支，把动图**转成单帧 PNG 发出去**，即 Issue #40「移动端分享 gif 到聊天软件后实际发送的是静图」。修复：`_normalizeGif` 改用 `GifDecoder().startDecode` 取真实帧数 / 逻辑屏幕尺寸 / 帧时长（`GifInfo` 与 `GifImageDesc` 均公开）判定是否达标；若描述符声明多帧却无法解出全部帧，返回 `failed` 让调用方**回退分享原图**（仍是动图），绝不再产出静态图；GIF 是否动图的判定改为**以文件内容魔数 `GIF8` 为准**，不依赖库内 `isAnimated`。真正的单帧 GIF 行为不变。链路末端核对结论：`ShareOutcome.original` / `originalFallback` 均直接分享原图路径，临时副本扩展名与 `shareMimeTypeForPath` 均保持 `gif` / `image/gif`。落地文件：`lib/core/image/share_normalizer.dart`；回归测试 `test/core/share_gif_regression_test.dart` 与 `test/takeout/share_service_test.dart`。
+>
 > **2026-12-30 修订（Issue #40 / #41）**：§4.4 的「分享原图文件、不做转码」改为**分享前规格化**（原图永不改动，只发 `<root>/tmp/share/` 下的临时副本）；R-M4-04 的缓解措施改写，新增 D-M4-09 / D-M4-10 / D-M4-11；AC-M4-07 / AC-M4-10 补充验收口径。详见 §4.4、§2.1、§7。
 >
 > **2026-12-17 取代注记（见 [ux-fixes.md](./ux-fixes.md)）**：FR-M4-03 / FR-M4-04（快捷面板）已被 D-UX03 **移除**；FR-M4-05 的「可改回退出」开关部分被 D-UX06 取代（关窗固定进托盘，移除 `close_to_tray` 设置开关）；§4.2 状态机、§4.3 托盘开关、§5 面板模块与 AC-M4-01/03/04/05/06 口径按 ux-fixes.md 修订；FR-M4-01/02（快捷键三件套）、FR-M4-06/07（Android 分享）仍有效。

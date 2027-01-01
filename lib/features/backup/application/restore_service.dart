@@ -18,7 +18,18 @@ import 'backup_service.dart';
 /// 恢复阶段（cloud-sync FR-SYNC-05）。
 enum RestoreStage { downloading, validating, backingUp, restoring }
 
-/// 手动恢复编排（cloud-sync S-SYNC-03）：下载 → 校验 → 自动备份 → 覆盖 → 重建缩略图。
+/// 手动恢复编排（cloud-sync S-SYNC-03；I49 / D-I49-02 / D-I49-10）。
+///
+/// 步骤：下载 → 校验解压（只取包内收藏条目）→ 自动备份当前收藏 → 计算恢复计划 →
+/// 复制收藏原图（先复核后提交，失败回滚）→ 单事务替换收藏集合 →
+/// 删除被替换的旧收藏 / 被覆盖行的文件 → 异步入队重建缩略图。
+///
+/// **与 I49 之前的差异（本批核心变更）**：
+/// - 只导入包内被标记为收藏的条目，旧格式整库包内的未收藏图片静默忽略、不报错；
+/// - 只清空并重写本地**收藏集合**，未收藏图片与在线搜索缓存**保留不动**；
+/// - 不再清空 `thumbs/` 目录，只删除被替换记录自己的缩略图。
+///
+/// 任一步失败时本地库保持可用。
 class RestoreService {
   RestoreService({
     required this.snapshotStore,
@@ -34,12 +45,7 @@ class RestoreService {
   final int schemaVersion;
   final ThumbnailQueue thumbnailQueue;
 
-  /// 从远端下载 [remoteName] 并全量覆盖本地表情库。
-  ///
-  /// 步骤：下载 → 校验解压 → 自动备份当前库（失败则中止，除非满足跳过条件）→
-  /// 复制新原图（先复核后提交，失败回滚）→ 单事务替换数据库 →
-  /// 删除旧库引用文件并清空缩略图 → 异步入队重建缩略图。
-  /// 任一步失败时旧库保持可用。
+  /// 从远端下载 [remoteName] 并只替换本地**收藏**集合。
   ///
   /// [allowSkipAutoBackupOnCorruption] 为 true 时，仅当自动备份失败原因恰好是
   /// [BackupErrorCode.sourceFileCorrupted]（本地原图损坏、无法创建有效备份），
@@ -67,17 +73,26 @@ class RestoreService {
       );
 
       // ② 校验并解压（可取消；失败立即停止，本地不变）。
+      //    I49：只解压包内被标记为收藏的条目——旧格式整库包里的未收藏图片
+      //    既不导入也不报错（D-I49-10）。
       await _cleanDir(stageDir);
       final manifest = await BackupArchive.readAndExtract(
         archiveFile: zipFile,
         stageDir: stageDir,
         currentSchemaVersion: schemaVersion,
+        entryFilter: (entry) => entry.favoritedAt != null,
         onProgress: (processed, total) =>
             onProgress?.call(RestoreStage.validating, processed, total),
         isCancelled: isCancelled,
       );
+      if (manifest.ignoredUnfavoritedCount > 0) {
+        AppLogger.info(
+          '旧格式备份包：${manifest.ignoredUnfavoritedCount} 张未收藏图片已忽略，'
+          '只导入收藏部分',
+        );
+      }
 
-      // ③ 自动备份当前库（D-SYNC-05 / FR-BL-03）；失败默认中止恢复
+      // ③ 自动备份当前收藏（D-SYNC-05 / FR-BL-03）；失败默认中止恢复
       //    （Q-SYNC-14 默认保护优先）。仅当失败是本地原图损坏、且用户已
       //    明确允许跳过时，才继续恢复。
       onProgress?.call(RestoreStage.backingUp, 0, 0);
@@ -94,29 +109,41 @@ class RestoreService {
           return BackupOpResult.failure(
             const BackupFailure(
               BackupErrorCode.writeFailed,
-              '自动备份当前表情库失败，已取消恢复',
+              '自动备份当前收藏失败，已取消恢复',
             ),
           );
         }
         autoBackupSkipped = true;
       }
 
-      // 记录恢复前的库引用，供步骤⑥清理不再被引用的旧原图。
-      final oldEntries = await snapshotStore.readManifestEntries();
-      final oldFiles = oldEntries.memes.map((meme) => meme.fileName).toSet();
+      // ④ 计算恢复计划（I49 / 计划步骤 12）：在动文件之前确定「删哪些行、
+      //    每条包内数据最终用哪个 fileName」，文件复制与数据库替换共用同一结论。
+      final oldFavoritedFiles = await snapshotStore.readFavoritedFileNames();
+      final plan = await snapshotStore.planFavoritedRestore(manifest);
+      final targetFileNameOf = plan.targetFileNameByHash;
 
-      // ④ 复制新原图：先写同目录临时文件，复核后再替换正式路径，
-      //    覆盖前保留旧文件副本；失败时回滚，不提交新数据库。
+      // 被删除行的缩略图名（含被包内数据覆盖的未收藏 / 缓存行），供步骤⑥清理。
+      final obsoleteThumbNames = await _thumbNamesOf(plan.rowIdsToDelete);
+
+      // ⑤ 复制收藏原图：按计划给定的目标 fileName 落盘；先写同目录临时文件，
+      //    复核后再替换正式路径，覆盖前保留旧文件副本；失败时回滚。
       onProgress?.call(RestoreStage.restoring, 0, manifest.memes.length);
       final replacedFiles = <String>[];
       final backedUpFiles = <String, File>{};
       try {
         var copied = 0;
         for (final meme in manifest.memes) {
+          final targetFileName = targetFileNameOf[meme.contentHash];
+          if (targetFileName == null) {
+            throw BackupException(
+              BackupErrorCode.writeFailed,
+              '恢复计划缺少文件名：${meme.fileName}',
+            );
+          }
           final src = File(
             p.join(stageDir.path, BackupArchive.memesPrefix, meme.fileName),
           );
-          final dst = paths.memeFile(meme.fileName);
+          final dst = paths.memeFile(targetFileName);
           await dst.parent.create(recursive: true);
 
           // 先复制到正式目标同目录的临时文件，避免跨盘 rename 不稳定。
@@ -127,12 +154,12 @@ class RestoreService {
           if (await dst.exists()) {
             final bak = File('${dst.path}.restore_bak');
             await dst.rename(bak.path);
-            backedUpFiles[meme.fileName] = bak;
+            backedUpFiles[targetFileName] = bak;
           }
 
           // 替换正式路径（同目录 rename 不跨盘）。
           await tmp.rename(dst.path);
-          replacedFiles.add(meme.fileName);
+          replacedFiles.add(targetFileName);
 
           // 复核正式文件的实际大小与哈希，全部通过才提交数据库。
           final integrity = await readBackupFileIntegrity(dst);
@@ -140,7 +167,7 @@ class RestoreService {
               integrity.contentHash != meme.contentHash) {
             throw BackupException(
               BackupErrorCode.writeFailed,
-              '恢复原图校验失败：${meme.fileName}',
+              '恢复原图校验失败：$targetFileName',
             );
           }
 
@@ -152,14 +179,15 @@ class RestoreService {
           );
         }
 
-        // ⑤ 单事务替换数据库（失败回滚，旧库保持可用）。
-        await snapshotStore.replaceAll(manifest);
+        // ⑥ 单事务替换收藏集合（失败回滚，本地库保持可用）。
+        await snapshotStore.replaceFavorited(manifest, plan);
       } catch (_) {
         // 回滚文件系统改动；回滚自身失败时记录路径并返回 writeFailed。
         final rollbackFailures = await _rollbackRestore(
           replacedFiles: replacedFiles,
           backedUpFiles: backedUpFiles,
           manifest: manifest,
+          targetFileNameOf: targetFileNameOf,
         );
         if (rollbackFailures.isNotEmpty) {
           return BackupOpResult.failure(
@@ -172,20 +200,23 @@ class RestoreService {
         rethrow;
       }
 
-      // ⑥ 删除旧库引用、但新快照中不存在的旧原图；清空缩略图目录；
-      //    删除已提交备份的旧文件副本。
-      final newFiles = manifest.memes.map((meme) => meme.fileName).toSet();
-      for (final old in oldFiles) {
+      // ⑦ 只删除「原收藏但不在新集合内」与「被包内数据覆盖的本地行」的文件；
+      //    未收藏图片与搜索缓存文件一律不动（I49 / D-I49-02）。
+      final newFiles = targetFileNameOf.values.toSet();
+      for (final old in {...oldFavoritedFiles, ...plan.obsoleteFileNames}) {
         if (!newFiles.contains(old)) {
           await _deleteQuietly(paths.memeFile(old));
         }
       }
+      for (final thumbName in obsoleteThumbNames) {
+        await _deleteQuietly(paths.thumbFile(thumbName));
+      }
       for (final bak in backedUpFiles.values) {
         await _deleteQuietly(bak);
       }
-      await _clearDir(paths.thumbs);
 
-      // ⑦ 异步入队重建缩略图（不阻塞恢复完成提示；异常只记日志）。
+      // ⑧ 异步入队重建缩略图（不阻塞恢复完成提示；异常只记日志）。
+      //    不再清空 thumbs/ 目录：未收藏与缓存记录的缩略图保持可用。
       unawaited(_backfillThumbsSafely());
 
       return BackupOpResult.success(
@@ -205,12 +236,29 @@ class RestoreService {
     }
   }
 
+  /// 取将被删除的行当前的缩略图相对路径（I49：清理范围限于被替换的记录）。
+  ///
+  /// 包内条目落库后 `thumb_name` 一律 NULL、缩略图随后重建，因此这里只需收集
+  /// **被删除行**原有的缩略图；查询失败时返回空集（不阻断恢复）。
+  Future<Set<String>> _thumbNamesOf(List<int> rowIds) async {
+    if (rowIds.isEmpty) {
+      return const <String>{};
+    }
+    try {
+      return await snapshotStore.readThumbNamesByIds(rowIds);
+    } catch (error) {
+      AppLogger.warning('读取待删除记录的缩略图名失败：$error');
+      return const <String>{};
+    }
+  }
+
   /// 回滚本次恢复对原图目录的改动：恢复被覆盖的旧文件、删除新增文件、
   /// 清理残留临时文件。返回未能回滚的路径列表（空表示完全回滚）。
   Future<List<String>> _rollbackRestore({
     required List<String> replacedFiles,
     required Map<String, File> backedUpFiles,
     required BackupManifest manifest,
+    required Map<String, String> targetFileNameOf,
   }) async {
     final failures = <String>[];
 
@@ -250,7 +298,11 @@ class RestoreService {
 
     // 清理可能残留的临时文件（.restore_tmp）。
     for (final meme in manifest.memes) {
-      final tmp = File('${paths.memeFile(meme.fileName).path}.restore_tmp');
+      final targetFileName = targetFileNameOf[meme.contentHash];
+      if (targetFileName == null) {
+        continue;
+      }
+      final tmp = File('${paths.memeFile(targetFileName).path}.restore_tmp');
       try {
         if (await tmp.exists()) {
           await tmp.delete();
@@ -286,18 +338,6 @@ class RestoreService {
     try {
       if (await dir.exists()) {
         await dir.delete(recursive: true);
-      }
-    } on FileSystemException {
-      // 忽略。
-    }
-  }
-
-  static Future<void> _clearDir(Directory dir) async {
-    try {
-      if (await dir.exists()) {
-        await for (final entity in dir.list()) {
-          await entity.delete(recursive: true);
-        }
       }
     } on FileSystemException {
       // 忽略。

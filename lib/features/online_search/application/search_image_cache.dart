@@ -12,6 +12,7 @@ import '../../../core/storage/app_paths.dart';
 import '../../../core/storage/storage_providers.dart';
 import '../data/doutula_market.dart';
 import '../domain/meme_market.dart';
+import 'search_result_cache.dart';
 
 /// 展示阶段单图懒加载阈值：2 MB（D-OS-17）。
 const int searchLazyLoadByteThreshold = 2 * 1024 * 1024;
@@ -30,6 +31,8 @@ class SearchImageDisplayResult {
     this.isAnimated = false,
     this.isLazy = false,
     this.fromCache = false,
+    this.fromLibrary = false,
+    this.libraryThumbFile,
   });
 
   /// 原图缓存文件（静态图直接展示，动图槽位内播放）。
@@ -47,12 +50,42 @@ class SearchImageDisplayResult {
   /// 是否直接命中本地缓存。
   final bool fromCache;
 
+  /// 是否命中库内记录（I49 / D-I49-08）；与 [fromCache] 区分：后者含
+  /// `tmp/search/` 临时命中。
+  final bool fromLibrary;
+
   /// 构造懒加载中止结果。
   const SearchImageDisplayResult.lazy({this.isAnimated = false})
     : file = null,
       staticBytes = null,
       isLazy = true,
-      fromCache = false;
+      fromCache = false,
+      fromLibrary = false,
+      libraryThumbFile = null;
+
+  /// 构造库内缓存命中结果（I49 / D-I49-08）：直接使用本地库资源，
+  /// 不发网络请求。文件选择与本地瓦片（`MemeGrid._buildImage`）口径一致：
+  ///
+  /// - 播放态：给原图文件（动图完整播放）；
+  /// - 非播放态静态图：优先缩略图，无缩略图时回落原图；
+  /// - 非播放态动图：只给缩略图，**不回落原图**（避免误播放）；无缩略图时
+  ///   `file` 为 null，瓦片渲染占位，与本地库一致。
+  const SearchImageDisplayResult.fromLibrary({
+    required this.isAnimated,
+    required bool playing,
+    File? originalFile,
+    File? thumbFile,
+  }) : file = playing
+           ? originalFile
+           : (isAnimated ? thumbFile : (thumbFile ?? originalFile)),
+       staticBytes = null,
+       isLazy = false,
+       fromCache = true,
+       fromLibrary = true,
+       libraryThumbFile = playing ? null : thumbFile;
+
+  /// 库内命中、非播放态下的缩略图文件（I49）；null 表示无缩略图或播放态。
+  final File? libraryThumbFile;
 }
 
 /// 搜索原图导入下载产物：[file] 为落盘文件；[isEphemeral] 为 true 时调用方导入后
@@ -75,6 +108,7 @@ class SearchImageCache {
   SearchImageCache({
     required this.paths,
     required this.market,
+    this.libraryCache,
     this.maxConcurrentDownloads = searchImageDownloadConcurrency,
     this.lazyLoadByteThreshold = searchLazyLoadByteThreshold,
     this.maxCacheBytes = searchCacheMaxBytes,
@@ -87,6 +121,11 @@ class SearchImageCache {
 
   final AppPaths paths;
   final MemeMarket market;
+
+  /// 库内搜索缓存服务（I49 / FR-I49-05）；null = 未接入（既有单测的临时目录
+  /// 缓存行为不变），此时不发库内查询、下载后也不落库。
+  final SearchResultCache? libraryCache;
+
   final int maxConcurrentDownloads;
   final int lazyLoadByteThreshold;
   final int maxCacheBytes;
@@ -112,6 +151,11 @@ class SearchImageCache {
     _displaySessionToken.cancel();
     _displaySessionToken = MarketCancelToken();
     _inFlightDisplay.clear();
+    // 退出搜索态：把累计的缓存最近使用时间落盘（I49 节流策略）。
+    final cache = libraryCache;
+    if (cache != null) {
+      unawaited(cache.flushUsage());
+    }
   }
 
   /// 清空内存索引与磁盘上的 `tmp/search/` 缓存文件。
@@ -245,6 +289,13 @@ class SearchImageCache {
     final cacheKey = _cacheKeyOf(item);
     final animatedHint = item.isAnimated ?? false;
 
+    // 0) 库内缓存优先（I49 / D-I49-08）：同（市场 + 原图地址）已入库则直接以
+    //    本地资源渲染，不发网络请求。
+    final libraryHit = await _libraryHitResult(item, playAnimated: playAnimated);
+    if (libraryHit != null) {
+      return libraryHit;
+    }
+
     // 1) 非播放态且市场提供独立缩略图 URL → 优先加载缩略图（D-OS-10）。
     if (!playAnimated &&
         item.thumbnailUrl != null &&
@@ -348,6 +399,12 @@ class SearchImageCache {
     _knownCacheFiles[fullFile.path] = fullFile;
     await _evictIfNeeded();
 
+    // 展示下载成功 → 落为库内缓存行（I49 / CACHE-STORE）。
+    //
+    // 只有走完这里的原图下载才落缓存：超 2 MB 的图在上面已返回懒加载结果，
+    // 不会到这里（D-I49-08 口径：超阈值图不落缓存）。落库失败不阻断展示。
+    await _storeToLibraryCache(item, fullFile);
+
     if (playAnimated) {
       return SearchImageDisplayResult(
         file: fullFile,
@@ -388,6 +445,49 @@ class SearchImageCache {
       isAnimated: extracted.isAnimated,
       fromCache: false,
     );
+  }
+
+  /// 库内缓存命中判定（I49 / D-I49-08）：命中返回本地资源展示结果，
+  /// 未命中返回 null。缓存查询失败一律按未命中处理，不阻断展示。
+  Future<SearchImageDisplayResult?> _libraryHitResult(
+    MarketItem item, {
+    required bool playAnimated,
+  }) async {
+    final cache = libraryCache;
+    if (cache == null) {
+      return null;
+    }
+    final CachedSearchResource? hit;
+    try {
+      hit = await cache.lookup(item);
+    } catch (_) {
+      // 查询失败退化为未命中，后续走网络下载（§9.4 可用性）。
+      return null;
+    }
+    if (hit == null) {
+      return null;
+    }
+    return SearchImageDisplayResult.fromLibrary(
+      isAnimated: hit.isAnimated,
+      playing: playAnimated,
+      originalFile: hit.originalFile,
+      thumbFile: hit.thumbFile,
+    );
+  }
+
+  /// 把已下载的原图落为库内缓存行（I49 / CACHE-STORE）。
+  ///
+  /// 失败只记日志：缓存是体验优化，不得阻断本次展示（§9.4 可用性）。
+  Future<void> _storeToLibraryCache(MarketItem item, File file) async {
+    final cache = libraryCache;
+    if (cache == null) {
+      return;
+    }
+    try {
+      await cache.store(item, sourceFile: file);
+    } catch (error) {
+      AppLogger.warning('搜索图片落库缓存失败：${item.originalUrl}，$error');
+    }
   }
 
   Future<SearchImageDisplayResult> _downloadThumbnail(
@@ -686,11 +786,12 @@ class _AsyncSemaphore {
   }
 }
 
-/// 搜索图片缓存 Provider（依赖路径与当前激活市场）。
+/// 搜索图片缓存 Provider（依赖路径、当前激活市场与库内搜索缓存服务）。
 final searchImageCacheProvider = Provider<SearchImageCache>((ref) {
   final cache = SearchImageCache(
     paths: ref.watch(appPathsProvider),
     market: ref.watch(memeMarketProvider),
+    libraryCache: ref.watch(searchResultCacheProvider),
   );
   ref.onDispose(cache.cancelDisplayDownloads);
   return cache;

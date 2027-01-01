@@ -43,6 +43,16 @@ class _SearchTextController extends TextEditingController {
     clearedByButton = true;
     super.clear();
   }
+
+  /// 静默清空文本（B1 / FR-I49-01）：用于 Esc 退出搜索态时清空搜索框。
+  ///
+  /// 直接赋空值且**不置** [clearedByButton]：既不能触发「清除按钮 = 清空 + 退出」
+  /// 的分支（那会重复走一次退出），也不能被当成手动删空（D-OS-18 要求手动
+  /// 删空不退出搜索态）。
+  void clearSilently() {
+    clearedByButton = false;
+    value = TextEditingValue.empty;
+  }
 }
 
 /// 手机形态判定断点（A-UX38 / Q-UX33）：窗口短边 < 600 dp 视为手机（工具条第二
@@ -214,6 +224,8 @@ class _LibraryPageState extends ConsumerState<LibraryPage> {
   }
 
   /// `Ctrl+C`：恰好选中 1 张时复制该张原图（A-M3-02）。
+  ///
+  /// F1 / FR-I49-03：复制**成功后**退出多选；无动作或失败时保持多选。
   Future<void> _handleCopySelected(BuildContext context) async {
     final selection = ref.read(librarySelectionControllerProvider);
     if (selection.count != 1) {
@@ -227,7 +239,7 @@ class _LibraryPageState extends ConsumerState<LibraryPage> {
       if (meme.id != selection.selectedIds.single) {
         continue;
       }
-      await showCopyFeedback(context, () async {
+      final copied = await showCopyFeedback(context, () async {
         final original = ref
             .read(appPathsProvider)
             .memeFile(meme.fileName)
@@ -235,11 +247,16 @@ class _LibraryPageState extends ConsumerState<LibraryPage> {
         await ref.read(platformServicesProvider).copyImage(original);
         return true;
       });
+      if (copied && mounted) {
+        ref.read(librarySelectionControllerProvider.notifier).clear();
+      }
       return;
     }
   }
 
   /// `Delete`：多选激活且选中非空时打开删除确认（§2.5）。
+  ///
+  /// F1 / FR-I49-03：删除**成功后**退出多选；取消确认或失败时保持多选。
   Future<void> _handleDeleteSelected(BuildContext context) async {
     final selection = ref.read(librarySelectionControllerProvider);
     if (!selection.isActive) {
@@ -261,12 +278,20 @@ class _LibraryPageState extends ConsumerState<LibraryPage> {
         AppLocalizations.of(context).commonErrorMessage,
         BannerLevel.error,
       );
+      return;
     }
+    if (!mounted) {
+      return;
+    }
+    ref.read(librarySelectionControllerProvider.notifier).clear();
   }
 
-  /// `Esc`：搜索态下优先退出搜索态（D-OS-04）；否则无浮层时退出多选并清空选中（§2.11）。
+  /// `Esc`：搜索态下优先退出搜索态并清空搜索框（D-OS-04 / FR-I49-01）；
+  /// 否则无浮层时退出多选并清空选中（§2.11）。
   void _handleEscape() {
     if (ref.read(onlineSearchControllerProvider).isActive) {
+      // 焦点在搜索框内按 Esc 退出到本地图库时，同时清空搜索栏（FR-I49-01）。
+      _searchController.clearSilently();
       _exitSearch();
       return;
     }
@@ -368,23 +393,37 @@ class _LibraryPageState extends ConsumerState<LibraryPage> {
                           : _buildContent(context, l10n, count),
                     ),
                     // 结果计数固定内容区右下（D-L01 / D-L02）；多选激活或搜索态下隐藏（D-OS-12）。
+                    // F4 / FR-I49-06：改为胶囊形态 + 不透明底色，在花哨图片上仍可读。
                     if (!searchActive && !selection.isActive)
                       Positioned(
                         right: 16,
                         bottom: isMobile ? 12 : 16,
                         child: IgnorePointer(
-                          child: Text(
-                            _countLabel(l10n, count),
-                            key: const ValueKey('library_count_label'),
-                            style: AppTextStyle.subheadline
-                                .of(context)
-                                .copyWith(
-                                  fontWeight: FontWeight.w500,
-                                  color: AppTokens.countForeground(
-                                    Theme.of(context).colorScheme,
-                                  ),
-                                )
-                                .toTabular,
+                          child: Container(
+                            key: const ValueKey('library_count_capsule'),
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 12,
+                              vertical: 6,
+                            ),
+                            decoration: BoxDecoration(
+                              color: AppTokens.countPillSurface(
+                                Theme.of(context).colorScheme,
+                              ),
+                              borderRadius: BorderRadius.circular(999),
+                            ),
+                            child: Text(
+                              _countLabel(l10n, count),
+                              key: const ValueKey('library_count_label'),
+                              style: AppTextStyle.subheadline
+                                  .of(context)
+                                  .copyWith(
+                                    fontWeight: FontWeight.w500,
+                                    color: AppTokens.countPillForeground(
+                                      Theme.of(context).colorScheme,
+                                    ),
+                                  )
+                                  .toTabular,
+                            ),
                           ),
                         ),
                       ),

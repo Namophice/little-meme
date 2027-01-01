@@ -140,11 +140,19 @@ class BackupMemeEntry {
   }
 }
 
+/// 备份包范围标识（I49 / D-I49-03）：新包写「仅收藏」；
+/// 旧包缺该字段 → null，恢复时按整库包处理，只导入其中被标记为收藏的条目
+/// （D-I49-10）。
+const String backupScopeFavoritedOnly = 'favorited';
+
 /// 备份快照 manifest（ZIP 根目录 `manifest.json`）。
 ///
 /// 归档格式见 cloud-sync §8 / 实施拆分：`format` 固定 `littlememe-backup`，
 /// `formatVersion` 1，`schemaVersion` 与 `AppDatabase.schemaVersion` 对齐用于
 /// 恢复前兼容性判断。
+///
+/// I49 新增**可选** [scope] 字段标识打包范围；`formatVersion` 保持 1，
+/// 旧版本应用仍可读取新包（多出的字段被忽略），零兼容风险。
 class BackupManifest {
   const BackupManifest({
     required this.formatVersion,
@@ -153,6 +161,7 @@ class BackupManifest {
     required this.createdAt,
     required this.tags,
     required this.memes,
+    this.scope,
   });
 
   static const String format = 'littlememe-backup';
@@ -172,6 +181,9 @@ class BackupManifest {
   final List<BackupTagEntry> tags;
   final List<BackupMemeEntry> memes;
 
+  /// 打包范围标识（I49）；null = 本批之前的旧包（整库包）。
+  final String? scope;
+
   int get memeCount => memes.length;
 
   int get tagCount => tags.length;
@@ -179,12 +191,26 @@ class BackupManifest {
   bool get isSupportedFormatVersion =>
       formatVersion == BackupManifest.supportedFormatVersion;
 
+  /// 是否为「仅收藏」范围的新包（I49）。
+  bool get isFavoritedOnlyScope => scope == backupScopeFavoritedOnly;
+
+  /// 恢复时真正需要导入的条目（I49 / D-I49-10）：
+  /// 只导入被标记为收藏的条目，旧包内的未收藏图片静默忽略。
+  List<BackupMemeEntry> get importableMemes => [
+    for (final meme in memes)
+      if (meme.favoritedAt != null) meme,
+  ];
+
+  /// 旧包中被忽略的未收藏条目数（仅用于日志与诊断，不提示用户）。
+  int get ignoredUnfavoritedCount => memes.length - importableMemes.length;
+
   String toJson() => jsonEncode({
     'format': format,
     'formatVersion': formatVersion,
     'schemaVersion': schemaVersion,
     'appVersion': appVersion,
     'createdAt': createdAt,
+    if (scope != null) 'scope': scope,
     'memeCount': memes.length,
     'tagCount': tags.length,
     'tags': [for (final tag in tags) tag.toJson()],
@@ -223,6 +249,7 @@ class BackupManifest {
     }
     final tags = _parseList(json['tags'], BackupTagEntry.fromJson, 'tags');
     final memes = _parseList(json['memes'], BackupMemeEntry.fromJson, 'memes');
+    final rawScope = json['scope'];
     return BackupManifest(
       formatVersion: formatVersion,
       schemaVersion: schemaVersion,
@@ -230,6 +257,21 @@ class BackupManifest {
       createdAt: createdAt,
       tags: tags,
       memes: memes,
+      // 旧包无 scope 字段 → null，走「只导入收藏」兼容分支（D-I49-10）。
+      scope: rawScope is String && rawScope.isNotEmpty ? rawScope : null,
+    );
+  }
+
+  /// 返回仅含 [entries] 的副本（恢复时只保留真正导入的子集，I49）。
+  BackupManifest withMemes(List<BackupMemeEntry> entries) {
+    return BackupManifest(
+      formatVersion: formatVersion,
+      schemaVersion: schemaVersion,
+      appVersion: appVersion,
+      createdAt: createdAt,
+      tags: tags,
+      memes: entries,
+      scope: scope,
     );
   }
 

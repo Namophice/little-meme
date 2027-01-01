@@ -16,19 +16,39 @@ enum LibraryFilterPreference { all, favorites }
 /// 预览图片框尺寸档位（FR-UX19 / D-UX18）：五档单选，只改瓦片边长，
 /// 圆角 / 描边 / 棋盘格 / 斜线框 / cover 均不随档位变化。
 enum PreviewTileSize {
-  extraSmall(96, 'xs'),
-  small(128, 's'),
-  medium(160, 'm'),
-  large(208, 'l'),
-  extraLarge(264, 'xl');
+  extraSmall(96, 'xs', favoriteButtonSize: 20, favoriteIconSize: 12, favoriteInset: 3),
+  small(128, 's', favoriteButtonSize: 22, favoriteIconSize: 13, favoriteInset: 4),
+  medium(160, 'm', favoriteButtonSize: 28, favoriteIconSize: 16, favoriteInset: 4),
+  large(208, 'l', favoriteButtonSize: 28, favoriteIconSize: 16, favoriteInset: 4),
+  extraLarge(264, 'xl', favoriteButtonSize: 28, favoriteIconSize: 16, favoriteInset: 4);
 
-  const PreviewTileSize(this.extent, this.storageKey);
+  const PreviewTileSize(
+    this.extent,
+    this.storageKey, {
+    required this.favoriteButtonSize,
+    required this.favoriteIconSize,
+    required this.favoriteInset,
+  });
 
   /// 目标瓦片边长（逻辑 px）。
   final double extent;
 
   /// 持久化键值（`settings.preview_tile_size`）。
   final String storageKey;
+
+  /// 收藏按钮圆形热区边长（逻辑 px，B2 / FR-I49-02 / D-I49-06）。
+  ///
+  /// 五档唯一映射点：档位越小按钮越收敛，最小档明显缩小以免遮挡图片主体；
+  /// 标准及以上档位保持现有可点尺寸（28 dp，与升级前一致）。
+  final double favoriteButtonSize;
+
+  /// 收藏按钮图标边长（逻辑 px，B2 / FR-I49-02）。
+  final double favoriteIconSize;
+
+  /// 收藏按钮距瓦片右下角的偏移（逻辑 px，B2 / FR-I49-02）。
+  ///
+  /// 与按钮尺寸同比例收敛，避免小档位下按钮贴边或压住描边。
+  final double favoriteInset;
 
   /// 默认档位（标准，与升级前实现尺寸一致，D-UX18）。
   static const defaultSize = medium;

@@ -266,6 +266,34 @@ class _SearchResultTileState extends ConsumerState<SearchResultTile> {
       );
     }
 
+    // 库内命中、非播放态：静态用缩略图、动图仅用缩略图（不回落原图），
+    // 与本地瓦片 `MemeGrid._buildImage` 口径一致（I49 / D-I49-08）。
+    if (result.fromLibrary && !playing) {
+      final libraryThumb = result.libraryThumbFile;
+      if (libraryThumb == null) {
+        // 无缩略图的动图：渲染占位，避免误播放；静态图无缩略图时由构造器
+        // 回落原图，file 必不为空。
+        return result.file != null
+            ? Image.file(
+                result.file!,
+                fit: BoxFit.contain,
+                cacheWidth: decodeCap,
+                cacheHeight: decodeCap,
+                gaplessPlayback: true,
+                errorBuilder: (context, error, stackTrace) =>
+                    const GridTilePlaceholder(),
+              )
+            : const GridTilePlaceholder();
+      }
+      return Image.file(
+        libraryThumb,
+        fit: BoxFit.contain,
+        gaplessPlayback: true,
+        errorBuilder: (context, error, stackTrace) =>
+            const GridTilePlaceholder(),
+      );
+    }
+
     if (result.staticBytes != null) {
       return Image.memory(
         result.staticBytes!,

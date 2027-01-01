@@ -3,6 +3,7 @@
 > 日期：2026-12-14 · 状态：**已实施（2026-12-14）** · 来源：用户新需求（4 条）
 > 关联：`requirements.md`（Q56–Q57 / D-038）、`ui-design.md`（§4、§5、§14.4）、`click-copy.md`
 > 编号：FR-L（需求）、Q-L（待确认）、D-L（决策）、T-L（实施拆分）、AC-L（验收）、A-L（假设）、R-L（风险）
+> **2027-01-01 修订（见 [issue-49.md](./issue-49.md) D-I49-07 / FR-I49-06，已实施）**：右下角结果计数由**透明底纯文字**改为**胶囊形态 + 不透明底色**（圆角全包、内边距 12/6、底色 `scheme.surfaceContainerHigh` 与多选操作条同层级），文字前景改为对胶囊底色达标的 `AppTokens.countPillForeground`（与既有对画布取对比的 `countForeground` 分开派生）。计数文案口径、位置（桌面贴右下 16、移动贴 dock 上方）、多选态与搜索态隐藏的规则均不变；网格底部内边距由 48 调整为 56 以容纳更高的胶囊。落地文件：`library_page.dart`、`app_tokens.dart`、`meme_grid.dart`。
 
 ## 1. 背景与范围
 

@@ -6,6 +6,7 @@ import 'package:sqlite3/sqlite3.dart' show SqliteException;
 
 import '../../../core/db/app_database.dart' show Meme, MemesCompanion;
 import '../../../core/db/daos/meme_dao.dart';
+import '../../../core/db/tables.dart' show searchCacheRecordSource;
 import '../../../core/hashing/image_format_sniffer.dart';
 import '../../../core/hashing/sha256_stream.dart';
 import '../../../core/image/image_probe.dart';
@@ -25,10 +26,14 @@ const int _sqliteConstraintUnique = 2067;
 
 /// 单文件处理抽象；[ImportPipeline] 实现之，任务层依赖抽象便于测试。
 abstract interface class ImportProcessor {
+  /// [cacheMark] 非 null 时本次导入是「在线市场搜索缓存落库」而非用户导入：
+  /// 新记录直接以缓存行身份入库，且查重命中既有缓存行时**不提升**为用户记录
+  /// （I49：缓存落库与隐性导入共用本流水线，但来源语义相反）。
   Future<ImportItemResult> process(
     ImportCandidate candidate, {
     required CancelToken cancel,
     Future<void> Function(Meme meme)? onImported,
+    ImportCacheMark? cacheMark,
   });
 }
 
@@ -53,6 +58,7 @@ class ImportPipeline implements ImportProcessor {
     ImportCandidate candidate, {
     required CancelToken cancel,
     Future<void> Function(Meme meme)? onImported,
+    ImportCacheMark? cacheMark,
   }) async {
     cancel.throwIfCanceled();
     final before = await _statOrNull(candidate.sourcePath);
@@ -106,10 +112,29 @@ class ImportPipeline implements ImportProcessor {
       final format = signature.format;
 
       // 查重：内容哈希已在库中 → 跳过并返回既有记录（D-OS-14）。
+      //
+      // I49：命中「仅搜索缓存」行时的处理按导入意图分叉——
+      // - 缓存落库（cacheMark 非 null）：不提升，仅在缺地址时补记缓存键，
+      //   保证缓存行不泄漏进可见集；
+      // - 用户导入 / 搜索结果单击隐性导入（cacheMark 为 null）：提升为用户
+      //   记录并保留缓存地址，否则用户点完在本地库看不到（裁定）。
       final existing = await dao.findByHash(hash);
       if (existing != null) {
         await storage.deleteQuietly(temp);
-        return ImportItemResult.skipped(meme: existing);
+        if (cacheMark != null) {
+          await dao.recordCacheSource(
+            existing.id,
+            marketId: cacheMark.marketId,
+            sourceUrl: cacheMark.sourceUrl,
+            lastUsedAtMs: cacheMark.lastUsedAtMs,
+          );
+        } else if (existing.recordSource == searchCacheRecordSource) {
+          await dao.promoteToUserRecord(existing.id);
+        }
+        final resolved = await dao.findByIds([existing.id]);
+        return ImportItemResult.skipped(
+          meme: resolved.isEmpty ? existing : resolved.first,
+        );
       }
 
       // 解码探测：失败 / 超限不入库（isAnimated 以探测为准）。
@@ -138,18 +163,43 @@ class ImportPipeline implements ImportProcessor {
 
       // 入库；唯一键冲突（并发导入同一文件）按重复处理并清理刚落盘文件。
       try {
-        final id = await dao.insertMeme(
-          MemesCompanion.insert(
-            fileName: relativePath,
-            contentHash: hash,
-            format: fileExtensionFor(format),
-            isAnimated: Value(probeResult.isAnimated),
-            width: probeResult.width,
-            height: probeResult.height,
-            byteSize: after.size,
-            importedAt: now().millisecondsSinceEpoch,
-          ),
-        );
+        // 缓存落库：在同一事务内插入并标记来源，避免新记录以「用户导入」身份
+        // 短暂出现在本地网格 / 计数中（D-I49-01 / R-I49-02）。
+        final insertedAt = now().millisecondsSinceEpoch;
+        final id = cacheMark == null
+            ? await dao.insertMeme(
+                MemesCompanion.insert(
+                  fileName: relativePath,
+                  contentHash: hash,
+                  format: fileExtensionFor(format),
+                  isAnimated: Value(probeResult.isAnimated),
+                  width: probeResult.width,
+                  height: probeResult.height,
+                  byteSize: after.size,
+                  importedAt: insertedAt,
+                ),
+              )
+            : await dao.transaction(() async {
+                final newId = await dao.insertMeme(
+                  MemesCompanion.insert(
+                    fileName: relativePath,
+                    contentHash: hash,
+                    format: fileExtensionFor(format),
+                    isAnimated: Value(probeResult.isAnimated),
+                    width: probeResult.width,
+                    height: probeResult.height,
+                    byteSize: after.size,
+                    importedAt: insertedAt,
+                  ),
+                );
+                await dao.markAsCache(
+                  newId,
+                  marketId: cacheMark.marketId,
+                  sourceUrl: cacheMark.sourceUrl,
+                  lastUsedAtMs: cacheMark.lastUsedAtMs,
+                );
+                return newId;
+              });
         final importedMeme = Meme(
           id: id,
           fileName: relativePath,
@@ -160,8 +210,12 @@ class ImportPipeline implements ImportProcessor {
           width: probeResult.width,
           height: probeResult.height,
           byteSize: after.size,
-          importedAt: now().millisecondsSinceEpoch,
+          importedAt: insertedAt,
           favoritedAt: null,
+          recordSource: cacheMark == null ? null : searchCacheRecordSource,
+          sourceMarket: cacheMark?.marketId,
+          sourceUrl: cacheMark?.sourceUrl,
+          cacheLastUsedAt: cacheMark?.lastUsedAtMs,
         );
         await _notifyImported(onImported, importedMeme);
         return ImportItemResult.succeeded(meme: importedMeme);
