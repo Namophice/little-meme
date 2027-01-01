@@ -1,6 +1,7 @@
 import 'dart:io';
 import 'dart:typed_data';
 
+import 'package:drift/drift.dart' show Value;
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:little_meme/core/db/app_database.dart';
@@ -81,6 +82,11 @@ void main() {
     String rel,
     List<int> bytes, {
     List<String> tags = const [],
+    bool favorited = false,
+    int? favoritedAt,
+    String? recordSource,
+    String? sourceMarket,
+    String? sourceUrl,
   }) async {
     final file = paths.memeFile(rel);
     await file.parent.create(recursive: true);
@@ -97,6 +103,10 @@ void main() {
             height: 1,
             byteSize: bytes.length,
             importedAt: 1000,
+            favoritedAt: favorited ? Value(favoritedAt ?? 2000) : const Value(null),
+            recordSource: Value(recordSource),
+            sourceMarket: Value(sourceMarket),
+            sourceUrl: Value(sourceUrl),
           ),
         );
     for (final tagName in tags) {
@@ -116,7 +126,7 @@ void main() {
   }
 
   test('连续两次备份生成不同文件名且不覆盖旧快照', () async {
-    await addMeme('a1/b2/test.gif', List.generate(100, (i) => i));
+    await addMeme('a1/b2/test.gif', List.generate(100, (i) => i), favorited: true);
     final service = buildBackupService();
 
     final first = await service.backup(config: config);
@@ -134,7 +144,7 @@ void main() {
   });
 
   test('新格式同秒冲突追加序号，且 -restore 位于序号之前（AC-BL-02）', () async {
-    await addMeme('a1/b2/test.gif', List.generate(100, (i) => i));
+    await addMeme('a1/b2/test.gif', List.generate(100, (i) => i), favorited: true);
     final service = buildBackupService(
       now: () => DateTime(2026, 12, 29, 14, 30, 55),
     );
@@ -160,7 +170,12 @@ void main() {
   });
 
   test('备份内容含库内元数据与原图，不含设置', () async {
-    await addMeme('a1/b2/test.gif', List.generate(100, (i) => i), tags: ['猫']);
+    await addMeme(
+      'a1/b2/test.gif',
+      List.generate(100, (i) => i),
+      tags: ['猫'],
+      favorited: true,
+    );
     final service = buildBackupService();
     final result = await service.backup(config: config);
     expect(result.isSuccess, isTrue);
@@ -170,11 +185,12 @@ void main() {
     expect(bytes, isNotEmpty);
   });
 
-  test('恢复前自动备份带 -restore，恢复后本地库与快照一致（AC-BL-03）', () async {
+  test('恢复前自动备份带 -restore，恢复后本地收藏集合与快照一致（AC-BL-03）', () async {
     final hashA = await addMeme(
       'a1/b2/a.gif',
       List.generate(100, (i) => i),
       tags: ['猫'],
+      favorited: true,
     );
     final service = buildBackupService();
     final result = await service.backup(config: config);
@@ -183,7 +199,7 @@ void main() {
 
     // 改动本地库：清空后加入表情 B。
     await clearLibrary();
-    await addMeme('c3/d4/b.gif', List.generate(200, (i) => 255 - i));
+    await addMeme('c3/d4/b.gif', List.generate(200, (i) => 255 - i), favorited: true);
 
     // 恢复快照。
     final restore = buildRestoreService();
@@ -209,13 +225,13 @@ void main() {
 
   test('自动备份因原图损坏失败时，默认中止且本地不变', () async {
     // 先建立可恢复的正确快照。
-    await addMeme('a1/b2/a.gif', List.generate(100, (i) => i));
+    await addMeme('a1/b2/a.gif', List.generate(100, (i) => i), favorited: true);
     final result = await buildBackupService().backup(config: config);
     final remoteName = result.value!;
 
     // 本地库改坏：写入一条内容与数据库记录不一致的原图（模拟损坏）。
     await clearLibrary();
-    await addMeme('c3/d4/b.gif', List.generate(50, (i) => i));
+    await addMeme('c3/d4/b.gif', List.generate(50, (i) => i), favorited: true);
     final corruptedFile = paths.memeFile('c3/d4/b.gif');
     await corruptedFile.writeAsBytes(List.generate(60, (i) => 255 - i));
 
@@ -240,14 +256,14 @@ void main() {
   });
 
   test('经允许跳过自动备份后能从正确快照修复坏原图', () async {
-    await addMeme('a1/b2/a.gif', List.generate(100, (i) => i));
+    await addMeme('a1/b2/a.gif', List.generate(100, (i) => i), favorited: true);
     final result = await buildBackupService().backup(config: config);
     final remoteName = result.value!;
     final goodHash = sha256OfBytes(List.generate(100, (i) => i));
 
     // 本地库改坏。
     await clearLibrary();
-    await addMeme('c3/d4/b.gif', List.generate(50, (i) => i));
+    await addMeme('c3/d4/b.gif', List.generate(50, (i) => i), favorited: true);
     final corruptedFile = paths.memeFile('c3/d4/b.gif');
     await corruptedFile.writeAsBytes(List.generate(60, (i) => 255 - i));
 
@@ -275,12 +291,12 @@ void main() {
   });
 
   test('其他自动备份错误不能借跳过参数绕过', () async {
-    await addMeme('a1/b2/a.gif', List.generate(100, (i) => i));
+    await addMeme('a1/b2/a.gif', List.generate(100, (i) => i), favorited: true);
     final result = await buildBackupService().backup(config: config);
     final remoteName = result.value!;
 
     await clearLibrary();
-    await addMeme('c3/d4/b.gif', List.generate(50, (i) => i));
+    await addMeme('c3/d4/b.gif', List.generate(50, (i) => i), favorited: true);
 
     final restore = buildRestoreService(
       backupService: _FailingBackupService(
@@ -299,14 +315,14 @@ void main() {
     expect(restoreResult.failure!.code, BackupErrorCode.writeFailed);
   });
   test('数据库替换失败时回滚旧原图，不提交新库', () async {
-    await addMeme('a1/b2/a.gif', List.generate(100, (i) => i));
+    await addMeme('a1/b2/a.gif', List.generate(100, (i) => i), favorited: true);
     final result = await buildBackupService().backup(config: config);
     final remoteName = result.value!;
 
     // 本地库改为表情 B，并删除旧库原图，使 a.gif 成为快照里的「新增」文件。
     await clearLibrary();
     await paths.memeFile('a1/b2/a.gif').delete();
-    await addMeme('c3/d4/b.gif', List.generate(200, (i) => 255 - i));
+    await addMeme('c3/d4/b.gif', List.generate(200, (i) => 255 - i), favorited: true);
     final oldBytes = List.generate(200, (i) => 255 - i);
 
     final restore = buildRestoreService(
@@ -332,12 +348,15 @@ void main() {
   });
 }
 
-/// 在 `replaceAll` 时抛异常的 snapshot store，用于模拟数据库替换失败。
+/// 在 `replaceFavorited` 时抛异常的 snapshot store，用于模拟数据库替换失败。
 class _ThrowingSnapshotStore extends LibrarySnapshotStore {
   _ThrowingSnapshotStore(super.db);
 
   @override
-  Future<void> replaceAll(BackupManifest manifest) async {
+  Future<void> replaceFavorited(
+    BackupManifest manifest,
+    FavoritedRestorePlan plan,
+  ) async {
     throw StateError('数据库替换失败');
   }
 }

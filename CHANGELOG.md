@@ -6,6 +6,31 @@ All notable changes to LittleMeme are documented here. Format based on [Keep a C
 
 ---
 
+## [Unreleased]
+
+### 新增 · Added
+
+- **在线市场搜索结果本地缓存，同地址优先本地渲染（#49 F3）**：斗图啦无独立缩略图，搜索结果原图现在会缓存进库并标记为「仅搜索缓存」——**不出现在本地图库网格、筛选（全部 / 仅收藏）、结果计数、「随机一张」与备份包中**；后续搜索出现相同（市场 + 原图地址）时直接以本地资源渲染，不再重复下载。缓存总量上限 256 MB，超出时按最近使用时间淘汰最旧（行、原图与缩略图一并删除），绝不影响收藏与用户导入的图片。点击搜索结果隐性导入、或从本地导入同内容图片时，该缓存行会提升为正常记录并出现在本地库中
+- **Local cache for online market search results, local-first rendering (#49 F3)**: online market search results are now cached locally as cache-only records that never appear in the library grid, filters, result count, random pick, or backups; repeated searches for the same (market, original URL) render straight from local files without re-downloading. Capped at 256 MB with least-recently-used eviction (row, original and thumbnail removed together) that never touches favorites or user-imported images. Tapping a search result to import it, or importing the same content from disk, promotes the cached row into a normal library record
+
+### 变更 · Changed
+
+- **备份仅打包收藏图片，恢复仅替换收藏部分（#49 F2）**：WebDAV 备份压缩包现在只包含**收藏**图片的原图与相关元数据（未收藏图片与在线搜索缓存不入包）；恢复时只清空并重写**本地收藏集合**，未收藏图片与搜索缓存**保留不动**，且不再清空缩略图目录。旧格式的整库备份包仍可恢复，但只导入其中被标记为收藏的条目、未收藏部分静默忽略。恢复确认与结果文案同步更新，设置页备份区新增「备份只包含收藏的图片」说明
+- **Backup packs only favorites; restore replaces only favorites (#49 F2)**: the WebDAV backup archive now contains only favorited images and their metadata (unfavorited images and the online search cache are excluded); restoring only clears and rewrites the local favorites while keeping unfavorited images and the search cache intact, and no longer wipes the thumbnail directory. Legacy whole-library backups still restore, but only their favorited entries are imported and the rest are silently skipped. Restore confirmation and result copy were updated, and Settings now states that backups contain only favorited images
+- **多选批量操作后自动退出多选（#49 F1）**：多选模式下点击收藏 / 取消收藏 / 复制 / 分享 / 删除并**成功完成**后，自动清空选择并退出多选模式；动作失败或取消删除二次确认时保持多选以便重试。「全选」不触发自动退出，「取消」本身即退出；键盘 `Ctrl+C` / `Delete` 成功后同样退出，`Ctrl+A` 不退出
+- **Multi-select exits automatically after a batch action (#49 F1)**: in multi-select mode, completing favorite / unfavorite / copy / share / delete clears the selection and leaves multi-select mode; a failed action or a cancelled delete confirmation keeps the selection for retry. “Select all” does not trigger the exit and “Cancel” exits by itself; keyboard `Ctrl+C` / `Delete` exit on success while `Ctrl+A` does not
+- **右下角结果计数改为胶囊样式（#49 F4）**：主界面右下角「筛选出 xx 张 / 共 xx 张」由透明底纯文字改为胶囊形态 + 不透明底色（与多选操作条同表面层级），在花哨图片背景上仍清晰可读；文字前景按 WCAG AA 对比度派生。计数口径、位置以及多选态 / 搜索态下隐藏的规则不变
+- **Result count changed to a solid pill (#49 F4)**: the bottom-right “Filtered x / x total” count is now a pill with an opaque surface (same level as the multi-select bar) so it stays readable over busy images, with a foreground derived to meet WCAG AA contrast. The wording, position, and hiding rules in multi-select / search mode are unchanged
+- **预览框尺寸较小时收藏按钮按比例收敛（#49 B2）**：图片瓦片右下角的收藏按钮尺寸随「预览图片框尺寸」五档收敛——特小档 20 dp、小档 22 dp、标准及以上保持 28 dp，图标与距边偏移同步按比例收敛，小尺寸预览时不再遮挡图片主体，标准及以上档位保持原有可点尺寸
+- **Favorite button scales down on small preview sizes (#49 B2)**: the tile favorite button now scales with the five preview tile sizes — 20 dp extra-small, 22 dp small, and 28 dp (unchanged) for medium and above — with the icon and edge inset scaling proportionally, so it no longer covers the image on small previews while staying tappable on larger ones
+
+### 修复 · Fixed
+
+- **移动端分享 GIF 到聊天软件后实际发送的是静图（#40 / #49 B3）**：定位到根因——`image` 包 4.13.1 的 `GifDecoder` 在 GIF 帧子矩形超出逻辑屏幕时会提前中断，导致多帧 GIF 被解码成单帧，分享前的「规格化」据此把动图错误地转成单帧 PNG 发出。现在改为从 GIF 图像描述符读取真实帧数与时长来判定，无法完整解码的多帧 GIF 一律回退分享原图（仍是动图），绝不产出静态图；同时 GIF 是否动图改为以文件内容为准，不再受库内记录影响。真正的单帧 GIF 与 APNG / 动态 WebP 行为不变。真机（微信 / QQ / TIM）验证待补
+- **Sharing a GIF to chat apps sent a still image on mobile (#40 / #49 B3)**: root cause found — `image` 4.13.1's `GifDecoder` aborts early when a GIF frame's sub-rectangle exceeds the logical screen, decoding a multi-frame GIF as a single frame, so pre-share normalization wrongly re-encoded it to a still PNG. The normalizer now reads the true frame count and duration from the GIF image descriptors, and any multi-frame GIF that cannot be fully decoded falls back to sharing the original (still animated) instead of producing a still image; animation detection is now content-based rather than trusting the stored flag. True single-frame GIFs, APNG and animated WebP are unchanged. On-device (WeChat / QQ / TIM) verification still pending
+- **在搜索框按 Esc 退出在线搜索后，搜索框内容未清空（#49 B1）**：焦点在搜索框时按 `Esc` 退回本地图库会同时清空搜索栏。手动逐字删空关键词仍不退出搜索态，框内清除按钮的「清空 + 退出」行为不变
+- **Pressing Esc in the search box left the query behind (#49 B1)**: pressing `Esc` while the search field has focus now clears the search text as it returns to the local library. Manually deleting the query still does not exit search mode, and the inline clear button still clears and exits
+
 ## [0.2.0] - 2026-12-31 · 已发布
 
 ### 新增 · Added

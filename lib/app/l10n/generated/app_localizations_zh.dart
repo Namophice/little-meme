@@ -821,6 +821,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get backupNow => '立即备份';
 
   @override
+  String get backupScopeHint => '备份只包含收藏的图片';
+
+  @override
   String get backupRestore => '从备份恢复';
 
   @override
@@ -880,10 +883,10 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get backupRestoreConfirmBody =>
-      '本地当前表情库将被所选备份完全替换，且会先自动备份当前库。此操作不可撤销。';
+      '将用所选备份替换本地收藏的图片（不在备份内的本地收藏将被删除），并会先自动备份当前收藏。未收藏图片与在线搜索缓存会保留不动。此操作不可撤销。';
 
   @override
-  String get backupRestoreConfirmAction => '恢复并覆盖本地';
+  String get backupRestoreConfirmAction => '恢复并替换收藏';
 
   @override
   String get backupRestoreDownloading => '正在下载备份…';
@@ -892,23 +895,24 @@ class AppLocalizationsZh extends AppLocalizations {
   String get backupRestoreValidating => '正在校验备份…';
 
   @override
-  String get backupRestoreBackingUp => '正在自动备份当前库…';
+  String get backupRestoreBackingUp => '正在自动备份当前收藏…';
 
   @override
   String get backupRestoreRestoring => '正在恢复…';
 
   @override
-  String get backupRestoreSuccess => '恢复成功，缩略图将在后台重建';
+  String get backupRestoreSuccess => '恢复成功，仅替换了收藏部分，未收藏图片与搜索缓存已保留；缩略图将在后台重建';
 
   @override
-  String get backupRestoreSuccessSkipped => '恢复成功（已跳过自动备份），缩略图将在后台重建';
+  String get backupRestoreSuccessSkipped =>
+      '恢复成功（已跳过自动备份），仅替换了收藏部分，未收藏图片与搜索缓存已保留；缩略图将在后台重建';
 
   @override
-  String get backupRestoreCorruptedTitle => '无法备份当前库';
+  String get backupRestoreCorruptedTitle => '无法备份当前收藏';
 
   @override
   String get backupRestoreCorruptedBody =>
-      '当前库存在损坏的原图，无法创建有效备份。继续将跳过自动备份，并完全替换本地库。此操作不可撤销。';
+      '本地收藏中存在损坏的原图，无法创建有效备份。继续将跳过自动备份，并替换本地收藏部分（未收藏图片与搜索缓存保留）。此操作不可撤销。';
 
   @override
   String get backupRestoreCorruptedAction => '跳过备份并恢复';

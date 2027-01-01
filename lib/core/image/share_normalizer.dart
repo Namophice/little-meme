@@ -63,8 +63,19 @@ Future<ShareNormalized> normalizeForShare(Uint8List source, {required MemeShape 
 }
 
 /// 同步版本；公开以便单元测试。
+///
+/// **GIF 一律以文件内容为准判定是否动图（B3 / Issue #40 根因修复）**：
+/// 库内 `isAnimated` 来自 `image_probe`，而 `image` 包的 `GifDecoder` 在帧子矩形
+/// 超出逻辑屏幕时会对同一个文件给出「单帧」结论，导致真实多帧 GIF 被当成静态图、
+/// 被转成 PNG/JPG 发出去（#40：分享 GIF 到聊天软件后实际发送的是静图）。
+/// 因此只要内容是 GIF（魔数）或库内标为 GIF 动图，都进 [_normalizeGif]，由其
+/// 用 `startDecode` 的真实帧数重新判定。
 ShareNormalized normalizeForShareSync(Uint8List source, {required MemeShape shape}) {
-  if (SharePolicy.isNormalizableAnimated(format: shape.format, isAnimated: shape.isAnimated)) {
+  if (_looksLikeGif(source) ||
+      SharePolicy.isNormalizableAnimated(
+        format: shape.format,
+        isAnimated: shape.isAnimated,
+      )) {
     return _normalizeGif(source, shape);
   }
   if (shape.isAnimated) {
@@ -81,11 +92,72 @@ ShareNormalized normalizeForShareSync(Uint8List source, {required MemeShape shap
   return _normalizeStatic(source);
 }
 
-/// 动图：解码全部帧 → 判定是否达标 → 等比缩放 → 必要时抽帧 → GIF 重编码 → 校验硬指标。
+/// 是否为 GIF 字节（魔数 `GIF8`）。
+bool _looksLikeGif(Uint8List source) {
+  return source.length >= 4 &&
+      source[0] == 0x47 && // G
+      source[1] == 0x49 && // I
+      source[2] == 0x46 && // F
+      source[3] == 0x38; // 8
+}
+
+/// 动图：取真实帧数与时长 → 判定是否达标 → 等比缩放 → 必要时抽帧 →
+/// GIF 重编码 → 校验硬指标。
+///
+/// **不可直接用 `img.decodeGif(source).frames.length` 判断是否动图**：
+/// `image` 包 4.13.1 的 `GifDecoder._decodeImage` 在
+/// `x + w > 逻辑宽 || y + h > 逻辑高` 时返回 null，`_decode` 随即 `break`，
+/// 只保留已解出的帧。真实站点 GIF 常见「帧子矩形超出逻辑屏幕」，
+/// 于是 `decodeGif` 对多帧 GIF 也只返回 1 帧，旧代码据此走静态分支把动图
+/// 转成 PNG —— 即 Issue #40。这里改用 `startDecode` 解析图像描述符得到真实
+/// 帧数（`GifInfo.numFrames`）与帧时长（`GifImageDesc.duration`），二者不受
+/// 该限制影响。
 ShareNormalized _normalizeGif(Uint8List source, MemeShape shape) {
   if (SharePolicy.isAnimatedSourceTooLarge(shape.byteSize)) {
     return const ShareNormalized.failed('动图原文件超过处理上限，未做规格化');
   }
+
+  // ① 真实帧数 / 逻辑屏幕尺寸 / 总时长（只解析描述符，不解码像素）。
+  final img.GifInfo? info;
+  try {
+    info = img.GifDecoder().startDecode(source);
+  } on Object {
+    return const ShareNormalized.failed('GIF 解码失败');
+  }
+  if (info == null) {
+    return const ShareNormalized.failed('GIF 解码失败');
+  }
+  final declaredFrameCount = info.numFrames;
+  if (declaredFrameCount < 2) {
+    // 真的是单帧 GIF。
+    if (shape.isAnimated) {
+      // 库内标为动图但实际单帧：按静态图处理，避免发出可动不了的“GIF”。
+      return _normalizeStatic(source, forcePng: true);
+    }
+    // 库内也视为静态 GIF：沿用静态压缩门槛，避免把小静态 GIF 无谓转码。
+    if (!SharePolicy.staticNeedsCompression(
+      width: info.width,
+      height: info.height,
+      byteSize: source.length,
+    )) {
+      return const ShareNormalized.unchanged();
+    }
+    return _normalizeStatic(source, forcePng: true);
+  }
+
+  // ② 多帧：按逻辑屏幕尺寸 + 真实帧数 + 帧时长判定是否已达标（零拷贝）。
+  final declaredDurationMs = _declaredTotalDurationMs(info);
+  if (SharePolicy.animatedMeetsTarget(
+    width: info.width,
+    height: info.height,
+    byteSize: source.length,
+    frameCount: declaredFrameCount,
+    durationMs: declaredDurationMs,
+  )) {
+    return const ShareNormalized.unchanged();
+  }
+
+  // ③ 需要规格化 → 完整解码全部帧。
   final img.Image? decoded;
   try {
     decoded = img.decodeGif(source);
@@ -97,11 +169,13 @@ ShareNormalized _normalizeGif(Uint8List source, MemeShape shape) {
   }
   final frames = decoded.frames;
   if (frames.length < 2) {
-    // 标为动图但实际单帧：按静态图处理，避免发出可动不了的“GIF”。
-    return _normalizeStatic(source, forcePng: true);
+    // 关键修复（B3 / #40）：描述符声明为多帧，但无法解出全部帧（典型原因是
+    // 帧子矩形超出逻辑屏幕）。此时**绝不能**转成静态 PNG —— 那会让用户发出
+    // 静图。返回 failed 让调用方回退分享原图，原图仍是动图。
+    return const ShareNormalized.failed('GIF 帧无法完整解码，保持原图');
   }
 
-  // 库内记录没有帧数与总时长，因此解码后连同这两项一起判定：全部达标才零拷贝。
+  // 解码后仍可再判一次（以实际像素帧为准），全部达标才零拷贝。
   final baseDurationMs = _totalDurationMs(frames);
   if (SharePolicy.animatedMeetsTarget(
     width: decoded.width,
@@ -154,6 +228,19 @@ ShareNormalized _normalizeGif(Uint8List source, MemeShape shape) {
     }
     edgeIndex += 1;
   }
+}
+
+/// 由图像描述符累加总时长（毫秒）。
+///
+/// `GifImageDesc.duration` 是 GIF 时间单位（1/100 秒），与解码器的
+/// `frameDuration = duration * 10` 换算一致。
+int _declaredTotalDurationMs(img.GifInfo info) {
+  var total = 0;
+  for (final frame in info.frames) {
+    final duration = frame.duration;
+    total += duration <= 0 ? 100 : duration * 10;
+  }
+  return total;
 }
 
 /// 静态图：等比缩放到目标边长内，带透明保持 PNG，不透明走 JPEG。

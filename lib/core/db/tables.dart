@@ -1,6 +1,11 @@
 import 'package:drift/drift.dart';
 
 /// 表情包主表，对应 `docs/design/data-model.md` §3。
+///
+/// I49 新增四个可空列（issue-49 §8 DM-I49-01 / DM-I49-02 / DM-I49-03）：
+/// 全部可空是兼容关键——存量行与既有测试手写 `Meme(...)` 均不受影响，
+/// 存量行 NULL 天然等于「用户导入、可见」。
+@TableIndex(name: 'idx_memes_cache_key', columns: {#sourceMarket, #sourceUrl})
 @DataClassName('Meme')
 class Memes extends Table {
   IntColumn get id => integer().autoIncrement()();
@@ -30,7 +35,29 @@ class Memes extends Table {
 
   /// NULL = 未收藏；非 NULL = 收藏时间（UTC epoch millis）。
   IntColumn get favoritedAt => integer().nullable()();
+
+  /// 记录来源标记（I49 / DM-I49-01）：NULL = 用户导入、对本地图库可见；
+  /// 非 NULL（`search_cache`）= 在线市场搜索缓存，不进网格 / 筛选 / 计数 /
+  /// 随机一张 / 备份包。存量行 NULL 即用户记录，无需回填。
+  TextColumn get recordSource => text().nullable()();
+
+  /// 缓存来源市场标识（I49 / DM-I49-02，如 `doutula`）；仅缓存行非空。
+  /// 与 [sourceUrl] 共同构成缓存键。
+  TextColumn get sourceMarket => text().nullable()();
+
+  /// 缓存图片的原图地址（I49 / DM-I49-02）；仅缓存行非空。
+  TextColumn get sourceUrl => text().nullable()();
+
+  /// 缓存最近使用时间（I49 / DM-I49-03，UTC epoch millis）；仅缓存行非空，
+  /// 供超容量淘汰时按升序取最旧。
+  IntColumn get cacheLastUsedAt => integer().nullable()();
 }
+
+/// [Memes.recordSource] 的「仅搜索缓存」取值。
+///
+/// 可见集判定（`MemeDao`）与缓存写入（`SearchResultCache`）共用这一常量，
+/// 避免两处字面量漂移导致缓存泄漏到本地图库。
+const String searchCacheRecordSource = 'search_cache';
 
 /// 标签表。标签是唯一的组织维度。
 @DataClassName('Tag')

@@ -21,6 +21,11 @@ import '../application/meme_actions.dart';
 ///
 /// 「分享」仅 Android 且恰好 1 张可用（FR-M4-06 / A-M4-02）；
 /// 「全选」选择当前已加载项（D-UX39 / Q-UX26 B），全部已选时禁用。
+///
+/// 动作分类与自动退出（F1 / FR-I49-03 / D-I49-04 / D-I49-14）：
+/// - **选择型**：全选、取消全选、取消 —— 不触发自动退出（「取消」本身即退出）；
+/// - **执行型**：收藏、取消收藏、复制、分享、删除 —— **成功完成后**清空选择并
+///   退出多选；动作失败或用户取消删除二次确认时**不退出**，保留选择便于重试。
 class MultiSelectBar extends ConsumerStatefulWidget {
   const MultiSelectBar({super.key});
 
@@ -59,14 +64,17 @@ class _MultiSelectBarState extends ConsumerState<MultiSelectBar> {
         context,
         l10n.memeActionFavorite,
         () => unawaited(
-          _run(context, () => ref.read(memeActionsProvider).favorite(ids)),
+          _runExecution(context, () => ref.read(memeActionsProvider).favorite(ids)),
         ),
       ),
       _action(
         context,
         l10n.memeActionUnfavorite,
         () => unawaited(
-          _run(context, () => ref.read(memeActionsProvider).unfavorite(ids)),
+          _runExecution(
+            context,
+            () => ref.read(memeActionsProvider).unfavorite(ids),
+          ),
         ),
       ),
       if (supportsShare)
@@ -78,27 +86,14 @@ class _MultiSelectBarState extends ConsumerState<MultiSelectBar> {
       _action(
         context,
         l10n.memeActionCopy,
-        singleMeme == null
-            ? null
-            : () => unawaited(
-                showCopyFeedback(context, () async {
-                  await ref
-                      .read(platformServicesProvider)
-                      .copyImage(
-                        ref
-                            .read(appPathsProvider)
-                            .memeFile(singleMeme.fileName)
-                            .path,
-                      );
-                  return true;
-                }),
-              ),
+        singleMeme == null ? null : () => unawaited(_copy(singleMeme)),
       ),
       _action(
         context,
         l10n.memeActionDelete,
         () => unawaited(_confirmDelete(context, ids)),
       ),
+      // 选择型动作：保持多选模式（D-I49-04）。
       _action(
         context,
         l10n.multiSelectSelectAll,
@@ -107,6 +102,7 @@ class _MultiSelectBarState extends ConsumerState<MultiSelectBar> {
             .selectAll(loadedIds),
         enabled: !selectAllDisabled,
       ),
+      // 「取消」本身即退出多选（D-I49-04）。
       _action(
         context,
         l10n.commonCancel,
@@ -168,6 +164,51 @@ class _MultiSelectBarState extends ConsumerState<MultiSelectBar> {
     return enabled ? button : Opacity(opacity: 0.38, child: button);
   }
 
+  /// 执行型动作成功后退出多选（F1 / FR-I49-03 / D-I49-14）。
+  ///
+  /// 与动作结果在同一次状态更新里完成，避免闪烁；失败路径不调用本方法。
+  void _exitSelectionAfterSuccess() {
+    ref.read(librarySelectionControllerProvider.notifier).clear();
+  }
+
+  /// 执行型动作统一入口：成功 → 退出多选；失败 → 保留选择并 Banner（§2.3）。
+  Future<void> _runExecution(
+    BuildContext context,
+    Future<void> Function() action,
+  ) async {
+    try {
+      await action();
+    } catch (_) {
+      // 失败细节由 MemeActions 记录日志；UI 只提示，且**保持多选**（D-I49-14）。
+      if (!context.mounted) {
+        return;
+      }
+      showAppBanner(
+        context,
+        AppLocalizations.of(context).commonErrorMessage,
+        BannerLevel.error,
+      );
+      return;
+    }
+    if (!mounted) {
+      return;
+    }
+    _exitSelectionAfterSuccess();
+  }
+
+  /// 复制执行型动作：以 `showCopyFeedback` 返回值为准——复制成功才退出多选。
+  Future<void> _copy(Meme meme) async {
+    final copied = await showCopyFeedback(context, () async {
+      await ref
+          .read(platformServicesProvider)
+          .copyImage(ref.read(appPathsProvider).memeFile(meme.fileName).path);
+      return true;
+    });
+    if (!copied || !mounted) {
+      return;
+    }
+    _exitSelectionAfterSuccess();
+  }
   /// Android 单张系统分享（FR-M4-06 / Issue #40 / #41）：经分享服务准备后调起
   /// 系统分享面板（动图规格化 / 大图压缩，原图不动），失败分类提示；进行中守卫防重。
   Future<void> _share(Meme meme) async {
@@ -176,8 +217,9 @@ class _MultiSelectBarState extends ConsumerState<MultiSelectBar> {
     }
     _sharing = true;
     ShareOutcome? outcome;
+    var shared = false;
     try {
-      final shared = await showShareFeedback(context, () async {
+      shared = await showShareFeedback(context, () async {
         outcome = await ref.read(shareServiceProvider).share(meme);
       });
       final result = outcome;
@@ -187,6 +229,11 @@ class _MultiSelectBarState extends ConsumerState<MultiSelectBar> {
     } finally {
       _sharing = false;
     }
+    // 以 `shared && outcome != null` 为准：分享确实发起成功才退出多选（D-I49-14）。
+    if (!shared || outcome == null || !mounted) {
+      return;
+    }
+    _exitSelectionAfterSuccess();
   }
 
   Meme? _findMeme(LibraryGridData? grid, int id) {
@@ -201,42 +248,15 @@ class _MultiSelectBarState extends ConsumerState<MultiSelectBar> {
     return null;
   }
 
-  /// 批量动作失败：保留选中集并 Banner（§2.3）。
-  Future<void> _run(
-    BuildContext context,
-    Future<void> Function() action,
-  ) async {
-    try {
-      await action();
-    } catch (_) {
-      // 失败细节由 MemeActions 记录日志；UI 只提示。
-      if (!context.mounted) {
-        return;
-      }
-      showAppBanner(
-        context,
-        AppLocalizations.of(context).commonErrorMessage,
-        BannerLevel.error,
-      );
-    }
-  }
-
   Future<void> _confirmDelete(BuildContext context, List<int> ids) async {
     final confirmed = await showDeleteConfirmDialog(context, count: ids.length);
-    if (!confirmed) {
+    // 用户取消二次确认：保持多选（D-I49-04 / D-I49-14）。
+    if (!confirmed || !mounted) {
       return;
     }
-    try {
-      await ref.read(memeActionsProvider).deleteMemes(ids);
-    } catch (_) {
-      if (!context.mounted) {
-        return;
-      }
-      showAppBanner(
-        context,
-        AppLocalizations.of(context).commonErrorMessage,
-        BannerLevel.error,
-      );
-    }
+    await _runExecution(
+      this.context,
+      () => ref.read(memeActionsProvider).deleteMemes(ids),
+    );
   }
 }

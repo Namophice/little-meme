@@ -71,15 +71,18 @@ void main() {
       final countFinder = find.byKey(const ValueKey('library_count_label'));
       expect(countFinder, findsOneWidget);
 
+      // F4 / FR-I49-06：定位与尺寸以胶囊容器为准，文字在其内。
+      final capsuleFinder = find.byKey(const ValueKey('library_count_capsule'));
+      expect(capsuleFinder, findsOneWidget);
       final pageRect = tester.getRect(find.byType(LibraryPage));
-      final countRect = tester.getRect(countFinder);
+      final capsuleRect = tester.getRect(capsuleFinder);
       // 贴内容区右下：右边距 16、下边距 16（D-L01）。
       expect(
-        countRect.right,
+        capsuleRect.right,
         moreOrLessEquals(pageRect.right - 16, epsilon: 0.01),
       );
       expect(
-        countRect.bottom,
+        capsuleRect.bottom,
         moreOrLessEquals(pageRect.bottom - 16, epsilon: 0.01),
       );
 
@@ -87,7 +90,23 @@ void main() {
       final text = tester.widget<Text>(countFinder);
       expect(text.style?.fontSize, 15);
       expect(text.style?.fontWeight, FontWeight.w500);
-      expect(text.style?.color, AppTokens.countForeground(scheme));
+      // 前景改为对胶囊底色达标（F4 / D-I49-07）。
+      expect(text.style?.color, AppTokens.countPillForeground(scheme));
+
+      // 胶囊形态 + 不透明底色（F4 / FR-I49-06 / D-I49-07）。
+      final capsule = tester.widget<Container>(capsuleFinder);
+      final decoration = capsule.decoration! as BoxDecoration;
+      expect(decoration.color, AppTokens.countPillSurface(scheme));
+      expect(decoration.color!.a, 1.0, reason: '底色必须不透明');
+      expect(decoration.borderRadius, BorderRadius.circular(999));
+      // 文字前景与胶囊底色对比达标（WCAG AA 正文）。
+      expect(
+        AppTokens.contrastRatio(
+          text.style!.color!,
+          decoration.color!,
+        ),
+        greaterThanOrEqualTo(AppTokens.countMinContrast),
+      );
     });
 
     testWidgets('网格滚动后计数位置不变且仍可见（AC-L01）', (tester) async {
@@ -98,14 +117,14 @@ void main() {
         gridMemes: _memes(40),
       );
 
-      final countFinder = find.byKey(const ValueKey('library_count_label'));
-      final beforeRect = tester.getRect(countFinder);
+      final capsuleFinder = find.byKey(const ValueKey('library_count_capsule'));
+      final beforeRect = tester.getRect(capsuleFinder);
 
       await tester.drag(find.byType(CustomScrollView), const Offset(0, -300));
       await tester.pumpAndSettle();
 
       expect(find.text('共 40 张'), findsOneWidget);
-      expect(tester.getRect(countFinder), beforeRect);
+      expect(tester.getRect(capsuleFinder), beforeRect);
     });
 
     testWidgets('网格底部内边距为计数预留空间（AC-L01）', (tester) async {
@@ -123,6 +142,19 @@ void main() {
         ),
       );
       expect(sliverPadding.padding, MemeGrid.padding);
+
+      // F4 / FR-I49-06：改为胶囊后高度增加，底部预留必须容纳「胶囊高度 + 右下偏移」，
+      // 否则胶囊会压住最后一行瓦片。
+      final capsuleRect = tester.getRect(
+        find.byKey(const ValueKey('library_count_capsule')),
+      );
+      final pageRect = tester.getRect(find.byType(LibraryPage));
+      final bottomInset = pageRect.bottom - capsuleRect.bottom;
+      expect(
+        MemeGrid.padding.bottom,
+        greaterThanOrEqualTo(capsuleRect.height + bottomInset),
+        reason: '网格底部留白需容纳胶囊高度与右下偏移',
+      );
     });
 
     testWidgets('工具条整组控件与瓦片均有描边（AC-L03 / AC-L04）', (tester) async {
@@ -322,7 +354,10 @@ void main() {
 
       final countFinder = find.byKey(const ValueKey('library_count_label'));
       expect(countFinder, findsOneWidget);
-      final countRect = tester.getRect(countFinder);
+      // F4 / FR-I49-06：定位以胶囊容器为准（文字在其内，含内边距）。
+      final countRect = tester.getRect(
+        find.byKey(const ValueKey('library_count_capsule')),
+      );
       final pageRect = tester.getRect(find.byType(LibraryPage));
       expect(
         countRect.right,

@@ -99,11 +99,14 @@ class BackupArchive {
   /// schemaVersion 兼容、路径安全（拒绝绝对路径与 `..`）、记录唯一性、逐张原图
   /// SHA-256 与 manifest 一致。任一项失败抛 [BackupException]，不写入目标目录。
   ///
-  /// 返回校验通过的 [BackupManifest]。
+  /// I49：[entryFilter] 非 null 时只解压并校验通过谓词的条目（恢复时只导入
+  /// 收藏部分，旧包内未收藏图片静默忽略、不报错，D-I49-10）；返回的
+  /// [BackupManifest] 的 `memes` 即该子集，与已解压的原图一一对应。
   static Future<BackupManifest> readAndExtract({
     required File archiveFile,
     required Directory stageDir,
     required int currentSchemaVersion,
+    bool Function(BackupMemeEntry entry)? entryFilter,
     void Function(int processed, int total)? onProgress,
     bool Function()? isCancelled,
   }) async {
@@ -155,8 +158,16 @@ class BackupArchive {
     _validateUniqueness(manifest);
     _validateEntryNames(manifest);
 
-    // manifest 中的每张原图都必须在归档中存在。
-    for (final meme in manifest.memes) {
+    // I49：只处理需要导入的条目子集（旧包内未收藏图片静默忽略）。
+    final selected = entryFilter == null
+        ? manifest.memes
+        : [
+            for (final meme in manifest.memes)
+              if (entryFilter(meme)) meme,
+          ];
+
+    // 待导入条目中的每张原图都必须在归档中存在。
+    for (final meme in selected) {
       if (!entriesByPath.containsKey('$memesPrefix${meme.fileName}')) {
         throw BackupException(
           BackupErrorCode.invalidArchive,
@@ -165,9 +176,9 @@ class BackupArchive {
       }
     }
 
-    final total = manifest.memes.length;
+    final total = selected.length;
     var processed = 0;
-    for (final meme in manifest.memes) {
+    for (final meme in selected) {
       if (isCancelled?.call() ?? false) {
         throw const BackupException(BackupErrorCode.cancelled, '已取消');
       }
@@ -193,7 +204,7 @@ class BackupArchive {
       onProgress?.call(processed, total);
     }
 
-    return manifest;
+    return entryFilter == null ? manifest : manifest.withMemes(selected);
   }
 
   static BackupManifest _parseManifest(ArchiveFile file) {

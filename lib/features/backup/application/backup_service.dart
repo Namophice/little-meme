@@ -65,6 +65,8 @@ class BackupService {
         schemaVersion: schemaVersion,
         appVersion: AppInfo.version,
         createdAt: now().toUtc().millisecondsSinceEpoch,
+        // I49 / D-I49-03：备份范围收窄为「仅收藏」，包内自带范围标识。
+        scope: backupScopeFavoritedOnly,
         tags: entries.tags,
         memes: entries.memes,
       );

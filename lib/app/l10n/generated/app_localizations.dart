@@ -1637,6 +1637,12 @@ abstract class AppLocalizations {
   /// **'立即备份'**
   String get backupNow;
 
+  /// No description provided for @backupScopeHint.
+  ///
+  /// In zh, this message translates to:
+  /// **'备份只包含收藏的图片'**
+  String get backupScopeHint;
+
   /// No description provided for @backupRestore.
   ///
   /// In zh, this message translates to:
@@ -1748,13 +1754,13 @@ abstract class AppLocalizations {
   /// No description provided for @backupRestoreConfirmBody.
   ///
   /// In zh, this message translates to:
-  /// **'本地当前表情库将被所选备份完全替换，且会先自动备份当前库。此操作不可撤销。'**
+  /// **'将用所选备份替换本地收藏的图片（不在备份内的本地收藏将被删除），并会先自动备份当前收藏。未收藏图片与在线搜索缓存会保留不动。此操作不可撤销。'**
   String get backupRestoreConfirmBody;
 
   /// No description provided for @backupRestoreConfirmAction.
   ///
   /// In zh, this message translates to:
-  /// **'恢复并覆盖本地'**
+  /// **'恢复并替换收藏'**
   String get backupRestoreConfirmAction;
 
   /// No description provided for @backupRestoreDownloading.
@@ -1772,7 +1778,7 @@ abstract class AppLocalizations {
   /// No description provided for @backupRestoreBackingUp.
   ///
   /// In zh, this message translates to:
-  /// **'正在自动备份当前库…'**
+  /// **'正在自动备份当前收藏…'**
   String get backupRestoreBackingUp;
 
   /// No description provided for @backupRestoreRestoring.
@@ -1784,25 +1790,25 @@ abstract class AppLocalizations {
   /// No description provided for @backupRestoreSuccess.
   ///
   /// In zh, this message translates to:
-  /// **'恢复成功，缩略图将在后台重建'**
+  /// **'恢复成功，仅替换了收藏部分，未收藏图片与搜索缓存已保留；缩略图将在后台重建'**
   String get backupRestoreSuccess;
 
   /// No description provided for @backupRestoreSuccessSkipped.
   ///
   /// In zh, this message translates to:
-  /// **'恢复成功（已跳过自动备份），缩略图将在后台重建'**
+  /// **'恢复成功（已跳过自动备份），仅替换了收藏部分，未收藏图片与搜索缓存已保留；缩略图将在后台重建'**
   String get backupRestoreSuccessSkipped;
 
   /// No description provided for @backupRestoreCorruptedTitle.
   ///
   /// In zh, this message translates to:
-  /// **'无法备份当前库'**
+  /// **'无法备份当前收藏'**
   String get backupRestoreCorruptedTitle;
 
   /// No description provided for @backupRestoreCorruptedBody.
   ///
   /// In zh, this message translates to:
-  /// **'当前库存在损坏的原图，无法创建有效备份。继续将跳过自动备份，并完全替换本地库。此操作不可撤销。'**
+  /// **'本地收藏中存在损坏的原图，无法创建有效备份。继续将跳过自动备份，并替换本地收藏部分（未收藏图片与搜索缓存保留）。此操作不可撤销。'**
   String get backupRestoreCorruptedBody;
 
   /// No description provided for @backupRestoreCorruptedAction.

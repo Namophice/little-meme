@@ -2,6 +2,8 @@
 
 > 状态：初稿 · 含字体/语言迭代（T-F01–T-F08 已实现）
 > 最后更新：2026-12-26
+>
+> **2027-01-01 修订（见 [issue-49.md](./issue-49.md) §12.2，已实施）**：`memes` 表新增**四个全部可空**的列与一个组合索引，`schemaVersion` 由 2 升至 3——`record_source`（NULL = 用户导入 / 可见；`search_cache` = 仅在线市场搜索缓存，不进本地图库可见集）、`source_market`（缓存来源市场标识）、`source_url`（缓存图片原图地址，与 `source_market` 共同构成缓存键）、`cache_last_used_at`（缓存最近使用时间，UTC epoch millis，淘汰排序用）；索引 `idx_memes_cache_key ON memes (source_market, source_url)`。全部可空是关键：存量行 NULL 天然等于「用户导入、可见」，**不做任何数据回填**。可见集判定单点在 `MemeDao`（`m.record_source IS NULL`），只接入面向用户的查询；`all()` / `pendingThumbs()` / `withThumbName()` / `findByHash()` / `findByIds()` 一律保持全量（否则启动自检会把缓存文件当孤儿删除、缩略图不补跑、导入去重失效）。迁移逐列先查后加（`PRAGMA table_info`）以保证幂等。
 
 ## 1. 设计原则
 

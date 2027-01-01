@@ -1,5 +1,27 @@
 import '../../../core/db/app_database.dart' show Meme;
 
+/// 以「仅搜索缓存」身份入库时的缓存键与时间（I49 / D-I49-01 / DM-I49-02）。
+///
+/// 非 null 时导入流水线把新记录直接写成缓存行（`record_source` =
+/// `search_cache`），该记录不进本地图库可见集；缓存落库路径必须传入本标记，
+/// 否则新记录会以「用户导入」身份短暂出现在网格中。
+class ImportCacheMark {
+  const ImportCacheMark({
+    required this.marketId,
+    required this.sourceUrl,
+    required this.lastUsedAtMs,
+  });
+
+  /// 缓存来源市场标识（如 `doutula`）。
+  final String marketId;
+
+  /// 缓存图片的原图地址。
+  final String sourceUrl;
+
+  /// 缓存最近使用时间（UTC epoch millis）。
+  final int lastUsedAtMs;
+}
+
 /// 导入任务的状态机阶段。
 enum ImportPhase {
   idle,
